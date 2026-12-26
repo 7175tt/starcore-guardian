@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>e2e harness（僅供開發伺服器，不進入正式建置）</title></head><body><div id="stage"></div><div id="ui"></div>
+<script type="module">
+/* 以測試機器人產生「輸入」餵給真正的遊戲：渲染、介面、存檔流程皆為正式程式 */
+import { app } from '/src/main.ts'; import { Bot, solveStep } from '/tests/bot.ts'; import { noInput } from '/src/core/types.ts';
+window.app = app; let bot = null, wait = 0; window.speed = 1; window.errs = [];
+app.input.read = () => { const s = app.session; if (!s) return noInput(); if (!bot || bot.s !== s) bot = new Bot(s, { skill: 0.85 }); if (bot.world !== s.world) bot.bind(); return bot.think(); };
+/* 解謎以模型操作逐步完成；其餘視窗按下畫面上的主要按鈕 */
+setInterval(() => { const s = app.session; if (!s || !window.auto) return; const m = s.world.modal; if (m && m.type === 'puzzle') { if (!m.puzzle.solved) { solveStep(m.puzzle, s.world); if (m.puzzle.solved && !m.live) setTimeout(() => s.world.closeModal(), 200); } return; } if (++wait % 4) return; const top = [...document.querySelectorAll('#ui > .scrim, #ui > .screen, #ui > .dlgwrap')].pop(); if (!top) return; if (top.classList.contains('loading')) return; const b = top.querySelector('.cs-skip, .dskip, .pri:not([disabled])') ?? [...top.querySelectorAll('button')].find((x) => /離開|關閉|放入/.test(x.textContent)); if (m?.type === 'station' && bot) bot.station(); if (top.classList.contains('fin') || top.classList.contains('title')) return; b?.click(); }, 60);
+/* 加速：每個畫面影格推進多個模擬步（規則與步長不變） */
+app.scene.events?.on?.('x', () => {}); const up = app.scene.update.bind(app.scene); app.scene.update = (t, ms) => { up(t, ms); for (let i = 1; i < window.speed; i++) { const w = app.session?.world; if (!w || app.scene.paused || w.modal && !w.modal.live) break; w.update(app.input.read()); } };
+window.state = () => { const s = app.session, w = s?.world; return w ? { level: w.def.id, x: w.player.b.x / 48, boss: w.boss?.bd.kind, phase: w.boss?.phase, hp: s.profile.hp, modal: w.modal?.type, deaths: s.profile.s.deaths, cleared: s.profile.cleared, t: s.profile.s.time } : null; };
+window.ready = true;
+</script></body></html>
