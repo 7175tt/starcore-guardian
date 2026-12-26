@@ -2,7 +2,7 @@
 
 由 `npm run art -- manifest` 自 `src/art/catalog.ts` 與 `docs/art/codex-log.jsonl` 產生，請勿手動編輯。
 
-**總數 393｜已有正式圖檔 33｜驗收完成 33｜未製作 360**
+**總數 393｜已有正式圖檔 74｜驗收完成 52｜未製作 319**
 
 > ⚠ 正式交付阻礙：未製作的資源在遊戲中以程式繪製的佔位圖呈現，不屬於正式美術。
 
@@ -21,7 +21,7 @@
 | portrait_nova | 諾瓦 立繪 | image | 角色選擇、角色介紹 | assets/characters/nova/portrait.png | 768×1024 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
 | avatar_nova | 諾瓦 頭像 | image | 對話、HUD | assets/characters/nova/avatar.png | 256×256 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
 
-## 3. 主角動畫精靈圖（25/88）
+## 3. 主角動畫精靈圖（66/88）
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -50,47 +50,47 @@
 | aria_idle | 艾莉亞 待機呼吸 | sheet | 全關卡 | assets/characters/aria/idle.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
 | aria_walk | 艾莉亞 行走循環 | sheet | 全關卡 | assets/characters/aria/walk.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
 | aria_run | 艾莉亞 奔跑循環 | sheet | 全關卡 | assets/characters/aria/run.png | 256×256×8 | PNG | 完成 | 產製 2 次，最近 2026-12-26 | 通過 | 是 |  |
-| aria_jump | 艾莉亞 起跳上升 | sheet | 全關卡 | assets/characters/aria/jump.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_fall | 艾莉亞 下落 | sheet | 全關卡 | assets/characters/aria/fall.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_land | 艾莉亞 落地緩衝 | sheet | 全關卡 | assets/characters/aria/land.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_crouch | 艾莉亞 蹲下 | sheet | 全關卡 | assets/characters/aria/crouch.png | 256×256×1 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_attack1 | 艾莉亞 普通攻擊一 | sheet | 全關卡 | assets/characters/aria/attack1.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_attack2 | 艾莉亞 普通攻擊二 | sheet | 全關卡 | assets/characters/aria/attack2.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_attack3 | 艾莉亞 連擊終結 | sheet | 全關卡 | assets/characters/aria/attack3.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_heavy | 艾莉亞 重攻擊 | sheet | 全關卡 | assets/characters/aria/heavy.png | 256×256×7 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_air | 艾莉亞 空中攻擊 | sheet | 全關卡 | assets/characters/aria/air.png | 256×256×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_charge | 艾莉亞 蓄力 | sheet | 全關卡 | assets/characters/aria/charge.png | 256×256×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_skill1 | 艾莉亞 技能一 | sheet | 全關卡 | assets/characters/aria/skill1.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_skill2 | 艾莉亞 技能二 | sheet | 全關卡 | assets/characters/aria/skill2.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_skill3 | 艾莉亞 技能三 | sheet | 全關卡 | assets/characters/aria/skill3.png | 256×256×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_skill4 | 艾莉亞 技能四 | sheet | 全關卡 | assets/characters/aria/skill4.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_guard | 艾莉亞 防禦 | sheet | 全關卡 | assets/characters/aria/guard.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_dodge | 艾莉亞 閃避衝刺 | sheet | 全關卡 | assets/characters/aria/dodge.png | 256×256×3 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_hurt | 艾莉亞 受傷 | sheet | 全關卡 | assets/characters/aria/hurt.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_win | 艾莉亞 勝利 | sheet | 全關卡 | assets/characters/aria/win.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_die | 艾莉亞 倒下 | sheet | 全關卡 | assets/characters/aria/die.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_idle | 凱洛 待機呼吸 | sheet | 全關卡 | assets/characters/kairo/idle.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_walk | 凱洛 行走循環 | sheet | 全關卡 | assets/characters/kairo/walk.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_run | 凱洛 奔跑循環 | sheet | 全關卡 | assets/characters/kairo/run.png | 256×256×8 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_jump | 凱洛 起跳上升 | sheet | 全關卡 | assets/characters/kairo/jump.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_fall | 凱洛 下落 | sheet | 全關卡 | assets/characters/kairo/fall.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_land | 凱洛 落地緩衝 | sheet | 全關卡 | assets/characters/kairo/land.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_crouch | 凱洛 蹲下 | sheet | 全關卡 | assets/characters/kairo/crouch.png | 256×256×1 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_attack1 | 凱洛 普通攻擊一 | sheet | 全關卡 | assets/characters/kairo/attack1.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_attack2 | 凱洛 普通攻擊二 | sheet | 全關卡 | assets/characters/kairo/attack2.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_attack3 | 凱洛 連擊終結 | sheet | 全關卡 | assets/characters/kairo/attack3.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_heavy | 凱洛 重攻擊 | sheet | 全關卡 | assets/characters/kairo/heavy.png | 256×256×7 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_air | 凱洛 空中攻擊 | sheet | 全關卡 | assets/characters/kairo/air.png | 256×256×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_charge | 凱洛 蓄力 | sheet | 全關卡 | assets/characters/kairo/charge.png | 256×256×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_skill1 | 凱洛 技能一 | sheet | 全關卡 | assets/characters/kairo/skill1.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_skill2 | 凱洛 技能二 | sheet | 全關卡 | assets/characters/kairo/skill2.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_skill3 | 凱洛 技能三 | sheet | 全關卡 | assets/characters/kairo/skill3.png | 256×256×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_skill4 | 凱洛 技能四 | sheet | 全關卡 | assets/characters/kairo/skill4.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_guard | 凱洛 防禦 | sheet | 全關卡 | assets/characters/kairo/guard.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_dodge | 凱洛 閃避衝刺 | sheet | 全關卡 | assets/characters/kairo/dodge.png | 256×256×3 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_hurt | 凱洛 受傷 | sheet | 全關卡 | assets/characters/kairo/hurt.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_win | 凱洛 勝利 | sheet | 全關卡 | assets/characters/kairo/win.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| kairo_die | 凱洛 倒下 | sheet | 全關卡 | assets/characters/kairo/die.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| aria_jump | 艾莉亞 起跳上升 | sheet | 全關卡 | assets/characters/aria/jump.png | 256×256×2 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_fall | 艾莉亞 下落 | sheet | 全關卡 | assets/characters/aria/fall.png | 256×256×2 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_land | 艾莉亞 落地緩衝 | sheet | 全關卡 | assets/characters/aria/land.png | 256×256×2 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_crouch | 艾莉亞 蹲下 | sheet | 全關卡 | assets/characters/aria/crouch.png | 256×256×1 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_attack1 | 艾莉亞 普通攻擊一 | sheet | 全關卡 | assets/characters/aria/attack1.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_attack2 | 艾莉亞 普通攻擊二 | sheet | 全關卡 | assets/characters/aria/attack2.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_attack3 | 艾莉亞 連擊終結 | sheet | 全關卡 | assets/characters/aria/attack3.png | 256×256×6 | PNG | 完成 | 產製 2 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_heavy | 艾莉亞 重攻擊 | sheet | 全關卡 | assets/characters/aria/heavy.png | 256×256×7 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_air | 艾莉亞 空中攻擊 | sheet | 全關卡 | assets/characters/aria/air.png | 256×256×5 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_charge | 艾莉亞 蓄力 | sheet | 全關卡 | assets/characters/aria/charge.png | 256×256×4 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_skill1 | 艾莉亞 技能一 | sheet | 全關卡 | assets/characters/aria/skill1.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_skill2 | 艾莉亞 技能二 | sheet | 全關卡 | assets/characters/aria/skill2.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_skill3 | 艾莉亞 技能三 | sheet | 全關卡 | assets/characters/aria/skill3.png | 256×256×5 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_skill4 | 艾莉亞 技能四 | sheet | 全關卡 | assets/characters/aria/skill4.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_guard | 艾莉亞 防禦 | sheet | 全關卡 | assets/characters/aria/guard.png | 256×256×2 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_dodge | 艾莉亞 閃避衝刺 | sheet | 全關卡 | assets/characters/aria/dodge.png | 256×256×3 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_hurt | 艾莉亞 受傷 | sheet | 全關卡 | assets/characters/aria/hurt.png | 256×256×2 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_win | 艾莉亞 勝利 | sheet | 全關卡 | assets/characters/aria/win.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_die | 艾莉亞 倒下 | sheet | 全關卡 | assets/characters/aria/die.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| kairo_idle | 凱洛 待機呼吸 | sheet | 全關卡 | assets/characters/kairo/idle.png | 256×256×6 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_walk | 凱洛 行走循環 | sheet | 全關卡 | assets/characters/kairo/walk.png | 256×256×6 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_run | 凱洛 奔跑循環 | sheet | 全關卡 | assets/characters/kairo/run.png | 256×256×8 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_jump | 凱洛 起跳上升 | sheet | 全關卡 | assets/characters/kairo/jump.png | 256×256×2 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_fall | 凱洛 下落 | sheet | 全關卡 | assets/characters/kairo/fall.png | 256×256×2 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_land | 凱洛 落地緩衝 | sheet | 全關卡 | assets/characters/kairo/land.png | 256×256×2 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_crouch | 凱洛 蹲下 | sheet | 全關卡 | assets/characters/kairo/crouch.png | 256×256×1 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_attack1 | 凱洛 普通攻擊一 | sheet | 全關卡 | assets/characters/kairo/attack1.png | 256×256×6 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_attack2 | 凱洛 普通攻擊二 | sheet | 全關卡 | assets/characters/kairo/attack2.png | 256×256×6 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_attack3 | 凱洛 連擊終結 | sheet | 全關卡 | assets/characters/kairo/attack3.png | 256×256×6 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_heavy | 凱洛 重攻擊 | sheet | 全關卡 | assets/characters/kairo/heavy.png | 256×256×7 | PNG | 已產製，待視覺驗收 | 產製 2 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_air | 凱洛 空中攻擊 | sheet | 全關卡 | assets/characters/kairo/air.png | 256×256×5 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_charge | 凱洛 蓄力 | sheet | 全關卡 | assets/characters/kairo/charge.png | 256×256×4 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_skill1 | 凱洛 技能一 | sheet | 全關卡 | assets/characters/kairo/skill1.png | 256×256×6 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_skill2 | 凱洛 技能二 | sheet | 全關卡 | assets/characters/kairo/skill2.png | 256×256×6 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_skill3 | 凱洛 技能三 | sheet | 全關卡 | assets/characters/kairo/skill3.png | 256×256×5 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_skill4 | 凱洛 技能四 | sheet | 全關卡 | assets/characters/kairo/skill4.png | 256×256×6 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_guard | 凱洛 防禦 | sheet | 全關卡 | assets/characters/kairo/guard.png | 256×256×2 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_dodge | 凱洛 閃避衝刺 | sheet | 全關卡 | assets/characters/kairo/dodge.png | 256×256×3 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_hurt | 凱洛 受傷 | sheet | 全關卡 | assets/characters/kairo/hurt.png | 256×256×2 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_win | 凱洛 勝利 | sheet | 全關卡 | assets/characters/kairo/win.png | 256×256×6 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 |  |
+| kairo_die | 凱洛 倒下 | sheet | 全關卡 | assets/characters/kairo/die.png | 256×256×6 | PNG | 已產製，待視覺驗收 | 產製 1 次，最近 2026-12-26 | 未通過 | 是 | Codex 未產出檔案：ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 10:57 PM. ERROR: You’ve hit your usage limit. Upgrade to Pro (https://ch |
 | nova_idle | 諾瓦 待機呼吸 | sheet | 全關卡 | assets/characters/nova/idle.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 | nova_walk | 諾瓦 行走循環 | sheet | 全關卡 | assets/characters/nova/walk.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 | nova_run | 諾瓦 奔跑循環 | sheet | 全關卡 | assets/characters/nova/run.png | 256×256×8 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |

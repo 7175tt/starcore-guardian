@@ -107,3 +107,123 @@
 {"key":"aria_run","at":"2026-12-26T08:01:28.914Z","step":"accept"}
 {"key":"aria_fall","at":"2026-12-26T08:01:34.294Z","step":"fail","note":"Codex 未產出檔案：tokens used 14,789"}
 {"key":"aria_land","at":"2026-12-26T08:01:42.504Z","step":"fail","note":"Codex 未產出檔案：ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 5:50 PM. ERROR: You’ve hit your usage limit. Upgrade to Pro (https://cha"}
+{"key":"aria_jump","at":"2026-12-26T08:10:22.845Z","step":"fail","note":"Codex 未產出檔案：ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 5:50 PM. ERROR: You’ve hit your usage limit. Upgrade to Pro (https://cha"}
+{"key":"aria_jump","at":"2026-12-26T09:11:18.609Z","step":"fail","note":"Codex 未產出檔案：ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 5:50 PM. ERROR: You’ve hit your usage limit. Upgrade to Pro (https://cha"}
+{"key":"aria_jump","at":"2026-12-26T09:58:40.291Z","step":"gen","note":"Codex 未產出檔案：ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 5:50 PM. ERROR: You’ve hit your usage limit. Upgrade to Pro (https://cha"}
+{"key":"aria_jump","at":"2026-12-26T09:58:40.513Z","step":"post"}
+{"key":"aria_jump","at":"2026-12-26T09:58:54.216Z","step":"accept"}
+{"key":"aria_fall","at":"2026-12-26T10:00:20.187Z","step":"gen","note":"Codex 未產出檔案：tokens used 14,789"}
+{"key":"aria_fall","at":"2026-12-26T10:00:20.407Z","step":"post"}
+{"key":"aria_land","at":"2026-12-26T10:01:42.631Z","step":"gen","note":"Codex 未產出檔案：ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 5:50 PM. ERROR: You’ve hit your usage limit. Upgrade to Pro (https://cha"}
+{"key":"aria_land","at":"2026-12-26T10:01:42.817Z","step":"post"}
+{"key":"aria_crouch","at":"2026-12-26T10:03:15.469Z","step":"gen"}
+{"key":"aria_crouch","at":"2026-12-26T10:03:15.644Z","step":"post"}
+{"key":"aria_fall","at":"2026-12-26T10:03:37.312Z","step":"accept"}
+{"key":"aria_land","at":"2026-12-26T10:03:37.314Z","step":"accept"}
+{"key":"aria_attack1","at":"2026-12-26T10:05:39.368Z","step":"gen"}
+{"key":"aria_attack1","at":"2026-12-26T10:05:39.883Z","step":"post"}
+{"key":"aria_attack2","at":"2026-12-26T10:07:01.443Z","step":"gen"}
+{"key":"aria_attack2","at":"2026-12-26T10:07:01.962Z","step":"post"}
+{"key":"aria_crouch","at":"2026-12-26T10:08:25.505Z","step":"accept"}
+{"key":"aria_attack1","at":"2026-12-26T10:08:25.507Z","step":"accept"}
+{"key":"aria_attack2","at":"2026-12-26T10:08:25.507Z","step":"accept"}
+{"key":"aria_attack3","at":"2026-12-26T10:08:25.722Z","step":"gen"}
+{"key":"aria_attack3","at":"2026-12-26T10:08:26.288Z","step":"fail","note":"第 4 格內容碰到格線；第 5 格內容碰到格線"}
+{"key":"aria_attack3","at":"2026-12-26T10:09:56.845Z","step":"gen","note":"第 4 格內容碰到格線；第 5 格內容碰到格線"}
+{"key":"aria_attack3","at":"2026-12-26T10:09:57.190Z","step":"post"}
+{"key":"aria_heavy","at":"2026-12-26T10:12:18.098Z","step":"gen"}
+{"key":"aria_heavy","at":"2026-12-26T10:12:18.506Z","step":"post"}
+{"key":"aria_attack3","at":"2026-12-26T10:13:24.576Z","step":"accept"}
+{"key":"aria_heavy","at":"2026-12-26T10:13:24.577Z","step":"accept"}
+{"key":"aria_air","at":"2026-12-26T10:13:55.170Z","step":"gen"}
+{"key":"aria_air","at":"2026-12-26T10:13:55.542Z","step":"post"}
+{"key":"aria_charge","at":"2026-12-26T10:15:34.160Z","step":"gen"}
+{"key":"aria_charge","at":"2026-12-26T10:15:34.593Z","step":"post"}
+{"key":"aria_skill1","at":"2026-12-26T10:18:19.505Z","step":"gen"}
+{"key":"aria_skill1","at":"2026-12-26T10:18:19.868Z","step":"post"}
+{"key":"aria_air","at":"2026-12-26T10:18:28.640Z","step":"accept"}
+{"key":"aria_charge","at":"2026-12-26T10:18:28.641Z","step":"accept"}
+{"key":"aria_skill2","at":"2026-12-26T10:20:51.809Z","step":"gen"}
+{"key":"aria_skill2","at":"2026-12-26T10:20:52.222Z","step":"post"}
+{"key":"aria_skill3","at":"2026-12-26T10:22:29.496Z","step":"gen"}
+{"key":"aria_skill3","at":"2026-12-26T10:22:29.924Z","step":"post"}
+{"key":"aria_skill4","at":"2026-12-26T10:24:58.231Z","step":"gen"}
+{"key":"aria_skill4","at":"2026-12-26T10:24:58.574Z","step":"post"}
+{"key":"aria_guard","at":"2026-12-26T10:26:23.720Z","step":"gen"}
+{"key":"aria_guard","at":"2026-12-26T10:26:23.876Z","step":"post"}
+{"key":"aria_dodge","at":"2026-12-26T10:27:46.622Z","step":"gen"}
+{"key":"aria_dodge","at":"2026-12-26T10:27:46.904Z","step":"post"}
+{"key":"aria_hurt","at":"2026-12-26T10:29:58.435Z","step":"gen"}
+{"key":"aria_hurt","at":"2026-12-26T10:29:58.581Z","step":"post"}
+{"key":"aria_win","at":"2026-12-26T10:32:25.727Z","step":"gen"}
+{"key":"aria_win","at":"2026-12-26T10:32:26.134Z","step":"post"}
+{"key":"aria_skill1","at":"2026-12-26T10:33:03.807Z","step":"accept"}
+{"key":"aria_skill2","at":"2026-12-26T10:33:03.809Z","step":"accept"}
+{"key":"aria_skill3","at":"2026-12-26T10:33:03.809Z","step":"accept"}
+{"key":"aria_fall","at":"2026-12-26T10:34:43.735Z","step":"accept"}
+{"key":"aria_land","at":"2026-12-26T10:34:43.737Z","step":"accept"}
+{"key":"aria_crouch","at":"2026-12-26T10:34:43.737Z","step":"accept"}
+{"key":"aria_attack1","at":"2026-12-26T10:34:43.738Z","step":"accept"}
+{"key":"aria_attack2","at":"2026-12-26T10:34:43.738Z","step":"accept"}
+{"key":"aria_attack3","at":"2026-12-26T10:34:43.738Z","step":"accept"}
+{"key":"aria_heavy","at":"2026-12-26T10:34:43.739Z","step":"accept"}
+{"key":"aria_air","at":"2026-12-26T10:34:43.739Z","step":"accept"}
+{"key":"aria_charge","at":"2026-12-26T10:34:43.739Z","step":"accept"}
+{"key":"aria_skill4","at":"2026-12-26T10:34:43.740Z","step":"accept"}
+{"key":"aria_guard","at":"2026-12-26T10:34:43.740Z","step":"accept"}
+{"key":"aria_dodge","at":"2026-12-26T10:34:43.740Z","step":"accept"}
+{"key":"aria_hurt","at":"2026-12-26T10:34:43.740Z","step":"accept"}
+{"key":"aria_win","at":"2026-12-26T10:34:43.741Z","step":"accept"}
+{"key":"aria_die","at":"2026-12-26T10:34:48.077Z","step":"gen"}
+{"key":"aria_die","at":"2026-12-26T10:34:48.562Z","step":"post"}
+{"key":"kairo_idle","at":"2026-12-26T10:37:02.266Z","step":"gen"}
+{"key":"kairo_idle","at":"2026-12-26T10:37:02.575Z","step":"post"}
+{"key":"kairo_walk","at":"2026-12-26T10:39:27.103Z","step":"gen"}
+{"key":"kairo_walk","at":"2026-12-26T10:39:27.402Z","step":"post"}
+{"key":"aria_walk","at":"2026-12-26T10:39:33.305Z","step":"accept"}
+{"key":"aria_die","at":"2026-12-26T10:39:33.306Z","step":"accept"}
+{"key":"kairo_run","at":"2026-12-26T10:41:00.012Z","step":"gen"}
+{"key":"kairo_run","at":"2026-12-26T10:41:00.475Z","step":"post"}
+{"key":"kairo_jump","at":"2026-12-26T10:43:17.579Z","step":"gen"}
+{"key":"kairo_jump","at":"2026-12-26T10:43:17.733Z","step":"post"}
+{"key":"kairo_fall","at":"2026-12-26T10:44:42.580Z","step":"gen"}
+{"key":"kairo_fall","at":"2026-12-26T10:44:42.723Z","step":"post"}
+{"key":"kairo_land","at":"2026-12-26T10:46:10.233Z","step":"gen"}
+{"key":"kairo_land","at":"2026-12-26T10:46:10.355Z","step":"post"}
+{"key":"kairo_crouch","at":"2026-12-26T10:47:39.631Z","step":"gen"}
+{"key":"kairo_crouch","at":"2026-12-26T10:47:39.744Z","step":"post"}
+{"key":"kairo_attack1","at":"2026-12-26T10:49:00.375Z","step":"gen"}
+{"key":"kairo_attack1","at":"2026-12-26T10:49:00.715Z","step":"post"}
+{"key":"kairo_attack2","at":"2026-12-26T10:50:28.526Z","step":"gen"}
+{"key":"kairo_attack2","at":"2026-12-26T10:50:28.856Z","step":"post"}
+{"key":"kairo_attack3","at":"2026-12-26T10:52:47.041Z","step":"gen"}
+{"key":"kairo_attack3","at":"2026-12-26T10:52:47.393Z","step":"post"}
+{"key":"kairo_heavy","at":"2026-12-26T10:54:18.139Z","step":"gen"}
+{"key":"kairo_heavy","at":"2026-12-26T10:54:18.521Z","step":"fail","note":"第 5 格內容碰到格線"}
+{"key":"kairo_heavy","at":"2026-12-26T10:55:47.923Z","step":"gen","note":"第 5 格內容碰到格線"}
+{"key":"kairo_heavy","at":"2026-12-26T10:55:48.335Z","step":"post"}
+{"key":"kairo_air","at":"2026-12-26T10:58:16.783Z","step":"gen"}
+{"key":"kairo_air","at":"2026-12-26T10:58:17.070Z","step":"post"}
+{"key":"kairo_charge","at":"2026-12-26T10:59:51.195Z","step":"gen"}
+{"key":"kairo_charge","at":"2026-12-26T10:59:51.515Z","step":"post"}
+{"key":"kairo_skill1","at":"2026-12-26T11:02:24.842Z","step":"gen"}
+{"key":"kairo_skill1","at":"2026-12-26T11:02:25.171Z","step":"post"}
+{"key":"kairo_skill2","at":"2026-12-26T11:03:59.492Z","step":"gen"}
+{"key":"kairo_skill2","at":"2026-12-26T11:03:59.877Z","step":"post"}
+{"key":"kairo_skill3","at":"2026-12-26T11:05:30.332Z","step":"gen"}
+{"key":"kairo_skill3","at":"2026-12-26T11:05:30.685Z","step":"post"}
+{"key":"kairo_skill4","at":"2026-12-26T11:06:53.224Z","step":"gen"}
+{"key":"kairo_skill4","at":"2026-12-26T11:06:53.687Z","step":"post"}
+{"key":"kairo_guard","at":"2026-12-26T11:08:21.247Z","step":"gen"}
+{"key":"kairo_guard","at":"2026-12-26T11:08:21.391Z","step":"post"}
+{"key":"kairo_dodge","at":"2026-12-26T11:09:36.169Z","step":"gen"}
+{"key":"kairo_dodge","at":"2026-12-26T11:09:36.349Z","step":"post"}
+{"key":"kairo_hurt","at":"2026-12-26T11:11:00.172Z","step":"gen"}
+{"key":"kairo_hurt","at":"2026-12-26T11:11:00.316Z","step":"post"}
+{"key":"kairo_win","at":"2026-12-26T11:12:26.506Z","step":"gen"}
+{"key":"kairo_win","at":"2026-12-26T11:12:26.881Z","step":"post"}
+{"key":"kairo_die","at":"2026-12-26T11:13:59.569Z","step":"gen"}
+{"key":"kairo_die","at":"2026-12-26T11:13:59.967Z","step":"fail","note":"第 6 格內容碰到格線"}
+{"key":"kairo_die","at":"2026-12-26T11:14:06.628Z","step":"fail","note":"Codex 未產出檔案：ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 10:57 PM. ERROR: You’ve hit your usage limit. Upgrade to Pro (https://ch"}
+{"key":"nova_idle","at":"2026-12-26T11:14:12.885Z","step":"fail","note":"Codex 未產出檔案：ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 10:57 PM. ERROR: You’ve hit your usage limit. Upgrade to Pro (https://ch"}
+{"key":"nova_walk","at":"2026-12-26T11:14:19.681Z","step":"fail","note":"Codex 未產出檔案：ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 10:57 PM. ERROR: You’ve hit your usage limit. Upgrade to Pro (https://ch"}
