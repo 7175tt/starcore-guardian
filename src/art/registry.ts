@@ -1,0 +1,19 @@
+import { BY_KEY, type AssetSpec } from './catalog';
+import { drawPlaceholder } from './placeholder';
+/** 正式圖檔（由 Codex CLI 產製並存於 assets/）。檔案存在即自動取代執行期佔位圖。 */
+const files = import.meta.glob('/assets/**/*.{png,webp}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+export const artUrl = (a: AssetSpec): string | null => files['/' + a.path] ?? files['/' + a.path.replace(/\.png$/, '.webp')] ?? null;
+export const artStatus = () => { const all = [...BY_KEY.values()]; return { total: all.length, done: all.filter((a) => artUrl(a)).length }; };
+const imgs = new Map<string, Promise<HTMLImageElement>>();
+export async function source(key: string, hero?: string): Promise<HTMLImageElement | HTMLCanvasElement> {
+  const a = BY_KEY.get(key); if (!a) throw new Error('unknown asset ' + key); const u = artUrl(a); if (!u) return drawPlaceholder(a, hero);
+  if (!imgs.has(u)) imgs.set(u, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; })); return imgs.get(u)!.catch(() => drawPlaceholder(a, hero));
+}
+const cache = new Map<string, HTMLCanvasElement>();
+/** 供 DOM 介面使用的圖像元素 */
+export function artEl(key: string, cls = '', hero = 'rayne'): HTMLElement {
+  const a = BY_KEY.get(key); if (!a) { const s = document.createElement('span'); s.className = cls; return s; } const u = artUrl(a);
+  if (u) { const i = document.createElement('img'); i.src = u; i.alt = a.name; i.className = cls; i.draggable = false; return i; }
+  const small = a.w <= 256; const id = key + (key.startsWith('scene') || key === 'cover' ? hero : ''); let c = cache.get(id); if (!c) { c = drawPlaceholder(a, hero); if (small) cache.set(id, c); else return Object.assign(c, { className: cls }); }
+  const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d')!.drawImage(c, 0, 0); o.className = cls; o.setAttribute('role', 'img'); o.setAttribute('aria-label', a.name); return o;
+}

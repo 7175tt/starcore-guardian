@@ -12,12 +12,12 @@ function finale(b: Builder, L: string, boss: string, w: number, setup?: (s: numb
 
 function level1() {
   const b = new Builder(1, '破碎的降落區', '宇宙堡壘外部', 'landing', 'explore'); b.ceil = 0; b.gy = 17;
-  let s = b.g(26); b.startAt = { x: s + 4, y: 17 }; b.talk('L1.wake', s + 5).hint('h.move', s + 8, '移動：A / D 或方向鍵　跳躍：空白鍵 / W').add('deco', 'L1.ship', s + 8, 0, { deco: 'wreck' });
-  b.add('terminal', 'L1.t1', s + 15, 0, { log: 'L1.a' }).goal('L1.t1', '確認飛船紀錄').hint('h.use', s + 13, '互動：靠近後按 E'); b.props[b.props.length - 1].flag = 'L1.a';
-  b.up(1); s = b.g(7); b.hint('h.jump', s + 1, '按住跳躍可以跳得更高'); b.up(2); s = b.g(9); b.pit(3); s = b.g(16); b.hint('h.atk', s + 1, '普通攻擊：J　重攻擊：K（按住可蓄力）').e('crawler', s + 10); b.down(2);
-  s = b.g(24); b.hint('h.dash', s + 1, '閃避：Shift（擊中前一刻閃避可觸發完美閃避）　防禦：Q').e('crawler', s + 9).e('crawler', s + 15).add('holo', 'L1.crew', s + 20, 0, { log: 'crew.1a' });
+  let s = b.g(26); b.startAt = { x: s + 4, y: 17 }; b.talk('L1.wake', s + 5).hint('h.move', s + 8, '移動：{left}／{right}　跳躍：{jump}').add('deco', 'L1.ship', s + 8, 0, { deco: 'wreck' });
+  b.add('terminal', 'L1.t1', s + 15, 0, { log: 'L1.a' }).goal('L1.t1', '確認飛船紀錄').hint('h.use', s + 13, '互動：靠近後按 {interact}'); b.props[b.props.length - 1].flag = 'L1.a';
+  b.up(1); s = b.g(7); b.hint('h.jump', s + 1, '按住跳躍可以跳得更高'); b.up(2); s = b.g(9); b.pit(3); s = b.g(16); b.hint('h.atk', s + 1, '普通攻擊：{attack}　重攻擊：{heavy}（按住可蓄力）　特殊技能：{skill}').e('crawler', s + 10); b.down(2);
+  s = b.g(24); b.hint('h.dash', s + 1, '閃避：{dash}（擊中前一刻閃避可觸發完美閃避）　防禦：{guard}').e('crawler', s + 9).e('crawler', s + 15).add('holo', 'L1.crew', s + 20, 0, { log: 'crew.1a' });
   b.add('checkpoint', 'L1.cp1', s + 22);
-  s = b.g(20); b.hint('h.grate', s + 2, '地面的格柵可以按住 S 再跳躍落下；有裂紋的牆能被擊碎').cellar('L1.sec', s + 4, 8); b.add('chest', 'L1.secC', s + 13, -5, { loot: 'm1', crystals: 40, parts: 2, secret: true }).add('terminal', 'L1.secT', s + 10, -5, { log: 'L1.s' });
+  s = b.g(20); b.hint('h.grate', s + 2, '地面的格柵可以按住 {down} 再按 {jump} 落下；有裂紋的牆能被擊碎').cellar('L1.sec', s + 4, 8); b.add('chest', 'L1.secC', s + 13, -5, { loot: 'm1', crystals: 40, parts: 2, secret: true }).add('terminal', 'L1.secT', s + 10, -5, { log: 'L1.s' });
   s = b.g(34); b.talk('L1.power', s + 2).p(s + 5, 2, 4).e('crawler', s + 16); b.p(s + 10, 4, 4); b.p(s + 15, 6, 5); b.add('battery', 'L1.batt', s + 17, 6, { flag: 'L1.power' }).e('flyer', s + 21); b.p(s + 21, 8, 4).add('chest', 'L1.ch1', s + 23, 8, { crystals: 35, parts: 2, loot: 'a1', optional: true });
   b.add('socket', 'L1.sock', s + 30, 0, { flag: 'L1.power' }).goal('L1.batt', '找到能源電池並裝回升降機插槽').hint('h.batt', s + 4, '高處的能源電池可搬運至插槽，為升降平台供電');
   lift(b, 'L1.lift', 7, 'L1.power');
