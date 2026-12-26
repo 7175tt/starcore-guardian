@@ -6,3 +6,5 @@ release/
 *.log
 .env*
 .tmpx/
+test-results/
+art-raw/
