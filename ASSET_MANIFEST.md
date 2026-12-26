@@ -2,24 +2,24 @@
 
 由 `npm run art -- manifest` 自 `src/art/catalog.ts` 與 `docs/art/codex-log.jsonl` 產生，請勿手動編輯。
 
-**總數 393｜已有正式圖檔 0｜驗收完成 0｜未製作 393**
+**總數 393｜已有正式圖檔 8｜驗收完成 8｜未製作 385**
 
 > ⚠ 正式交付阻礙：未製作的資源在遊戲中以程式繪製的佔位圖呈現，不屬於正式美術。
 
 音樂與音效為 WebAudio 即時合成，不使用音檔，因此 `assets/audio/` 不含檔案。
 
-## 2. 主角立繪與頭像（0/8）
+## 2. 主角立繪與頭像（8/8）
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| portrait_rayne | 雷恩 立繪 | image | 角色選擇、角色介紹 | assets/characters/rayne/portrait.png | 768×1024 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| avatar_rayne | 雷恩 頭像 | image | 對話、HUD | assets/characters/rayne/avatar.png | 256×256 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| portrait_aria | 艾莉亞 立繪 | image | 角色選擇、角色介紹 | assets/characters/aria/portrait.png | 768×1024 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| avatar_aria | 艾莉亞 頭像 | image | 對話、HUD | assets/characters/aria/avatar.png | 256×256 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| portrait_kairo | 凱洛 立繪 | image | 角色選擇、角色介紹 | assets/characters/kairo/portrait.png | 768×1024 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| avatar_kairo | 凱洛 頭像 | image | 對話、HUD | assets/characters/kairo/avatar.png | 256×256 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| portrait_nova | 諾瓦 立繪 | image | 角色選擇、角色介紹 | assets/characters/nova/portrait.png | 768×1024 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| avatar_nova | 諾瓦 頭像 | image | 對話、HUD | assets/characters/nova/avatar.png | 256×256 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| portrait_rayne | 雷恩 立繪 | image | 角色選擇、角色介紹 | assets/characters/rayne/portrait.png | 768×1024 | PNG | 完成 | 產製 2 次，最近 2026-12-26 | 通過 | 是 |  |
+| avatar_rayne | 雷恩 頭像 | image | 對話、HUD | assets/characters/rayne/avatar.png | 256×256 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| portrait_aria | 艾莉亞 立繪 | image | 角色選擇、角色介紹 | assets/characters/aria/portrait.png | 768×1024 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| avatar_aria | 艾莉亞 頭像 | image | 對話、HUD | assets/characters/aria/avatar.png | 256×256 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| portrait_kairo | 凱洛 立繪 | image | 角色選擇、角色介紹 | assets/characters/kairo/portrait.png | 768×1024 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| avatar_kairo | 凱洛 頭像 | image | 對話、HUD | assets/characters/kairo/avatar.png | 256×256 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| portrait_nova | 諾瓦 立繪 | image | 角色選擇、角色介紹 | assets/characters/nova/portrait.png | 768×1024 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| avatar_nova | 諾瓦 頭像 | image | 對話、HUD | assets/characters/nova/avatar.png | 256×256 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
 
 ## 3. 主角動畫精靈圖（0/88）
 
