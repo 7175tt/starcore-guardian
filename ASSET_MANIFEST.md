@@ -2,7 +2,7 @@
 
 由 `npm run art -- manifest` 自 `src/art/catalog.ts` 與 `docs/art/codex-log.jsonl` 產生，請勿手動編輯。
 
-**總數 393｜已有正式圖檔 8｜驗收完成 8｜未製作 385**
+**總數 393｜已有正式圖檔 33｜驗收完成 33｜未製作 360**
 
 > ⚠ 正式交付阻礙：未製作的資源在遊戲中以程式繪製的佔位圖呈現，不屬於正式美術。
 
@@ -21,35 +21,35 @@
 | portrait_nova | 諾瓦 立繪 | image | 角色選擇、角色介紹 | assets/characters/nova/portrait.png | 768×1024 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
 | avatar_nova | 諾瓦 頭像 | image | 對話、HUD | assets/characters/nova/avatar.png | 256×256 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
 
-## 3. 主角動畫精靈圖（0/88）
+## 3. 主角動畫精靈圖（25/88）
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| rayne_idle | 雷恩 待機呼吸 | sheet | 全關卡 | assets/characters/rayne/idle.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_walk | 雷恩 行走循環 | sheet | 全關卡 | assets/characters/rayne/walk.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_run | 雷恩 奔跑循環 | sheet | 全關卡 | assets/characters/rayne/run.png | 256×256×8 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_jump | 雷恩 起跳上升 | sheet | 全關卡 | assets/characters/rayne/jump.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_fall | 雷恩 下落 | sheet | 全關卡 | assets/characters/rayne/fall.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_land | 雷恩 落地緩衝 | sheet | 全關卡 | assets/characters/rayne/land.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_crouch | 雷恩 蹲下 | sheet | 全關卡 | assets/characters/rayne/crouch.png | 256×256×1 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_attack1 | 雷恩 普通攻擊一 | sheet | 全關卡 | assets/characters/rayne/attack1.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_attack2 | 雷恩 普通攻擊二 | sheet | 全關卡 | assets/characters/rayne/attack2.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_attack3 | 雷恩 連擊終結 | sheet | 全關卡 | assets/characters/rayne/attack3.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_heavy | 雷恩 重攻擊 | sheet | 全關卡 | assets/characters/rayne/heavy.png | 256×256×7 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_air | 雷恩 空中攻擊 | sheet | 全關卡 | assets/characters/rayne/air.png | 256×256×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_charge | 雷恩 蓄力 | sheet | 全關卡 | assets/characters/rayne/charge.png | 256×256×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_skill1 | 雷恩 技能一 | sheet | 全關卡 | assets/characters/rayne/skill1.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_skill2 | 雷恩 技能二 | sheet | 全關卡 | assets/characters/rayne/skill2.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_skill3 | 雷恩 技能三 | sheet | 全關卡 | assets/characters/rayne/skill3.png | 256×256×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_skill4 | 雷恩 技能四 | sheet | 全關卡 | assets/characters/rayne/skill4.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_guard | 雷恩 防禦 | sheet | 全關卡 | assets/characters/rayne/guard.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_dodge | 雷恩 閃避衝刺 | sheet | 全關卡 | assets/characters/rayne/dodge.png | 256×256×3 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_hurt | 雷恩 受傷 | sheet | 全關卡 | assets/characters/rayne/hurt.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_win | 雷恩 勝利 | sheet | 全關卡 | assets/characters/rayne/win.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| rayne_die | 雷恩 倒下 | sheet | 全關卡 | assets/characters/rayne/die.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_idle | 艾莉亞 待機呼吸 | sheet | 全關卡 | assets/characters/aria/idle.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_walk | 艾莉亞 行走循環 | sheet | 全關卡 | assets/characters/aria/walk.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| aria_run | 艾莉亞 奔跑循環 | sheet | 全關卡 | assets/characters/aria/run.png | 256×256×8 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| rayne_idle | 雷恩 待機呼吸 | sheet | 全關卡 | assets/characters/rayne/idle.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_walk | 雷恩 行走循環 | sheet | 全關卡 | assets/characters/rayne/walk.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_run | 雷恩 奔跑循環 | sheet | 全關卡 | assets/characters/rayne/run.png | 256×256×8 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_jump | 雷恩 起跳上升 | sheet | 全關卡 | assets/characters/rayne/jump.png | 256×256×2 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_fall | 雷恩 下落 | sheet | 全關卡 | assets/characters/rayne/fall.png | 256×256×2 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_land | 雷恩 落地緩衝 | sheet | 全關卡 | assets/characters/rayne/land.png | 256×256×2 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_crouch | 雷恩 蹲下 | sheet | 全關卡 | assets/characters/rayne/crouch.png | 256×256×1 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_attack1 | 雷恩 普通攻擊一 | sheet | 全關卡 | assets/characters/rayne/attack1.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_attack2 | 雷恩 普通攻擊二 | sheet | 全關卡 | assets/characters/rayne/attack2.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_attack3 | 雷恩 連擊終結 | sheet | 全關卡 | assets/characters/rayne/attack3.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_heavy | 雷恩 重攻擊 | sheet | 全關卡 | assets/characters/rayne/heavy.png | 256×256×7 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_air | 雷恩 空中攻擊 | sheet | 全關卡 | assets/characters/rayne/air.png | 256×256×5 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_charge | 雷恩 蓄力 | sheet | 全關卡 | assets/characters/rayne/charge.png | 256×256×4 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_skill1 | 雷恩 技能一 | sheet | 全關卡 | assets/characters/rayne/skill1.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_skill2 | 雷恩 技能二 | sheet | 全關卡 | assets/characters/rayne/skill2.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_skill3 | 雷恩 技能三 | sheet | 全關卡 | assets/characters/rayne/skill3.png | 256×256×5 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_skill4 | 雷恩 技能四 | sheet | 全關卡 | assets/characters/rayne/skill4.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_guard | 雷恩 防禦 | sheet | 全關卡 | assets/characters/rayne/guard.png | 256×256×2 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_dodge | 雷恩 閃避衝刺 | sheet | 全關卡 | assets/characters/rayne/dodge.png | 256×256×3 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_hurt | 雷恩 受傷 | sheet | 全關卡 | assets/characters/rayne/hurt.png | 256×256×2 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_win | 雷恩 勝利 | sheet | 全關卡 | assets/characters/rayne/win.png | 256×256×6 | PNG | 完成 | 產製 2 次，最近 2026-12-26 | 通過 | 是 |  |
+| rayne_die | 雷恩 倒下 | sheet | 全關卡 | assets/characters/rayne/die.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_idle | 艾莉亞 待機呼吸 | sheet | 全關卡 | assets/characters/aria/idle.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_walk | 艾莉亞 行走循環 | sheet | 全關卡 | assets/characters/aria/walk.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
+| aria_run | 艾莉亞 奔跑循環 | sheet | 全關卡 | assets/characters/aria/run.png | 256×256×8 | PNG | 完成 | 產製 2 次，最近 2026-12-26 | 通過 | 是 |  |
 | aria_jump | 艾莉亞 起跳上升 | sheet | 全關卡 | assets/characters/aria/jump.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 | aria_fall | 艾莉亞 下落 | sheet | 全關卡 | assets/characters/aria/fall.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 | aria_land | 艾莉亞 落地緩衝 | sheet | 全關卡 | assets/characters/aria/land.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |

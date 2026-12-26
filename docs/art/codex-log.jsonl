@@ -25,3 +25,85 @@
 {"key":"avatar_aria","at":"2026-12-26T05:10:39.824Z","step":"accept"}
 {"key":"avatar_kairo","at":"2026-12-26T05:10:39.824Z","step":"accept"}
 {"key":"avatar_nova","at":"2026-12-26T05:10:39.825Z","step":"accept"}
+{"key":"rayne_idle","at":"2026-12-26T07:13:50.845Z","step":"gen"}
+{"key":"rayne_idle","at":"2026-12-26T07:13:51.391Z","step":"post"}
+{"key":"rayne_walk","at":"2026-12-26T07:15:24.298Z","step":"gen"}
+{"key":"rayne_walk","at":"2026-12-26T07:15:24.804Z","step":"post"}
+{"key":"rayne_idle","at":"2026-12-26T07:16:45.463Z","step":"accept"}
+{"key":"rayne_walk","at":"2026-12-26T07:16:45.465Z","step":"accept"}
+{"key":"rayne_run","at":"2026-12-26T07:16:54.224Z","step":"gen"}
+{"key":"rayne_run","at":"2026-12-26T07:16:54.753Z","step":"post"}
+{"key":"rayne_jump","at":"2026-12-26T07:18:24.777Z","step":"gen"}
+{"key":"rayne_jump","at":"2026-12-26T07:18:24.944Z","step":"post"}
+{"key":"rayne_fall","at":"2026-12-26T07:19:53.741Z","step":"gen"}
+{"key":"rayne_fall","at":"2026-12-26T07:19:53.929Z","step":"post"}
+{"key":"rayne_land","at":"2026-12-26T07:21:19.473Z","step":"gen"}
+{"key":"rayne_land","at":"2026-12-26T07:21:19.640Z","step":"post"}
+{"key":"rayne_run","at":"2026-12-26T07:21:25.503Z","step":"accept"}
+{"key":"rayne_jump","at":"2026-12-26T07:21:25.505Z","step":"accept"}
+{"key":"rayne_fall","at":"2026-12-26T07:21:25.505Z","step":"accept"}
+{"key":"rayne_land","at":"2026-12-26T07:21:47.238Z","step":"accept"}
+{"key":"rayne_crouch","at":"2026-12-26T07:22:48.671Z","step":"gen"}
+{"key":"rayne_crouch","at":"2026-12-26T07:22:48.811Z","step":"post"}
+{"key":"rayne_attack1","at":"2026-12-26T07:25:42.365Z","step":"gen"}
+{"key":"rayne_attack1","at":"2026-12-26T07:25:42.812Z","step":"post"}
+{"key":"rayne_crouch","at":"2026-12-26T07:26:24.429Z","step":"accept"}
+{"key":"rayne_attack1","at":"2026-12-26T07:26:24.430Z","step":"accept"}
+{"key":"rayne_attack2","at":"2026-12-26T07:27:12.844Z","step":"gen"}
+{"key":"rayne_attack2","at":"2026-12-26T07:27:13.236Z","step":"post"}
+{"key":"rayne_attack3","at":"2026-12-26T07:28:47.199Z","step":"gen"}
+{"key":"rayne_attack3","at":"2026-12-26T07:28:47.651Z","step":"post"}
+{"key":"rayne_heavy","at":"2026-12-26T07:30:15.076Z","step":"gen"}
+{"key":"rayne_heavy","at":"2026-12-26T07:30:15.449Z","step":"post"}
+{"key":"rayne_attack2","at":"2026-12-26T07:31:27.942Z","step":"accept"}
+{"key":"rayne_attack3","at":"2026-12-26T07:31:27.943Z","step":"accept"}
+{"key":"rayne_heavy","at":"2026-12-26T07:31:27.944Z","step":"accept"}
+{"key":"rayne_air","at":"2026-12-26T07:32:44.632Z","step":"gen"}
+{"key":"rayne_air","at":"2026-12-26T07:32:44.960Z","step":"post"}
+{"key":"rayne_charge","at":"2026-12-26T07:34:19.564Z","step":"gen"}
+{"key":"rayne_charge","at":"2026-12-26T07:34:20.019Z","step":"post"}
+{"key":"rayne_air","at":"2026-12-26T07:36:24.313Z","step":"accept"}
+{"key":"rayne_charge","at":"2026-12-26T07:36:24.315Z","step":"accept"}
+{"key":"rayne_skill1","at":"2026-12-26T07:36:59.291Z","step":"gen"}
+{"key":"rayne_skill1","at":"2026-12-26T07:36:59.647Z","step":"post"}
+{"key":"rayne_skill2","at":"2026-12-26T07:39:36.565Z","step":"gen"}
+{"key":"rayne_skill2","at":"2026-12-26T07:39:36.915Z","step":"post"}
+{"key":"rayne_skill3","at":"2026-12-26T07:41:05.299Z","step":"gen"}
+{"key":"rayne_skill3","at":"2026-12-26T07:41:05.755Z","step":"post"}
+{"key":"rayne_skill1","at":"2026-12-26T07:41:27.801Z","step":"accept"}
+{"key":"rayne_skill2","at":"2026-12-26T07:41:27.803Z","step":"accept"}
+{"key":"rayne_skill3","at":"2026-12-26T07:41:27.804Z","step":"accept"}
+{"key":"rayne_skill4","at":"2026-12-26T07:42:46.847Z","step":"gen"}
+{"key":"rayne_skill4","at":"2026-12-26T07:42:47.235Z","step":"post"}
+{"key":"rayne_guard","at":"2026-12-26T07:44:01.677Z","step":"gen"}
+{"key":"rayne_guard","at":"2026-12-26T07:44:01.842Z","step":"post"}
+{"key":"rayne_dodge","at":"2026-12-26T07:46:25.383Z","step":"gen"}
+{"key":"rayne_skill4","at":"2026-12-26T07:46:25.480Z","step":"accept"}
+{"key":"rayne_guard","at":"2026-12-26T07:46:25.482Z","step":"accept"}
+{"key":"rayne_dodge","at":"2026-12-26T07:46:25.609Z","step":"post"}
+{"key":"rayne_hurt","at":"2026-12-26T07:47:45.838Z","step":"gen"}
+{"key":"rayne_hurt","at":"2026-12-26T07:47:46.021Z","step":"post"}
+{"key":"rayne_win","at":"2026-12-26T07:49:15.172Z","step":"gen"}
+{"key":"rayne_win","at":"2026-12-26T07:49:15.818Z","step":"fail","note":"第 4 格內容碰到格線；第 5 格內容碰到格線；第 6 格內容碰到格線"}
+{"key":"rayne_dodge","at":"2026-12-26T07:51:23.032Z","step":"accept"}
+{"key":"rayne_hurt","at":"2026-12-26T07:51:23.034Z","step":"accept"}
+{"key":"rayne_win","at":"2026-12-26T07:51:36.583Z","step":"gen","note":"第 4 格內容碰到格線；第 5 格內容碰到格線；第 6 格內容碰到格線"}
+{"key":"rayne_win","at":"2026-12-26T07:51:36.937Z","step":"post"}
+{"key":"rayne_die","at":"2026-12-26T07:53:57.030Z","step":"gen"}
+{"key":"rayne_die","at":"2026-12-26T07:53:57.346Z","step":"post"}
+{"key":"aria_idle","at":"2026-12-26T07:55:17.836Z","step":"gen"}
+{"key":"aria_idle","at":"2026-12-26T07:55:18.289Z","step":"post"}
+{"key":"rayne_win","at":"2026-12-26T07:56:32.683Z","step":"accept"}
+{"key":"rayne_die","at":"2026-12-26T07:56:32.684Z","step":"accept"}
+{"key":"aria_idle","at":"2026-12-26T07:56:32.685Z","step":"accept"}
+{"key":"aria_walk","at":"2026-12-26T07:56:37.108Z","step":"gen"}
+{"key":"aria_walk","at":"2026-12-26T07:56:37.502Z","step":"post"}
+{"key":"aria_run","at":"2026-12-26T07:58:09.112Z","step":"gen"}
+{"key":"aria_run","at":"2026-12-26T07:58:09.688Z","step":"fail","note":"第 4 格內容碰到格線"}
+{"key":"aria_run","at":"2026-12-26T08:00:47.123Z","step":"gen","note":"第 4 格內容碰到格線"}
+{"key":"aria_run","at":"2026-12-26T08:00:47.559Z","step":"post"}
+{"key":"aria_jump","at":"2026-12-26T08:01:22.003Z","step":"fail","note":"Codex 未產出檔案：tokens used 19,414"}
+{"key":"aria_walk","at":"2026-12-26T08:01:28.912Z","step":"accept"}
+{"key":"aria_run","at":"2026-12-26T08:01:28.914Z","step":"accept"}
+{"key":"aria_fall","at":"2026-12-26T08:01:34.294Z","step":"fail","note":"Codex 未產出檔案：tokens used 14,789"}
+{"key":"aria_land","at":"2026-12-26T08:01:42.504Z","step":"fail","note":"Codex 未產出檔案：ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 5:50 PM. ERROR: You’ve hit your usage limit. Upgrade to Pro (https://cha"}
