@@ -1,0 +1,28 @@
+{
+  "name": "starcore-guardian",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An original sci-fi action-adventure game featuring character selection, futuristic fortress exploration, puzzle-solving, mech combat, and multi-phase boss battles.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "tsc --noEmit && vite build --mode single",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --exclude tests/playthrough.test.ts",
+    "test:play": "vitest run tests/playthrough.test.ts",
+    "test:e2e": "node scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^3.2.7"
+  }
+}

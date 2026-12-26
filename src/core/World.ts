@@ -1,0 +1,238 @@
+import { DIFFICULTY, DT, T, TILE, type DiffCfg } from '../config/constants';
+import { ENEMIES, type EnemyKind } from '../data/enemies';
+import { BOSSES } from '../data/enemies/bosses';
+import type { ArenaDef, DoorDef, LevelDef, PropDef, SpawnDef } from '../data/levels/schema';
+import { Enemy } from '../entities/enemies/Enemy';
+import { Boss, Omega } from '../entities/bosses/Boss';
+import { Player } from '../entities/players/Player';
+import { CircuitPuzzle, makePuzzle, type Puzzle } from '../puzzles/models';
+import { solidTile } from '../systems/physics';
+import { addItem, addXp, type Profile } from '../systems/profile';
+import { Rng, clamp, overlap, segDist, sign } from '../utils/math';
+import { noInput, rectOf, type Beam, type Body, type Column, type GameEvent, type InputState, type Modal, type MovingPlat, type Pickup, type Projectile, type Strike, type Trap } from './types';
+
+const CP_R = 60;
+export interface PropState { def: PropDef; x: number; y: number; hidden: boolean; t: number; cool: number; aim: number }
+export class World {
+  time = 0; rng: Rng; tiles: Uint8Array; phase: 0 | 1 = 0; flipped = false; player: Player; enemies: Enemy[] = []; props: PropState[]; plats: MovingPlat[]; strikes: Strike[] = []; shots: Projectile[] = []; beams: Beam[] = []; columns: Column[] = [];
+  pickups: Pickup[] = []; traps: Trap[] = []; events: GameEvent[] = []; modal: Modal | null = null; queue: Modal[] = []; flags: Set<string>; timed: Record<string, number> = {}; diff: DiffCfg; slots = new Set<Enemy>(); boss: Boss | null = null; arena: ArenaDef | null = null; wave = 0; waveT = 0;
+  slowT = 0; slowK = 1; stop = 0; empT = 0; near: PropState | null = null; combat = 0; doorOpen: Record<string, boolean> = {}; puzzles: Record<string, Puzzle> = {}; nid = 1; tileDirty: number[] = []; tileVer = 0; liveT = 0; crumbled: { tiles: number[]; t: number; warn: number }[] = []; deadT = 0; endT = 0; explored: Uint8Array; lastArena = 0; onSave: (reason: string) => void = () => {};
+  constructor(public def: LevelDef, public profile: Profile, seed = 1) {
+    this.rng = new Rng(seed + def.id * 977); this.tiles = def.tiles.slice(); this.flags = new Set(profile.flags); this.diff = DIFFICULTY[profile.difficulty]; this.explored = new Uint8Array(Math.ceil(def.w / 8));
+    this.props = def.props.map((d) => ({ def: d, x: d.x, y: d.y, hidden: false, t: 0, cool: 0, aim: 0 }));
+    this.plats = def.plats.map((d) => ({ id: d.id, x: d.x, y: d.y, w: d.w, h: 18, x0: d.x, y0: d.y, x1: d.tx, y1: d.ty, dx: 0, dy: 0, dir: 1, wait: 0, def: d, px: d.x, py: d.y }));
+    const cp = profile.checkpoint ? def.props.find((p) => p.id === profile.checkpoint) : null; const s = cp ? { x: cp.x, y: cp.y } : def.start; this.player = new Player(this, profile, s.x, s.y);
+    for (const p of this.props) if (p.def.kind === 'battery' && this.flags.has(p.def.flag!)) p.hidden = true;
+    for (const sp of def.spawns) if (Math.abs(sp.x - s.x) > 260) this.spawn(sp);
+    for (const m of this.plats) if (m.def.mode === 'flag' && this.has(m.def.flag!)) { m.x = m.x1; m.y = m.y1; }
+    this.syncTiles(true); this.tileDirty = [];
+  }
+  // ---------- 查詢 ----------
+  has(f: string) { return this.flags.has(f) || (this.timed[f] ?? 0) > 0; }
+  setFlag(f: string) { if (!this.flags.has(f)) { this.flags.add(f); this.profile.flags = [...this.flags]; } }
+  tileAt(x: number, y: number) { return x < 0 || x >= this.def.w ? T.SOLID : y < 0 || y >= this.def.h ? T.EMPTY : this.tiles[y * this.def.w + x]; }
+  solidAt(x: number, y: number) { return solidTile(this.tileAt(x, y), this.phase); }
+  setTile(x: number, y: number, t: number) { const i = y * this.def.w + x; if (this.tiles[i] !== t) { this.tiles[i] = t; this.tileVer++; this.tileDirty.push(i); } }
+  zoneAt(x: number) { for (const z of this.def.zones) if (x >= z.x0 && x < z.x1) return z.kind; return null; }
+  hazardAt(b: Body) { const y = b.g === 1 ? b.y - 6 : b.y - b.h + 6; return this.tileAt(Math.floor(b.x / TILE), Math.floor(y / TILE)) === T.HAZARD || (b.g === 1 && this.tileAt(Math.floor(b.x / TILE), Math.floor((b.y + 2) / TILE)) === T.HAZARD); }
+  safeGround(b: Body) { const ty = Math.floor((b.g === 1 ? b.y + 2 : b.y - b.h - 2) / TILE); for (const o of [-40, 0, 40]) { const t = this.tileAt(Math.floor((b.x + o) / TILE), ty); if (!(t === T.SOLID || t === T.ONEWAY)) return false; } for (const l of this.def.lasers) if (Math.abs(l.x - b.x) < 60) return false; return true; }
+  floorY(x: number, y: number) { const tx = Math.floor(x / TILE); for (let ty = Math.max(0, Math.floor((y - 20) / TILE)); ty < this.def.h; ty++) if (this.solidAt(tx, ty)) return ty * TILE; return y; }
+  nearest(x: number, y: number, r: number): Enemy | null { let best: Enemy | null = null, bd = r; for (const e of this.enemies) { if (e.dead || e.state === 'intro' || (e.cloak > 0 && e.reveal <= 0)) continue; const d = Math.max(0, Math.hypot(e.b.x - x, e.cy - y) - e.b.w / 2); if (d < bd) { bd = d; best = e; } } return best; }
+  target(_e: Enemy) { return { x: this.player.b.x, y: this.player.cy }; }
+  aliveOf(k: string) { return this.enemies.filter((e) => !e.dead && e.def.kind === k && e.summoned).length; }
+  clampArena(e: Enemy, x: number) { const a = this.arena; return a && e.arena ? clamp(x, (a.x0 + 1) * TILE + e.b.w / 2 + 6, a.x1 * TILE - e.b.w / 2 - 6) : x; }
+  /** 同時進攻名額：避免被無法應對的圍攻 */
+  claim(e: Enemy) { if (e.isBoss) { this.slots.add(e); return true; } const n = [...this.slots].filter((s) => !s.isBoss).length; if (n >= this.diff.slots + (this.boss ? 0 : 0)) return false; this.slots.add(e); return true; }
+  releaseSlot(e: Enemy) { this.slots.delete(e); }
+  emit(e: GameEvent) { if (this.events.length < 400) this.events.push(e); }
+  slowmo(t: number, k: number) { this.slowT = t; this.slowK = k; }
+  hitstop(n: number) { this.stop = Math.max(this.stop, n); }
+  // ---------- 生成 ----------
+  scale() { const L = this.def.id; return { hp: 1.15 * (1 + 0.38 * (L - 1)) * this.diff.enemyHp, atk: 1.35 + 0.42 * (L - 1) }; }
+  spawn(s: SpawnDef) { const e = new Enemy(this, ENEMIES[s.kind], s.x, s.y, this.scale()); this.enemies.push(e); return e; }
+  summon(src: Enemy, kind: string, i: number) { const x = this.clampArena(src, src.b.x + (i ? -1 : 1) * 150 * src.dir), y = this.floorY(x, src.cy); const e = this.spawn({ kind: kind as EnemyKind, x, y }); e.summoned = true; e.alerted = true; e.arena = src.arena; e.maxHp = e.hp = e.hp * 0.7; this.emit({ t: 'fx', id: 'tp', x, y: y - 40 }); }
+  strike(s: Omit<Strike, 'x' | 'y' | 'hits'>, atX?: number): Strike { const o = { ...s, hits: new Set(), x: 0, y: 0 } as Strike; if (atX !== undefined) { o.src = { b: { ...s.src.b, x: atX }, dir: 1, player: s.src }; } this.strikes.push(o); return o; }
+  shoot(s: any): Projectile { const p = { id: this.nid++, grav: 0, hits: new Set(), ...s, px: s.x, py: s.y }; p.grav ??= 0; if (this.shots.length < 160) this.shots.push(p); return p; }
+  waves(e: Enemy, v: number, dmg: number) { for (const d of [-1, 1]) this.shoot({ owner: 'e', src: e, kind: 'wave', x: e.b.x + d * e.b.w * 0.5, y: e.b.y - 24, vx: d * v, vy: 0, r: 22, dmg, life: 1.5, kb: 240, stun: 0, heavy: false, pierce: true, homing: 0, wave: true }); }
+  beam(o: any): Beam { const b = { id: this.nid++, hit: false, warn0: o.warn, life0: o.life, ...o }; this.beams.push(b); return b; }
+  column(src: Enemy, x: number, w: number, warn: number, dmg: number) { const y = this.floorY(x, this.arena ? (this.arena.y - 2) * TILE : this.player.cy); this.columns.push({ id: this.nid++, x, y, w, warn, warn0: warn, life: 0.22, dmg, hit: false, src }); }
+  aimAssist(p: Player, v: number) { const e = this.aimTarget(p, 620); if (!e) return 0; const dx = Math.abs(e.b.x - p.b.x), dy = e.cy - p.cy; void v; return clamp(Math.atan2(dy, dx), -1.05, 1.05); }
+  aimTarget(p: Player, r: number) { let best: Enemy | null = null, bs = 1e9; for (const e of this.enemies) { if (e.dead || e.state === 'intro' || (e.cloak > 0 && e.reveal <= 0)) continue; const dx = (e.b.x - p.b.x) * p.dir, dy = e.cy - p.cy; if (dx < -10 || dx > r || Math.abs(dy) > 90 + dx * 1.3) continue; const s = dx + Math.abs(dy) * 1.4; if (s < bs) { bs = s; best = e; } } return best; }
+  droneShot(p: Player, e: Enemy) { const x = p.b.x - p.dir * 40, y = p.cy - 60, a = Math.atan2(e.cy - y, e.b.x - x); this.shoot({ owner: 'p', src: p, kind: 'pulse', x, y, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, r: 8, dmg: p.d.atk * p.d.skill * 0.45, life: 0.8, kb: 40, stun: 0.08, heavy: false, pierce: false, homing: 0, skill: true }); this.emit({ t: 'sfx', id: 'shot' }); }
+  dashStrike(p: Player) { const r = rectOf(p.b); for (const e of this.enemies) if (!e.dead && !p.dashHits.has(e) && overlap(r, rectOf(e.b))) { p.dashHits.add(e); this.hurtEnemy(e, p.d.atk * 0.9, { x: p.b.x, kb: 60, stun: 0.2 }); } }
+  thorns(p: Player) { for (const e of this.enemies) if (!e.dead && Math.hypot(e.b.x - p.b.x, e.cy - p.cy) < 170) this.hurtEnemy(e, p.d.atk * 0.8, { x: p.b.x, kb: 200, stun: 0.3 }); this.emit({ t: 'fx', id: 'ring', x: p.b.x, y: p.cy, r: 150, c: '#ffd08a' }); }
+  hurtEnemy(e: Enemy, dmg: number, o: { x: number; kb: number; stun: number; heavy?: boolean; emp?: boolean; skill?: boolean }) {
+    const p = this.player; const crit = this.rng.next() < p.d.crit; let k = crit ? 1.75 : 1; k *= 1 + (e.def.mech ? p.d.mech : p.d.bio); if (p.d.fx.has('execute') && e.hp < e.maxHp * 0.3) k *= 1.4;
+    const n = e.damage(dmg * k, { ...o, crit }); if (n <= 0) return 0; if (p.echoT > 0) { const n2 = e.damage(dmg * 0.5, { x: o.x, kb: 0, stun: 0 }); if (n2 > 0) this.emit({ t: 'dmg', x: e.b.x + 24, y: e.cy - 20, n: Math.round(n2), echo: true }); }
+    this.combat = 4; this.emit({ t: 'dmg', x: e.b.x, y: e.b.y - e.b.h * 0.75, n: Math.round(n), crit, weak: e.lastWeak, block: e.lastBlock, heavy: o.heavy }); this.emit({ t: 'hit', x: clamp(o.x, e.b.x - e.b.w / 2, e.b.x + e.b.w / 2), y: e.cy, heavy: o.heavy, mech: e.def.mech, block: e.lastBlock, c: p.def.color });
+    this.emit({ t: 'sfx', id: e.lastBlock ? 'clang' : o.heavy ? 'hitHeavy' : 'hit' }); this.emit({ t: 'shake', a: o.heavy ? 6 : 2 }); this.hitstop(o.heavy ? 5 : 2); if (o.heavy && p.d.fx.has('lifesteal')) p.heal(p.d.hp * 0.02); return n;
+  }
+  drop(x: number, y: number, kind: Pickup['kind'], n: number) { this.pickups.push({ id: this.nid++, kind, n, x, y, px: x, py: y, vx: (this.rng.next() - 0.5) * 260, vy: -260 - this.rng.next() * 160, t: 0 }); }
+  onEnemyDeath(e: Enemy) {
+    const p = this.profile, L = this.def.id; if (e.isBoss) { this.bossDown(e as Boss); return; }
+    p.s.kills++; this.gainXp(e.def.xp * (1 + 0.32 * (L - 1)) * (e.summoned ? 0.4 : 1)); const r = this.rng, dr = this.diff.drop; this.drop(e.b.x, e.cy, 'crystal', e.summoned ? 1 : 3 + Math.round(e.def.xp / 9)); if (!e.summoned) { if (r.next() < 0.22 * dr) this.drop(e.b.x, e.cy, 'hp', 1); if (r.next() < 0.3 * dr) this.drop(e.b.x, e.cy, 'ep', 1); if (r.next() < 0.1 + e.def.xp / 260) this.drop(e.b.x, e.cy, 'part', 1); }
+    this.emit({ t: 'kill', x: e.b.x, y: e.cy, mech: e.def.mech, big: e.def.w > 70, c: e.def.color, kind: e.def.kind }); this.emit({ t: 'sfx', id: e.def.mech ? 'explode' : 'squish' });
+  }
+  private bossDown(b: Boss) {
+    const p = this.profile, a = this.arena!; p.s.kills++; this.clearEnemyShots(); for (const e of this.enemies) if (e !== b && !e.dead) e.kill(); this.slowmo(1.4, 0.25); this.emit({ t: 'bossDead', x: b.b.x, y: b.cy, id: b.bd.kind }); this.emit({ t: 'sfx', id: 'bossDie' }); this.emit({ t: 'shake', a: 22 });
+    this.setFlag(a.id); this.gainXp(b.def.xp); p.crystals += 60 + this.def.id * 15; p.parts += 3; this.endT = 2.6; this.player.winT = 2.4; this.player.inv = 5;
+  }
+  gainXp(n: number) { const u = addXp(this.profile, n); if (u) { this.player.refresh(); this.profile.hp = Math.min(this.player.d.hp, this.profile.hp + this.player.d.hp * 0.25); this.emit({ t: 'levelup', lvl: this.profile.lvl }); this.emit({ t: 'sfx', id: 'levelup' }); } }
+  onPlayerDeath() { this.profile.s.deaths++; this.deadT = 1.6; this.emit({ t: 'sfx', id: 'die' }); this.slowmo(1, 0.4); }
+  clearEnemyShots() { this.shots = this.shots.filter((s) => s.owner === 'p'); this.columns = []; for (const b of this.beams) b.life = b.warn = 0; for (const s of this.strikes) if (s.owner === 'e') s.life = 0; }
+  // ---------- 奧米伽專用 ----------
+  omegaConsoles() { return this.props.filter((p) => p.def.id.startsWith('oc')).map((p) => ({ id: p.def.id, x: p.x, y: p.y })); }
+  crumble() {
+    const a = this.arena; if (!a || this.crumbled.length > 1) return; const runs: number[][] = []; for (let y = 0; y < this.def.h; y++) { let run: number[] = []; for (let x = a.x0; x <= a.x1; x++) { if (this.tileAt(x, y) === T.ONEWAY) run.push(y * this.def.w + x); else { if (run.length) runs.push(run); run = []; } } }
+    if (runs.length < 2) return; const r = this.rng.pick(runs); this.crumbled.push({ tiles: r, t: 3.4, warn: 1.2 }); this.emit({ t: 'crumbleWarn', tiles: r }); this.emit({ t: 'sfx', id: 'rumble' });
+  }
+  // ---------- 互動 ----------
+  propDone(p: PropDef): boolean { return this.flags.has(p.flag ?? p.id); }
+  objective() { for (const o of this.def.objectives) if (!this.flags.has(o.target) && !this.isDoneTarget(o.target)) return o; return null; }
+  isDoneTarget(id: string) { const p = this.def.props.find((q) => q.id === id); return !!p && this.propDone(p); }
+  objectivePos() { const o = this.objective(); if (!o) return null; const c = this.player.carrying; if (c) { const s = this.props.find((q) => q.def.kind === 'socket' && q.def.flag === this.props.find((b) => b.def.id === c)?.def.flag); if (s) return { x: s.x, y: s.y }; } const p = this.props.find((q) => q.def.id === o.target); if (p) return { x: p.x, y: p.y }; const a = this.def.arenas.find((q) => q.id === o.target); if (a) return { x: ((a.x0 + a.x1) / 2) * TILE, y: a.y * TILE }; const s = this.def.syncs.find((q) => q.done === o.target); if (s) { const f = this.props.find((q) => q.def.kind === 'timer' && s.flags.includes(q.def.flag!) && !this.has(q.def.flag!)); if (f) return { x: f.x, y: f.y }; } return null; }
+  usable(p: PropState): boolean {
+    const d = p.def, om = this.boss instanceof Omega ? this.boss : null; if (p.hidden) return false; if (this.arena && !om && !['phase', 'gravity', 'hackturret', 'timer'].includes(d.kind)) return false;
+    if (d.id.startsWith('oc')) return !!om && om.shieldUp && om.consoles.some((c) => c.id === d.id && !c.done) && p.cool <= 0;
+    switch (d.kind) { case 'terminal': case 'holo': case 'station': case 'phase': case 'gravity': case 'timer': return true; case 'chest': case 'card': case 'supply': case 'switch': case 'core': return !this.propDone(d) && (!d.needs || d.needs.every((f) => this.has(f))); case 'console': return !this.propDone(d); case 'battery': return !this.player.carrying; case 'socket': return !this.propDone(d) && !!this.player.carrying; case 'hackturret': return p.t <= 0; case 'exit': return !d.needs || d.needs.every((f) => this.has(f)); default: return false; }
+  }
+  promptOf(p: PropState): string { const d = p.def; if (d.label) return d.label; const m: Record<string, string> = { terminal: '讀取紀錄', holo: '播放全息影像', chest: '開啟', station: '使用強化站', console: '操作控制台', switch: '啟動', timer: '啟動（限時）', battery: '搬運電池', socket: '安裝電池', gravity: '切換重力', phase: '切換空間狀態', supply: '取得補給', hackturret: '駭入砲台', exit: '前進', card: '取得通行卡', core: '接觸星核' }; return m[d.kind] ?? '調查'; }
+  private interact(p: PropState) {
+    const d = p.def, pr = this.profile, pl = this.player; this.emit({ t: 'use', id: d.id, kind: d.kind });
+    switch (d.kind) {
+      case 'terminal': case 'holo': this.readLog(d.log!); if (d.flag) this.setFlag(d.flag); break;
+      case 'chest': { this.setFlag(d.id); this.emit({ t: 'sfx', id: 'chest' }); p.t = 0.01; pr.crystals += d.crystals ?? 25; pr.parts += d.parts ?? 1; this.emit({ t: 'toast', text: `獲得 能源晶石 ×${d.crystals ?? 25}、科技材料 ×${d.parts ?? 1}` }); if (d.skin && !pr.skins.includes(d.skin)) { pr.skins.push(d.skin); this.emit({ t: 'toast', text: '取得特殊外觀：守望者金輝（可於背包切換）' }); } if (d.loot) { const r = addItem(pr, d.loot); this.push({ type: 'loot', item: d.loot, dup: r === 'dup' }); } break; }
+      case 'card': this.setFlag(d.id); this.emit({ t: 'sfx', id: 'item' }); this.emit({ t: 'toast', text: `取得 ${d.label?.replace('取得', '') ?? '特殊通行卡'}` }); this.save('card'); break;
+      case 'supply': this.setFlag(d.id); this.emit({ t: 'sfx', id: 'item' }); if (d.loot === 'cell') { pr.cells += 1; this.emit({ t: 'toast', text: '能量恢復裝置 +1' }); } else if (d.loot === 'shield') { pr.shields += 1; this.emit({ t: 'toast', text: '緊急護盾 +1' }); } else { pr.heals += 1; this.emit({ t: 'toast', text: '生命恢復裝置 +1' }); } break;
+      case 'station': pr.hp = pl.d.hp; pr.ep = pl.d.ep; this.emit({ t: 'sfx', id: 'heal' }); this.push({ type: 'station' }); break;
+      case 'console': {
+        if (d.id.startsWith('oc')) { const c = (this.boss as Omega).consoles.find((q) => q.id === d.id)!; this.modal = { type: 'puzzle', prop: d.id, puzzle: c.puzzle, live: true }; this.liveT = 12; break; }
+        if (d.needs && !d.needs.every((f) => this.has(f))) { this.emit({ t: 'deny', why: '裝置沒有回應——還缺少前置條件' }); break; } this.push({ type: 'puzzle', prop: d.id, puzzle: this.puzzleOf(d) }); break; }
+      case 'switch': this.setFlag(d.flag ?? d.id); this.emit({ t: 'sfx', id: 'switch' }); this.emit({ t: 'shake', a: 4 }); if (d.dialogue) this.say(d.dialogue); this.save('switch'); break;
+      case 'timer': this.timed[d.flag!] = (d.time ?? 8) * (pr.difficulty === 'story' ? 1.4 : 1); this.emit({ t: 'sfx', id: 'switch' }); this.checkSync(); break;
+      case 'battery': pl.carrying = d.id; p.hidden = true; this.emit({ t: 'sfx', id: 'item' }); this.emit({ t: 'toast', text: '搬運能源電池中：移動變慢且無法攻擊，受傷會掉落' }); break;
+      case 'socket': { const b = this.props.find((q) => q.def.id === pl.carrying)!; if (b.def.flag !== d.flag) { this.emit({ t: 'deny', why: '規格不符' }); break; } pl.carrying = null; this.setFlag(d.flag!); this.solved(d); break; }
+      case 'gravity': if (p.cool > 0) break; this.flipped = !this.flipped; p.cool = 0.5; this.emit({ t: 'sfx', id: 'gravity' }); this.emit({ t: 'shake', a: 6 }); break;
+      case 'phase': if (p.cool > 0) break; this.setPhase(this.phase ? 0 : 1); p.cool = 0.4; break;
+      case 'hackturret': p.t = pr.char === 'nova' ? 40 : 24; this.emit({ t: 'sfx', id: 'device' }); this.emit({ t: 'toast', text: '砲台已改為友軍識別' }); break;
+      case 'exit': this.push({ type: 'levelEnd' }); break;
+      case 'core': this.setFlag(d.id); this.push({ type: 'ending' }); break;
+    }
+  }
+  setPhase(p: 0 | 1) { this.phase = p; this.emit({ t: 'phaseShift', p }); this.emit({ t: 'sfx', id: 'warp' }); }
+  puzzleOf(d: PropDef) { return (this.puzzles[d.id] ??= makePuzzle(d.puzzle!)); }
+  readLog(id: string) { if (!this.profile.logs.includes(id)) { this.profile.logs.push(id); this.gainXp(10 + this.def.id * 4); } this.push({ type: 'log', log: id }); }
+  say(id: string) { if (!this.profile.seen.includes(id)) this.profile.seen.push(id); this.push({ type: 'dialogue', id }); }
+  push(m: Modal) { if (this.modal) this.queue.push(m); else this.modal = m; }
+  closeModal() {
+    const m = this.modal; this.modal = null; if (m?.type === 'puzzle') { const p = this.props.find((q) => q.def.id === m.prop)!; if (m.live) { p.cool = 2.5; this.player.inv = Math.max(this.player.inv, 1.2); if (m.puzzle.solved) { const c = (this.boss as Omega).consoles.find((q) => q.id === m.prop); if (c) c.done = true; this.emit({ t: 'sfx', id: 'solve' }); this.emit({ t: 'toast', text: '護盾供應設備已關閉' }); } } else if (m.puzzle.solved && !this.propDone(p.def)) this.solved(p.def); }
+    if (m?.type === 'station') this.player.refresh(); if (!this.modal && this.queue.length) this.modal = this.queue.shift()!;
+  }
+  private solved(d: PropDef) { this.setFlag(d.flag ?? d.id); this.profile.s.puzzles++; this.gainXp(30 + this.def.id * 14); this.emit({ t: 'sfx', id: 'solve' }); this.emit({ t: 'solved', x: d.x, y: d.y }); if (d.dialogue) this.say(d.dialogue); this.save('puzzle'); }
+  private checkSync() { for (const s of this.def.syncs) if (!this.flags.has(s.done) && s.flags.every((f) => this.has(f))) { this.setFlag(s.done); this.profile.s.puzzles++; this.gainXp(120); this.emit({ t: 'sfx', id: 'solve' }); this.emit({ t: 'toast', text: '三座裝置同步完成' }); this.save('puzzle'); } }
+  dropBattery(p: Player) { const b = this.props.find((q) => q.def.id === p.carrying); p.carrying = null; if (!b) return; b.hidden = false; b.x = p.safe.x; b.y = p.safe.y; b.cool = 0.6; }
+  save(r: string) { this.onSave(r); }
+  // ---------- 圖塊狀態 ----------
+  private syncTiles(force = false) {
+    for (const d of this.def.doors) { const open = d.when.every((f) => this.has(f)); if (open !== this.doorOpen[d.id] || force) { if (!open && !force && Math.abs(this.player.b.x - (d.x + 0.5) * TILE) < 50) continue; const was = this.doorOpen[d.id]; this.doorOpen[d.id] = open; for (let y = d.y0; y <= d.y1; y++) this.setTile(d.x, y, open ? T.EMPTY : T.DOOR); if (!force && was !== undefined) { this.emit({ t: 'sfx', id: 'door' }); this.emit({ t: 'fx', id: 'door', x: (d.x + 0.5) * TILE, y: ((d.y0 + d.y1 + 1) / 2) * TILE }); } } }
+    for (const g of this.def.groups) { const on = this.has(g.flag) !== !!g.invert; for (const c of g.tiles) this.setTile(c.x, c.y, on ? c.t : T.EMPTY); }
+  }
+  private arenaDoors(a: ArenaDef, closed: boolean) { for (const x of [a.x0, a.x1]) for (let i = 1; i <= 5; i++) this.setTile(x, a.y - i, closed ? T.DOOR : T.EMPTY); this.emit({ t: 'sfx', id: 'door' }); }
+  // ---------- 主更新（固定步長） ----------
+  update(inp: InputState) {
+    let dt = DT; if (this.modal) { if (this.modal.type === 'puzzle' && this.modal.live) { this.liveT -= DT; if (this.liveT <= 0 || this.modal.puzzle.solved) { this.closeModal(); return; } dt = DT * 0.15; inp = noInput(); this.player.inv = Math.max(this.player.inv, 0.3); } else return; }
+    if (this.stop > 0) { this.stop--; return; }
+    if (this.slowT > 0) { this.slowT -= DT; dt *= this.slowK; }
+    this.time += dt; this.profile.s.time += DT; if (this.combat > 0) this.combat -= dt; if (this.empT > 0) this.empT -= dt;
+    const p = this.player, pl = p.b; for (const f in this.timed) if (this.timed[f] > 0) { const o = this.timed[f]; this.timed[f] -= dt; if (Math.ceil(o) !== Math.ceil(this.timed[f])) this.emit({ t: 'sfx', id: 'tick' }); }
+    this.syncTiles(); this.updPlats(dt); p.update(dt, inp);
+    this.explored[Math.floor(pl.x / TILE / 8)] = 1;
+    for (const e of this.enemies) if (e.isBoss || e.arena || Math.abs(e.b.x - pl.x) < 1500) e.update(dt);
+    this.updStrikes(dt); this.updShots(dt); this.updBeams(dt); this.updProps(dt, inp); this.updPickups(dt); this.updArena(dt); this.updTriggers();
+    for (const t of this.traps) { t.life -= dt; if (t.life > 0) for (const e of this.enemies) if (!e.dead && !e.def.fly && Math.abs(e.b.x - t.x) < e.b.w / 2 + 20 && Math.abs(e.b.y - t.y) < 60) { t.life = 0; this.strike({ owner: 'p', src: { b: { x: t.x, y: t.y + 20, h: 120, g: 1 }, dir: 1, player: p }, ox: 0, oy: 0, w: 220, h: 130, both: true, life: 0.05, dmg: t.dmg, kb: 40, stun: 1.6, heavy: true, emp: true, skill: true }); this.emit({ t: 'fx', id: 'ring', x: t.x, y: t.y - 30, r: 120, c: '#a5dcff' }); this.emit({ t: 'sfx', id: 'zap' }); break; } }
+    this.traps = this.traps.filter((t) => t.life > 0); this.enemies = this.enemies.filter((e) => !(e.dead && e.dieT > (e.isBoss ? 6 : 0.9)));
+    for (const c of this.crumbled) { if (c.warn > 0) { c.warn -= dt; if (c.warn <= 0) for (const i of c.tiles) this.setTile(i % this.def.w, Math.floor(i / this.def.w), T.EMPTY); } else { c.t -= dt; if (c.t <= 0) for (const i of c.tiles) this.setTile(i % this.def.w, Math.floor(i / this.def.w), T.ONEWAY); } } this.crumbled = this.crumbled.filter((c) => c.t > 0);
+    if (p.dead && this.deadT > 0 && (this.deadT -= DT) <= 0) this.modal = { type: 'dead' };
+    if (this.endT > 0 && (this.endT -= DT) <= 0 && this.boss) { const b = this.boss; this.boss = null; this.arenaDoors(this.arena!, false); this.arena = null; const r = addItem(this.profile, b.bd.reward); this.say(b.bd.kind + '.out'); this.push({ type: 'loot', item: b.bd.reward, dup: r === 'dup' }); this.save('boss'); }
+  }
+  private updPlats(dt: number) {
+    for (const m of this.plats) {
+      m.px = m.x; m.py = m.y; const d = m.def; let tx = m.x0, ty = m.y0;
+      if (d.mode === 'loop') { if (d.flag && !this.has(d.flag)) { m.dx = m.dy = 0; continue; } if (m.wait > 0) { m.wait -= dt; m.dx = m.dy = 0; continue; } [tx, ty] = m.dir === 1 ? [m.x1, m.y1] : [m.x0, m.y0]; }
+      else if (d.mode === 'flag') { if (this.has(d.flag!)) [tx, ty] = [m.x1, m.y1]; }
+      else if (d.mode === 'gravity') { if (this.flipped) [tx, ty] = [m.x1, m.y1]; }
+      else { // lift：站上才啟動，離開後自動返回，不會讓玩家受困
+        const on = this.player.b.ride === m; if (d.flag && !this.has(d.flag)) { m.dx = m.dy = 0; continue; } if (on) { m.wait += dt; if (m.wait > 0.35) { if (m.gone === undefined && m.dir === 1) [tx, ty] = [m.x1, m.y1]; else [tx, ty] = [m.x0, m.y0]; } else [tx, ty] = [m.x, m.y]; } else { m.wait = 0; const pl = this.player.b, midx = (m.x0 + m.x1) / 2 + m.w / 2; const near0 = Math.abs(m.x0 - m.x1) > 10 ? pl.x < midx : pl.y > (m.y0 + m.y1) / 2 + 20; [tx, ty] = near0 ? [m.x0, m.y0] : [m.x1, m.y1]; if (m.x === tx && m.y === ty) m.dir = near0 ? 1 : -1; }
+      }
+      const dx = tx - m.x, dy = ty - m.y, l = Math.hypot(dx, dy), s = d.speed * dt; if (l <= s) { m.x = tx; m.y = ty; if (d.mode === 'loop') { m.dir = -m.dir as 1 | -1; m.wait = d.wait ?? 0.8; } } else { m.x += (dx / l) * s; m.y += (dy / l) * s; }
+      m.dx = m.x - m.px; m.dy = m.y - m.py;
+    }
+  }
+  private updStrikes(dt: number) {
+    const p = this.player; for (const s of this.strikes) {
+      if (s.life <= 0) continue; const b = s.src.b, dir = s.fixedDir ?? s.src.dir; const x = b.x + (s.both ? 0 : s.ox * dir), cy = b.y - b.h / 2 + s.oy; const r = { x: x - s.w / 2, y: cy - s.h / 2, w: s.w, h: s.h }; if (s.owner === 'e') r.y = b.y + s.oy - s.h; s.x = x; s.y = r.y + s.h / 2;
+      if (s.owner === 'p') {
+        for (const e of this.enemies) if (!e.dead && !s.hits.has(e) && overlap(r, rectOf(e.b))) { s.hits.add(e); this.hurtEnemy(e, s.dmg, { x: b.x, kb: s.kb, stun: s.stun, heavy: s.heavy, emp: s.emp, skill: s.skill }); }
+        if (s.emp && s.w > 300) this.empT = 3.5; this.breakTiles(r);
+        for (const q of this.shots) if (q.owner === 'e' && !q.wave && s.heavy && overlap(r, { x: q.x - q.r, y: q.y - q.r, w: q.r * 2, h: q.r * 2 })) { q.life = 0; this.emit({ t: 'fx', id: 'spark', x: q.x, y: q.y }); }
+      } else if (!p.dead && !s.hits.has(p) && !(s.src instanceof Enemy && s.src.dead) && overlap(r, rectOf(p.b))) { const res = p.hit(s.dmg, b.x, { heavy: s.heavy, kb: s.kb, src: s.src }); if (res !== 'miss') s.hits.add(p); }
+      s.life -= dt;
+    }
+    this.strikes = this.strikes.filter((s) => s.life > 0);
+  }
+  breakTiles(r: { x: number; y: number; w: number; h: number }) {
+    const x0 = Math.floor(r.x / TILE), x1 = Math.floor((r.x + r.w) / TILE), y0 = Math.floor(r.y / TILE), y1 = Math.floor((r.y + r.h) / TILE);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (this.tileAt(x, y) === T.BREAK) { for (let yy = y - 4; yy <= y + 4; yy++) if (this.tileAt(x, yy) === T.BREAK) { this.setTile(x, yy, T.EMPTY); this.emit({ t: 'fx', id: 'rubble', x: (x + 0.5) * TILE, y: (yy + 0.5) * TILE }); } this.emit({ t: 'sfx', id: 'slam' }); }
+  }
+  private updShots(dt: number) {
+    const p = this.player; for (const s of this.shots) {
+      s.px = s.x; s.py = s.y; s.life -= dt; if (s.life <= 0) continue;
+      if (s.homing) { const t = s.owner === 'p' ? this.nearest(s.x, s.y, 620) : p.dead ? null : p; if (t) { const a = Math.atan2(t.cy - s.y, t.b.x - s.x), c = Math.atan2(s.vy, s.vx); let d = a - c; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const v = Math.hypot(s.vx, s.vy), n = c + clamp(d, -s.homing * dt, s.homing * dt); s.vx = Math.cos(n) * v; s.vy = Math.sin(n) * v; } }
+      s.vy += s.grav * dt; s.x += s.vx * dt; s.y += s.vy * dt; const tx = Math.floor(s.x / TILE), ty = Math.floor(s.y / TILE);
+      if (this.solidAt(tx, ty)) { if (s.owner === 'p') this.breakTiles({ x: s.x - 6, y: s.y - 6, w: 12, h: 12 }); s.life = 0; this.emit({ t: 'fx', id: 'spark', x: s.x, y: s.y }); continue; }
+      if (s.wave && !this.solidAt(tx, Math.floor((s.y + 40) / TILE))) { s.life = 0; continue; }
+      const r = { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 };
+      if (s.owner === 'p') { for (const e of this.enemies) if (!e.dead && !s.hits.has(e) && overlap(r, rectOf(e.b))) { s.hits.add(e); const close = p.def.id === 'kairo' && Math.abs(e.b.x - p.b.x) < 90 ? 0.75 : 1; this.hurtEnemy(e, s.dmg * close, { x: s.x - sign(s.vx) * 20, kb: s.kb, stun: s.stun, heavy: s.heavy, emp: s.emp, skill: s.skill }); if (!s.pierce) { s.life = 0; break; } } }
+      else if (!p.dead && !s.hits.has(p) && overlap(r, rectOf(p.b))) { const res = p.hit(s.dmg, s.x - s.vx * 0.05, { kb: s.kb, src: s.wave ? null : { parried: () => { this.shoot({ ...s, owner: 'p', src: p, vx: -s.vx * 1.4, vy: -s.vy * 1.4, life: 1.5, hits: new Set(), dmg: p.d.atk * 1.2, homing: 6, grav: 0 }); } } }); if (res !== 'miss') s.hits.add(p); if (res === 'hit' || res === 'block' || res === 'parry') { if (!s.pierce) s.life = 0; } }
+    }
+    this.shots = this.shots.filter((s) => s.life > 0);
+  }
+  private updBeams(dt: number) {
+    const p = this.player; for (const b of this.beams) {
+      const e = b.src as Enemy; b.x = e.b.x; b.y = e.cy + b.oy; if (b.warn > 0) { if (b.aim && b.warn > 0.35) { const a = Math.atan2(p.cy - b.y, p.b.x - b.x) - b.sweep / 2; let d = a - b.ang; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; b.ang += clamp(d, -3 * dt, 3 * dt); } b.warn -= dt; if (b.warn <= 0) { this.emit({ t: 'shake', a: b.width > 20 ? 8 : 4 }); this.emit({ t: 'sfx', id: 'beam' }); } continue; }
+      if (b.life <= 0) continue; b.ang += (b.sweep / b.life0) * dt; b.life -= dt; if (!b.hit && !p.dead && segDist(p.b.x, p.cy, b.x, b.y, b.x + Math.cos(b.ang) * b.len, b.y + Math.sin(b.ang) * b.len) < b.width / 2 + (p.crouch ? 16 : 26)) { const r = p.hit(b.dmg, b.x, { heavy: b.width > 30, src: null }); if (r !== 'miss') b.hit = true; }
+    }
+    this.beams = this.beams.filter((b) => b.warn > 0 || b.life > 0);
+    for (const c of this.columns) { if (c.warn > 0) { c.warn -= dt; if (c.warn <= 0) { this.emit({ t: 'fx', id: 'column', x: c.x, y: c.y, w: c.w }); this.emit({ t: 'sfx', id: 'zap' }); } } else { c.life -= dt; if (!c.hit && !p.dead && Math.abs(p.b.x - c.x) < c.w / 2 + 12) { const r = p.hit(c.dmg, c.x, {}); if (r !== 'miss') c.hit = true; } } } this.columns = this.columns.filter((c) => c.life > 0);
+    if (this.empT <= 0) for (const l of this.def.lasers) if (this.laserOn(l) && !p.dead) { const r = rectOf(p.b); if (l.x1 !== undefined ? r.x < l.x1 && r.x + r.w > l.x && r.y < l.y0 && r.y + r.h > l.y0 : r.x < l.x && r.x + r.w > l.x && r.y < l.y1 && r.y + r.h > l.y0) { const res = p.hit(15 + this.def.id * 1.5, l.x1 !== undefined ? p.b.x - p.dir : l.x, { unblockable: true }); if (res === 'hit') this.emit({ t: 'fx', id: 'spark', x: p.b.x, y: p.cy }); } }
+  }
+  laserOn(l: LevelDef['lasers'][0]) { if (this.empT > 0 || (l.offFlag && this.has(l.offFlag))) return false; if (l.off <= 0) return true; return (this.time + l.phase) % (l.on + l.off) < l.on; }
+  laserWarn(l: LevelDef['lasers'][0]) { if (this.laserOn(l) || (l.offFlag && this.has(l.offFlag)) || this.empT > 0) return false; const c = l.on + l.off, t = (this.time + l.phase) % c; return c - t < 0.45; }
+  private updProps(dt: number, inp: InputState) {
+    const p = this.player; let best: PropState | null = null, bd = 74;
+    for (const q of this.props) {
+      if (q.cool > 0) q.cool -= dt; const d = q.def; const dx = Math.abs(q.x - p.b.x);
+      if (d.kind === 'hackturret' && q.t > 0) { q.t -= dt; if (q.cool <= 0) { const e = this.nearest(q.x, q.y - 40, 560); if (e) { q.cool = 0.34; const a = Math.atan2(e.cy - q.y + 40, e.b.x - q.x); q.aim = a; this.shoot({ owner: 'p', src: p, kind: 'bolt', x: q.x, y: q.y - 40, vx: Math.cos(a) * 800, vy: Math.sin(a) * 800, r: 8, dmg: 16 + this.def.id * 5, life: 0.9, kb: 40, stun: 0.08, heavy: false, pierce: false, homing: 0 }); this.emit({ t: 'sfx', id: 'shot' }); } } }
+      if (d.kind === 'camera') { q.aim = Math.PI / 2 + Math.sin(this.time * 0.9 + q.x) * 0.75; if (q.cool <= 0 && !p.dead && this.empT <= 0 && !this.has(d.flag!) && !this.arena) { const a = Math.atan2(p.cy - q.y, p.b.x - q.x), l = Math.hypot(p.cy - q.y, p.b.x - q.x); if (l < 430 && Math.abs(a - q.aim) < 0.24 && !p.crouch) { q.t += dt; if (q.t > 0.4) { q.t = 0; q.cool = 18; this.emit({ t: 'sfx', id: 'alarm' }); this.emit({ t: 'toast', text: '⚠ 監控系統發現入侵者' }); const x = q.x + 330; const e = this.spawn({ kind: 'lmech', x: this.solidAt(Math.floor(x / TILE), Math.floor((p.b.y - 20) / TILE)) ? q.x - 200 : x, y: p.b.y }); e.alerted = true; e.summoned = true; } } else q.t = Math.max(0, q.t - dt); } }
+      if (d.kind === 'checkpoint' && dx < CP_R && Math.abs(p.b.y - q.y) < 120 && this.profile.checkpoint !== d.id && !p.dead) this.checkpoint(d);
+      const tall = d.tall ?? 0; if (dx < bd && !p.dead && (tall ? p.cy < q.y && p.cy > q.y - tall : Math.abs(p.b.y - q.y) < 86) && this.usable(q)) { bd = dx; best = q; }
+    }
+    this.near = best; if (best && inp.interact && !p.prevInteract && p.hurtT <= 0) this.interact(best); p.prevInteract = inp.interact;
+  }
+  checkpoint(d: PropDef) { const pr = this.profile, p = this.player; pr.checkpoint = d.id; pr.heals = Math.max(pr.heals, this.diff.heals - 1); pr.secondWind = true; p.heal(p.d.hp * 0.4); pr.ep = p.d.ep; this.emit({ t: 'sfx', id: 'checkpoint' }); this.emit({ t: 'toast', text: '檢查點已啟動・進度已儲存' }); this.save('checkpoint'); }
+  private updPickups(dt: number) {
+    const p = this.player, mag = p.d.fx.has('magnet'); for (const k of this.pickups) { k.px = k.x; k.py = k.y; k.t += dt; const dx = p.b.x - k.x, dy = p.cy - k.y, l = Math.hypot(dx, dy); if (k.t > 0.5 && l < (mag ? 520 : 210) && !p.dead) { k.vx = (dx / l) * 620; k.vy = (dy / l) * 620; k.x += k.vx * dt; k.y += k.vy * dt; } else { k.vy += 900 * dt; k.vx *= 0.97; const ny = k.y + k.vy * dt; if (this.solidAt(Math.floor(k.x / TILE), Math.floor((ny + 8) / TILE)) || this.tileAt(Math.floor(k.x / TILE), Math.floor((ny + 8) / TILE)) === T.ONEWAY) k.vy = 0; else k.y = ny; if (!this.solidAt(Math.floor((k.x + k.vx * dt) / TILE), Math.floor(k.y / TILE))) k.x += k.vx * dt; }
+      if (l < 34 && k.t > 0.25 && !p.dead) { k.t = 99; const pr = this.profile; if (k.kind === 'crystal') pr.crystals += Math.round(k.n * (mag ? 1.25 : 1)); else if (k.kind === 'part') pr.parts += k.n; else if (k.kind === 'hp') p.heal(p.d.hp * 0.12); else pr.ep = Math.min(p.d.ep, pr.ep + 25); this.emit({ t: 'sfx', id: 'pickup' }); this.emit({ t: 'fx', id: 'pick', x: k.x, y: k.y, k: k.kind }); } }
+    this.pickups = this.pickups.filter((k) => k.t < 40);
+  }
+  private updArena(dt: number) {
+    const p = this.player, tx = p.b.x / TILE;
+    if (!this.arena) { for (const a of this.def.arenas) if (!this.flags.has(a.id) && !p.dead && tx > a.x0 + 2.6 && tx < a.x1 - 1.2 && p.b.y <= a.y * TILE + 4 && p.b.y > (a.y - 12) * TILE) { this.arena = a; this.wave = -1; this.waveT = 0.5; this.arenaDoors(a, true); for (const e of this.enemies) if (!e.dead && e.b.x > a.x0 * TILE && e.b.x < a.x1 * TILE) { e.arena = true; e.alerted = true; } if (a.boss) { const L = this.def.id; const bd = BOSSES[a.boss]; const sc = { hp: this.diff.enemyHp, atk: 1 }; void L; this.boss = a.boss === 'omega' ? new Omega(this, bd, a.bossX!, a.y * TILE, sc) : new Boss(this, bd, a.bossX!, a.y * TILE, sc); if (this.boss instanceof Omega) this.boss.introT = this.boss.t = 3.4; this.enemies.push(this.boss); this.emit({ t: 'bossIntro', id: a.boss }); this.emit({ t: 'sfx', id: 'bossIn' }); if (!this.profile.seen.includes(a.boss + '.in')) this.say(a.boss + '.in'); } else this.emit({ t: 'toast', text: '⚠ 區域封鎖' }); break; } return; }
+    const a = this.arena; if (a.boss) return; const alive = this.enemies.some((e) => !e.dead && e.arena); if (!alive) { this.waveT -= dt; if (this.waveT <= 0) { this.wave++; this.waveT = 0.9; if (this.wave >= a.waves.length) { this.setFlag(a.id); this.arenaDoors(a, false); this.arena = null; this.emit({ t: 'toast', text: '封鎖解除' }); this.save('arena'); } else for (const s of a.waves[this.wave]) { const e = this.spawn(s); e.arena = true; e.alerted = true; this.emit({ t: 'fx', id: 'tp', x: s.x, y: s.y - 40 }); this.emit({ t: 'sfx', id: 'teleport' }); } } }
+  }
+  private updTriggers() {
+    const p = this.player, pr = this.profile; for (const t of this.def.triggers) if (Math.abs(p.b.x - t.x) < 30 && !p.dead) { if (t.flag) { if (!this.flags.has(t.flag)) this.setFlag(t.flag); continue; } if (pr.seen.includes(t.id)) continue; pr.seen.push(t.id); if (t.hint) this.emit({ t: 'hint', text: t.hint }); if (t.dialogue) this.push({ type: 'dialogue', id: t.dialogue }); }
+    const r = rectOf(p.b); for (const s of this.def.secrets) if (!this.flags.has(s.id) && overlap(r, s)) { this.setFlag(s.id); pr.s.secrets++; this.gainXp(25 + this.def.id * 10); this.emit({ t: 'toast', text: '✦ 發現隱藏區域' }); this.emit({ t: 'sfx', id: 'secret' }); this.save('secret'); }
+  }
+}
+export type { DoorDef, CircuitPuzzle };

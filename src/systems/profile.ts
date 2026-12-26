@@ -1,0 +1,68 @@
+import { CHARACTERS, type CharId } from '../data/characters';
+import { ITEMS, type Fx, type Slot } from '../data/items';
+import { MAX_LEVEL, SAVE_VERSION, type Difficulty } from '../config/constants';
+
+export type StatKey = 'hp' | 'ep' | 'atk' | 'def' | 'skill' | 'regen' | 'crit' | 'dodge';
+export const STAT_INFO: Record<StatKey, { name: string; per: string }> = {
+  hp: { name: '最大生命值', per: '+12' }, ep: { name: '最大能量值', per: '+8' }, atk: { name: '攻擊力', per: '+2' }, def: { name: '防禦力', per: '+2' },
+  skill: { name: '技能傷害', per: '+6%' }, regen: { name: '能量恢復速度', per: '+0.8/秒' }, crit: { name: '暴擊率', per: '+2%' }, dodge: { name: '閃避效率', per: '冷卻 −6%' },
+};
+export interface GearInst { id: string; plus: number }
+export interface Profile {
+  version: number; char: CharId; difficulty: Difficulty; level: number; checkpoint: string | null; hp: number; ep: number; xp: number; lvl: number; points: number;
+  stats: Record<StatKey, number>; equip: Record<Slot, string>; bag: GearInst[]; crystals: number; parts: number; heals: number; cells: number; shields: number;
+  skillLv: number[]; flags: string[]; logs: string[]; seen: string[]; skins: string[]; skin: string; secondWind: boolean; cleared: boolean; unlocked: number;
+  s: { time: number; kills: number; puzzles: number; secrets: number; items: number; deaths: number };
+}
+export function newProfile(char: CharId, difficulty: Difficulty): Profile {
+  const p: Profile = {
+    version: SAVE_VERSION, char, difficulty, level: 1, checkpoint: null, hp: 1, ep: 1, xp: 0, lvl: 1, points: 0,
+    stats: { hp: 0, ep: 0, atk: 0, def: 0, skill: 0, regen: 0, crit: 0, dodge: 0 },
+    equip: { weapon: 'w0', core: 'c0', armor: 'a0', mobility: 'm0', skill: 's0' }, bag: ['w0', 'c0', 'a0', 'm0', 's0'].map((id) => ({ id, plus: 0 })),
+    crystals: 0, parts: 0, heals: 3, cells: 1, shields: 0, skillLv: [0, 0, 0, 0], flags: [], logs: [], seen: [], skins: ['default'], skin: 'default', secondWind: true, cleared: false, unlocked: 1,
+    s: { time: 0, kills: 0, puzzles: 0, secrets: 0, items: 0, deaths: 0 },
+  };
+  const d = derive(p); p.hp = d.hp; p.ep = d.ep; return p;
+}
+export interface Derived { hp: number; ep: number; atk: number; def: number; speed: number; crit: number; regen: number; skill: number; dodgeCd: number; mech: number; bio: number; fx: Set<Fx> }
+export function derive(p: Profile): Derived {
+  const c = CHARACTERS[p.char], L = p.lvl - 1, st = p.stats;
+  const d: Derived = { hp: c.hp + L * 9 + st.hp * 12, ep: c.ep + L * 2 + st.ep * 8, atk: c.atk + L * 1.5 + st.atk * 2, def: c.def + L * 0.8 + st.def * 2, speed: c.speed, crit: c.crit + st.crit * 0.02,
+    regen: 6 + st.regen * 0.8, skill: 1 + st.skill * 0.06, dodgeCd: c.dodgeCd * Math.pow(0.94, st.dodge), mech: 0, bio: 0, fx: new Set() };
+  let spd = 0, dg = 0;
+  for (const id of Object.values(p.equip)) {
+    const it = ITEMS[id]; if (!it) continue; const k = 1 + (p.bag.find((b) => b.id === id)?.plus ?? 0) * 0.15, m = it.mods, plus = k - 1;
+    // 基礎裝備也能透過強化獲得少量數值
+    d.atk += (m.atk ?? 0) * k + (it.slot === 'weapon' ? plus * 14 : 0); d.def += (m.def ?? 0) * k + (it.slot === 'armor' ? plus * 10 : 0); d.hp += (m.hp ?? 0) * k + (it.slot === 'armor' ? plus * 40 : 0);
+    d.ep += (m.ep ?? 0) * k + (it.slot === 'core' ? plus * 30 : 0); d.regen += (m.regen ?? 0) * k; d.crit += (m.crit ?? 0) * k; d.skill += (m.skill ?? 0) * k + (it.slot === 'skill' ? plus * 0.15 : 0);
+    d.mech += (m.mech ?? 0) * k; d.bio += (m.bio ?? 0) * k; spd += (m.speed ?? 0) * k; dg += (m.dodge ?? 0) * k; if (it.fx) d.fx.add(it.fx);
+  }
+  d.hp = Math.round(d.hp); d.ep = Math.round(d.ep); d.speed *= 1 + spd; d.dodgeCd *= Math.max(0.4, 1 - dg); d.crit = Math.min(0.6, d.crit);
+  return d;
+}
+export const xpNeed = (lvl: number) => Math.round(70 * Math.pow(lvl, 1.32));
+/** 加入經驗值，回傳升級次數 */
+export function addXp(p: Profile, n: number): number {
+  if (p.lvl >= MAX_LEVEL) return 0; p.xp += Math.round(n); let ups = 0;
+  while (p.lvl < MAX_LEVEL && p.xp >= xpNeed(p.lvl)) { p.xp -= xpNeed(p.lvl); p.lvl++; p.points += 2; ups++; }
+  if (p.lvl >= MAX_LEVEL) p.xp = 0; return ups;
+}
+export function spendPoint(p: Profile, k: StatKey): boolean { if (p.points < 1 || p.stats[k] >= 15) return false; p.points--; p.stats[k]++; return true; }
+export function refundPoints(p: Profile) { for (const k of Object.keys(p.stats) as StatKey[]) { p.points += p.stats[k]; p.stats[k] = 0; } }
+export const gearCost = (g: GearInst) => ({ crystals: 25 + g.plus * 25 + ITEMS[g.id].rarity * 10, parts: 1 + g.plus });
+export const skillCost = (lv: number) => ({ crystals: 40 + lv * 40, parts: 2 + lv * 2 });
+export function upgradeGear(p: Profile, id: string): boolean {
+  const g = p.bag.find((b) => b.id === id); if (!g || g.plus >= 5) return false; const c = gearCost(g);
+  if (p.crystals < c.crystals || p.parts < c.parts) return false; p.crystals -= c.crystals; p.parts -= c.parts; g.plus++; return true;
+}
+export function upgradeSkill(p: Profile, i: number): boolean {
+  if (p.skillLv[i] >= 3) return false; const c = skillCost(p.skillLv[i]); if (p.crystals < c.crystals || p.parts < c.parts) return false;
+  p.crystals -= c.crystals; p.parts -= c.parts; p.skillLv[i]++; return true;
+}
+/** 取得裝備；重複者分解為材料 */
+export function addItem(p: Profile, id: string): 'new' | 'dup' {
+  if (p.bag.some((b) => b.id === id)) { p.parts += 2; p.crystals += 30; return 'dup'; } p.bag.push({ id, plus: 0 }); p.s.items++; return 'new';
+}
+export function equip(p: Profile, id: string): boolean { if (!p.bag.some((b) => b.id === id)) return false; p.equip[ITEMS[id].slot] = id; return true; }
+/** 傷害公式：防禦以遞減方式折減 */
+export const mitigate = (raw: number, def: number) => raw * (100 / (100 + def * 2));
