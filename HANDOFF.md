@@ -20,7 +20,7 @@ npm run dev                              # 看實際效果
 npm run art -- accept 'portrait_.*'
 ```
 
-圖檔產出後請 commit `assets/`、`docs/art/codex-log.jsonl` 與 `ASSET_MANIFEST.md`。393 張圖會消耗 Codex 額度，建議逐組進行。
+圖檔產出後請 commit `assets/`、`src/art/fit.json`（大小與腳底校正，`gen` 會自動更新）、`docs/art/codex-log.jsonl` 與 `ASSET_MANIFEST.md`。393 張圖會消耗 Codex 額度，建議逐組進行。
 
 若要改由雲端工作階段產製，需開放網路至 api.openai.com 並在環境中設定 OpenAI 金鑰（勿寫進儲存庫）。
 

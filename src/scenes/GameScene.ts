@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { DT, T, TILE, VIEW_H } from '../config/constants';
 import { BY_KEY, FOOT, THEMES } from '../art/catalog';
-import { source } from '../art/registry';
+import fitData from '../art/fit.json';
+import { artUrl, source } from '../art/registry';
 import type { Session } from '../core/Session';
 import type { PropState, World } from '../core/World';
 import type { GameEvent } from '../core/types';
@@ -15,6 +16,7 @@ import { audio } from '../audio/AudioManager';
 import type { InputManager } from '../input/InputManager';
 import { clamp, lerp } from '../utils/math';
 
+const FIT = fitData as Record<string, { k: number; f: number[] } | undefined>;
 type Img = Phaser.GameObjects.Image; const hex = (c: string) => parseInt(c.slice(1, 7), 16);
 interface Part { x: number; y: number; vx: number; vy: number; l: number; l0: number; r: number; c: number; g: number; k: 0 | 1 | 2 }
 interface Fx { k: string; x: number; y: number; t: number; d: number; c: number; dir: number; r: number; follow?: boolean; x2?: number; h?: number }
@@ -71,7 +73,9 @@ export class GameScene extends Phaser.Scene {
     for (const b of this.bg) { const f = b.getData('f'); b.tilePositionX = ((this.camX + (b.getData('f') < 0.1 ? this.rt * 12 : 0)) * f) / b.scaleX; b.tilePositionY = 0; b.y = this.scale.height / 2 + (my / 2 - this.camY) * f * 0.1; }
   }
   private img(o: any, key: string, depth: number): Img { this.live.add(o); let s = this.sp.get(o); if (!s) { s = this.add.image(0, 0, key).setDepth(depth); this.sp.set(o, s); } if (s.texture.key !== key) s.setTexture(key); return s; }
-  private anim(s: Img, key: string, t: number, dur?: number) { const a = BY_KEY.get(key)!; const n = a.frames; const f = dur ? clamp(Math.floor((t / dur) * n), 0, n - 1) : a.loop ? Math.floor(t * a.fps!) % n : Math.min(n - 1, Math.floor(t * a.fps!)); s.setTexture(key, f); s.setScale((0.5 * (a.nat ?? a.w)) / s.frame.width); }
+  private anim(s: Img, key: string, t: number, dur?: number) { const a = BY_KEY.get(key)!; const n = a.frames; const f = dur ? clamp(Math.floor((t / dur) * n), 0, n - 1) : a.loop ? Math.floor(t * a.fps!) % n : Math.min(n - 1, Math.floor(t * a.fps!)); s.setTexture(key, f); const q = artUrl(a) ? FIT[key] : undefined; this.foot = q?.f[f] ?? FOOT; s.setScale(((0.5 * (a.nat ?? a.w)) / s.frame.width) * (q?.k ?? 1)); }
+  /** 目前影格的腳底比例（正式圖檔依 fit.json 校正） */
+  private foot = FOOT;
   private mark(o: any, txt: string, x: number, y: number, c: string, size = 18) { const id = 'm' + (o.id ?? o); this.live.add(id); let t = this.markers.get(id); if (!t) { t = this.add.text(0, 0, '', { fontFamily: HEAD, fontSize: '22px', fontStyle: 'bold', stroke: '#000814', strokeThickness: 5 }).setOrigin(0.5, 1).setDepth(33); this.markers.set(id, t); } if (t.text !== txt) t.setText(txt); if (t.style.color !== c) t.setColor(c); t.setPosition(x, y).setScale(size / 22); }
   private draw(w: World, dt: number, k: number) {
     this.live.clear(); const u = this.under.clear(), o = this.over.clear(), g = this.add2.clear(), t = this.rt, p = w.player, th = THEMES[w.def.theme], ac = hex(th.colors[2]), v = this.cameras.main.worldView, inV = (x: number, m = 300) => x > v.x - m && x < v.right + m; const pul = 0.5 + 0.5 * Math.sin(t * 9);
@@ -108,7 +112,7 @@ export class GameScene extends Phaser.Scene {
   }
   private player(w: World, k: number, dt: number, g: Phaser.GameObjects.Graphics, o: Phaser.GameObjects.Graphics, pul: number) {
     const p = w.player, b = p.b, x = lerp(b.px, b.x, k), y = lerp(b.py, b.y, k), up = b.g === -1, c = hex(p.def.color), s = this.img('player', `${p.def.id}_idle`, 20); let dur: number | undefined; if (p.move && p.anim === p.move.anim) dur = p.move.fx === 'spin' ? 0.32 : p.move.dur; if (p.anim === 'dodge') dur = 0.24;
-    this.anim(s, `${p.def.id}_${p.anim}`, p.move?.fx === 'spin' ? p.animT % 0.32 : p.animT, dur); s.setOrigin(0.5, up ? 1 - FOOT : FOOT).setPosition(x, up ? y - b.h : y).setFlip(p.dir < 0, up).setAlpha(p.inv > 0.3 && !p.dead && p.hurtT <= 0 && p.dodgeT <= 0 && Math.sin(this.rt * 40) > 0 ? 0.45 : 1); s.setTint(p.hurtT > 0 ? 0xff9090 : w.profile.skin !== 'default' ? 0xffe2a0 : SKIN.default);
+    this.anim(s, `${p.def.id}_${p.anim}`, p.move?.fx === 'spin' ? p.animT % 0.32 : p.animT, dur); s.setOrigin(0.5, up ? 1 - this.foot : this.foot).setPosition(x, up ? y - b.h : y).setFlip(p.dir < 0, up).setAlpha(p.inv > 0.3 && !p.dead && p.hurtT <= 0 && p.dodgeT <= 0 && Math.sin(this.rt * 40) > 0 ? 0.45 : 1); s.setTint(p.hurtT > 0 ? 0xff9090 : w.profile.skin !== 'default' ? 0xffe2a0 : SKIN.default);
     const cy = y - b.h / 2; if (p.dodgeT > 0 && dt > 0 && (this.ghosts.length === 0 || this.ghosts[this.ghosts.length - 1].t > 0.035)) { const h = this.add.image(s.x, s.y, s.texture.key, s.frame.name).setOrigin(s.originX, s.originY).setScale(s.scaleX, s.scaleY).setFlip(s.flipX, s.flipY).setTint(c).setAlpha(0.5).setDepth(19); this.ghosts.push({ o: h, t: 0 }); }
     if (p.guard) { g.lineStyle(5, 0x9fdcff, 0.85).beginPath().arc(x, cy, 52, p.dir > 0 ? -0.95 : Math.PI - 0.95, p.dir > 0 ? 0.95 : Math.PI + 0.95).strokePath(); }
     if (p.shield > 0) { const f = p.shield / p.shieldMax; g.lineStyle(3, c, 0.35 + f * 0.5).strokeCircle(x, cy, 58); g.fillStyle(c, 0.09).fillCircle(x, cy, 58); } if (p.charging) { const f = p.charge; g.fillStyle(c, 0.12 + f * 0.2).fillCircle(x, cy, 20 + f * 26); o.lineStyle(4, f >= 1 ? 0xffffff : c, 0.9).beginPath().arc(x, cy, 50, -1.57, -1.57 + 6.28 * f).strokePath(); if (f >= 1 && !this.chargeSfx) { this.chargeSfx = true; audio.sfx('chargeFull'); } } else this.chargeSfx = false;
@@ -121,7 +125,7 @@ export class GameScene extends Phaser.Scene {
   keyLabel: () => string = () => 'E';
   private enemy(w: World, e: Enemy, k: number, u: Phaser.GameObjects.Graphics, g: Phaser.GameObjects.Graphics, o: Phaser.GameObjects.Graphics, pul: number) {
     const b = e.b, x = lerp(b.px, b.x, k), y = lerp(b.py, b.y, k), cy = y - b.h / 2, kd = e.def.kind; const om = e instanceof Omega ? e : null; const base = om ? (om.phase === 0 ? 'omega' : om.phase === 1 ? 'omega2' : 'omega3') : kd; let a = e.anim === 'guard' ? 'idle' : e.anim; if (!BY_KEY.has(`${base}_${a}`)) a = a === 'intro' ? 'idle' : a === 'hurt' ? 'stun' : 'idle'; let dur: number | undefined; if (a === 'windup' && e.cur) dur = e.ad.w0; if (a === 'attack' && e.cur && !['charge', 'leap', 'dive'].includes(e.cur.type)) dur = e.cur.active; if (a === 'intro') dur = om ? 3.4 : 2.2;
-    const s = this.img(e, `${base}_idle`, e.isBoss ? 14 : 15); this.anim(s, `${base}_${a}`, e.animT, dur); s.setOrigin(0.5, FOOT).setPosition(x + (a === 'windup' && dt0(e) ? Math.sin(this.rt * 60) * 1.5 : 0), y).setFlipX(e.dir < 0);
+    const s = this.img(e, `${base}_idle`, e.isBoss ? 14 : 15); this.anim(s, `${base}_${a}`, e.animT, dur); s.setOrigin(0.5, this.foot).setPosition(x + (a === 'windup' && dt0(e) ? Math.sin(this.rt * 60) * 1.5 : 0), y).setFlipX(e.dir < 0);
     let al = 1; if (e.cloak > 0 && e.reveal <= 0) al = 0.1 + pul * 0.05; if (e.dead) al = clamp(1 - e.dieT / (e.isBoss ? 5 : 0.85), 0, 1); const bs = e instanceof Boss ? e : null; if (bs?.bd.mechanic === 'phase' && !e.dead) { if (bs.bphase !== w.phase) al = 0.4; this.mark(e, bs.bphase ? '◇ 彼側' : '◆ 此側', x, y - b.h - 34, bs.bphase !== w.phase ? '#a890ff' : '#ffd84d'); } s.setAlpha(al);
     if (e.hitFlash > 0 && !settings.flash && !e.isBoss) s.setTintFill(0xffffff); else { s.clearTint(); if (e.state === 'windup' && pul > 0.45) s.setTint(0xff9a80); else if (e.emp > 0) s.setTint(0x80c0ff); else if (e.hitFlash > 0) s.setTint(0xffa8a0); }
     if (e.dead) return; const top = y - b.h - (b.h > 100 ? 26 : 14);
