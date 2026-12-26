@@ -227,3 +227,25 @@
 {"key":"kairo_die","at":"2026-12-26T11:14:06.628Z","step":"fail","note":"Codex 未產出檔案：ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 10:57 PM. ERROR: You’ve hit your usage limit. Upgrade to Pro (https://ch"}
 {"key":"nova_idle","at":"2026-12-26T11:14:12.885Z","step":"fail","note":"Codex 未產出檔案：ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 10:57 PM. ERROR: You’ve hit your usage limit. Upgrade to Pro (https://ch"}
 {"key":"nova_walk","at":"2026-12-26T11:14:19.681Z","step":"fail","note":"Codex 未產出檔案：ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 10:57 PM. ERROR: You’ve hit your usage limit. Upgrade to Pro (https://ch"}
+{"key":"kairo_idle","at":"2026-12-26T12:29:58.869Z","step":"accept"}
+{"key":"kairo_walk","at":"2026-12-26T12:29:58.871Z","step":"accept"}
+{"key":"kairo_run","at":"2026-12-26T12:29:58.871Z","step":"accept"}
+{"key":"kairo_jump","at":"2026-12-26T12:29:58.872Z","step":"accept"}
+{"key":"kairo_fall","at":"2026-12-26T12:29:58.873Z","step":"accept"}
+{"key":"kairo_land","at":"2026-12-26T12:29:58.873Z","step":"accept"}
+{"key":"kairo_crouch","at":"2026-12-26T12:29:58.874Z","step":"accept"}
+{"key":"kairo_attack1","at":"2026-12-26T12:29:58.874Z","step":"accept"}
+{"key":"kairo_attack2","at":"2026-12-26T12:29:58.875Z","step":"accept"}
+{"key":"kairo_attack3","at":"2026-12-26T12:29:58.875Z","step":"accept"}
+{"key":"kairo_heavy","at":"2026-12-26T12:29:58.876Z","step":"accept"}
+{"key":"kairo_air","at":"2026-12-26T12:29:58.876Z","step":"accept"}
+{"key":"kairo_charge","at":"2026-12-26T12:29:58.876Z","step":"accept"}
+{"key":"kairo_skill1","at":"2026-12-26T12:29:58.877Z","step":"accept"}
+{"key":"kairo_skill2","at":"2026-12-26T12:29:58.877Z","step":"accept"}
+{"key":"kairo_skill3","at":"2026-12-26T12:29:58.877Z","step":"accept"}
+{"key":"kairo_skill4","at":"2026-12-26T12:29:58.878Z","step":"accept"}
+{"key":"kairo_guard","at":"2026-12-26T12:29:58.878Z","step":"accept"}
+{"key":"kairo_dodge","at":"2026-12-26T12:29:58.879Z","step":"accept"}
+{"key":"kairo_hurt","at":"2026-12-26T12:29:58.879Z","step":"accept"}
+{"key":"kairo_win","at":"2026-12-26T12:29:58.879Z","step":"accept"}
+{"key":"kairo_die","at":"2026-12-26T12:29:58.880Z","step":"accept"}
