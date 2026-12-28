@@ -11,7 +11,7 @@ export class Player {
   b: Body; def: CharDef; d: Derived; dir: 1 | -1 = 1; dead = false; anim = 'idle'; animT = 0;
   prev: InputState = noInput(); buf = { jump: 0, attack: 0, heavy: 0, skill: 0, dash: 0 };
   coyote = 0; airJump = 0; move: Move | null = null; moveT = 0; fired = 0; moveKind = ''; comboI = 0; comboT = 0; charge = 0; charging = false;
-  dodgeT = 0; dodgeCd = 0; dodgeDir = 1; dodgeAge = 9; inv = 0; hurtT = 0; guard = false; guardAge = 9; guardBreak = 0; crouch = false;
+  dodgeT = 0; dodgeCd = 0; dodgeDir = 1; dodgeAge = 9; inv = 0; hurtT = 0; guard = false; guardAge = 9; guardBreak = 0; crouch = false; /** 按住上／下查看：-1、0、1（僅供攝影機） */ look = 0;
   cds = [0, 0, 0, 0]; sel = 0; shield = 0; shieldMax = 0; shieldT = 0; echoT = 0; droneT = 0; droneCd = 0; counterT = 0; dodgeBuffT = 0; fuel = 1; healT = 0; winT = 0; landT = 0; carrying: string | null = null; dashHits = new Set<any>(); prevInteract = false;
   /** 出招序號，供連擊評級辨識同一次出招 */ seq = 0; safe = { x: 0, y: 0, g: 1 as 1 | -1 }; stat = { melee: 0, ranged: 0 };
   constructor(public w: World, public p: Profile, x: number, y: number) { this.def = CHARACTERS[p.char]; this.d = derive(p); this.b = makeBody(x, y, 36, 84); this.safe = { x, y, g: 1 }; }
@@ -21,6 +21,7 @@ export class Player {
   get busy() { return !!this.move && this.moveT < this.move.cancel; }
 
   update(dt: number, inp: InputState, latched: Partial<InputState> = {}) {
+    this.look = inp.up ? -1 : inp.down ? 1 : 0;
     const w = this.w, b = this.b, pr = this.prev; b.px = b.x; b.py = b.y; this.animT += dt;
     if (this.dead) { b.vx = approach(b.vx, 0, 900 * dt); b.vy = Math.min(MAX_FALL, b.vy + GRAVITY * dt); moveBody(w, b, dt); this.setAnim('die'); return; }
     // ---- 計時器 ----

@@ -28,6 +28,8 @@ function migrate(p: any): Profile | null {
   out.level = Math.min(8, Math.max(1, Math.floor(out.level))); out.unlocked = Math.min(8, Math.max(out.level, out.unlocked)); out.lvl = Math.min(20, Math.max(1, out.lvl));
   out.bag = out.bag.filter((g: any) => g && ITEMS[g.id]);
   for (const [s, id] of Object.entries(base.equip)) { if (!out.bag.some((g: any) => g.id === id)) out.bag.push({ id, plus: 0 }); if (!ITEMS[out.equip[s]] || ITEMS[out.equip[s]].slot !== s) out.equip[s] = id; }
+  // 第 1 關後來加入練習區閘門：已在更後方的舊進度視為已開啟
+  if (out.level === 1 && ((out.checkpoint && out.checkpoint !== 'L1.tcp') || out.flags.some((f: string) => /^L1\.(crew|batt|power|ctrl|boss)$/.test(f))) && !out.flags.includes('L1.tsw')) out.flags = [...out.flags, 'L1.tsw'];
   out.version = SAVE_VERSION; return out;
 }
 export function decode(raw: string): LoadResult {

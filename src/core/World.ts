@@ -141,7 +141,7 @@ export class World {
   save(r: string) { this.onSave(r); }
   // ---------- 圖塊狀態 ----------
   private syncTiles(force = false) {
-    for (const d of this.def.doors) { const open = d.when.every((f) => this.has(f)); if (open !== this.doorOpen[d.id] || force) { if (!open && !force && Math.abs(this.player.b.x - (d.x + 0.5) * TILE) < 50) continue; const was = this.doorOpen[d.id]; this.doorOpen[d.id] = open; for (let y = d.y0; y <= d.y1; y++) this.setTile(d.x, y, open ? T.EMPTY : T.DOOR); if (!force && was !== undefined) { this.emit({ t: 'sfx', id: 'door' }); this.emit({ t: 'fx', id: 'door', x: (d.x + 0.5) * TILE, y: ((d.y0 + d.y1 + 1) / 2) * TILE }); } } }
+    for (const d of this.def.doors) { const open = d.when.every((f) => this.has(f)); if (open !== this.doorOpen[d.id] || force) { if (!open && !force && Math.abs(this.player.b.x - (d.x + 0.5) * TILE) < 50) continue; const was = this.doorOpen[d.id]; this.doorOpen[d.id] = open; for (let y = d.y0; y <= d.y1; y++) this.setTile(d.x, y, open ? T.EMPTY : T.DOOR); if (!force && was !== undefined) { if (open) this.emit({ t: 'opened', x: (d.x + 0.5) * TILE, y: d.y1 * TILE }); this.emit({ t: 'sfx', id: 'door' }); this.emit({ t: 'fx', id: 'door', x: (d.x + 0.5) * TILE, y: ((d.y0 + d.y1 + 1) / 2) * TILE }); } } }
     for (const g of this.def.groups) { const on = this.has(g.flag) !== !!g.invert; for (const c of g.tiles) this.setTile(c.x, c.y, on ? c.t : T.EMPTY); }
   }
   private arenaDoors(a: ArenaDef, closed: boolean) { for (const x of [a.x0, a.x1]) for (let i = 1; i <= 5; i++) this.setTile(x, a.y - i, closed ? T.DOOR : T.EMPTY); this.emit({ t: 'sfx', id: 'door' }); }
