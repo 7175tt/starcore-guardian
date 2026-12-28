@@ -24,16 +24,14 @@
 
 | 優先 | 組 | 內容 | 指令 | 狀態 |
 |---|---|---|---|---|
-| 1 | 3 | 諾瓦全套動作 22 張 | `npm run art -- gen --group 3` | 待產製（組內其餘 66 張已完成） |
-| 2 | 6 | 八個主題的背景與地形 | `npm run art -- gen --group 6` | 待產製 |
-| 3 | 4 | 15 種一般敵人 | `npm run art -- gen --group 4` | 待產製 |
-| 4 | 5 | 第 1～7 關守衛 | `npm run art -- gen --group 5` | 待產製 |
-| 5 | 9 | 奧米伽三種型態 | `npm run art -- gen --group 9` | 待產製 |
-| 6 | 7 | 機關、道具、彈體 | `npm run art -- gen --group 7` | 待產製 |
-| 7 | 8 | 技能與裝備圖示 | `npm run art -- gen --group 8` | 待產製 |
-| 8 | 10 | Logo、封面、過場與結局插圖 | `npm run art -- gen --group 10` | 待產製 |
+| 1 | 4、5 | 26 張只需重切 | `npm run art -- recut` | 不耗額度，需原電腦的 `art-raw/` |
+| 2 | 3 | `nova_land`、`nova_charge` 偏紫 | `npm run art -- gen --group 3` | 待重畫 |
+| 3 | 9 | 奧米伽三種型態 25 張 | `npm run art -- gen --group 9` | 待產製 |
+| 4 | 4 | 三種新敵人 21 張 | `npm run art -- gen --group 4` | 待產製 |
+| 5 | 8 | 技能與裝備圖示 41 張 | `npm run art -- gen --group 8` | 待產製 |
+| 6 | 7 | 其餘特效 8 張 | `npm run art -- gen --group 7` | 待產製 |
+| 7 | 10 | Logo、封面、過場 14 張 | `npm run art -- gen --group 10` | 待產製 |
 
-背景排在敵人之前，因為每個畫面都看得到；若額度有限，先畫 `landing`（第 1 關）。
 
 ## B. 新需求（未加入目錄）
 
