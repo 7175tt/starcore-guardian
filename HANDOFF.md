@@ -2,7 +2,7 @@
 
 ## 一句話現況
 
-遊戲可由主選單完整玩到結局，測試通過；品質提升 P0～P5 的程式部分已完成（見 `DEVELOPMENT_PLAN.md`）。**正式交付阻礙是美術只完成 74／393**（產圖由使用者暫停中），因此版本停在 0.9.0-rc.1，不標為 1.0.0。
+遊戲可由主選單完整玩到結局，測試通過；品質提升 P0～P5 的程式部分已完成（見 `DEVELOPMENT_PLAN.md`）。**正式交付阻礙是美術只完成 74／414**（產圖由使用者暫停中），因此版本停在 0.9.0-rc.1，不標為 1.0.0。
 
 ## 續畫美術
 
@@ -19,7 +19,7 @@ npm run dev                              # 看實際效果
 npm run art -- accept 'nova_.*'
 ```
 
-圖檔產出後請 commit `assets/`、`src/art/fit.json`（大小與腳底校正，`gen` 會自動更新）、`docs/art/codex-log.jsonl` 與 `ASSET_MANIFEST.md`。393 張圖會消耗 Codex 額度，建議逐組進行。
+圖檔產出後請 commit `assets/`、`src/art/fit.json`（大小與腳底校正，`gen` 會自動更新）、`docs/art/codex-log.jsonl` 與 `ASSET_MANIFEST.md`。414 張圖會消耗 Codex 額度，建議逐組進行。
 
 若要改由雲端工作階段產製，需開放網路至 api.openai.com 並在環境中設定 OpenAI 金鑰（勿寫進儲存庫）。
 

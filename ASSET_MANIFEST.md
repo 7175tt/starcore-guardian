@@ -2,7 +2,7 @@
 
 由 `npm run art -- manifest` 自 `src/art/catalog.ts` 與 `docs/art/codex-log.jsonl` 產生，請勿手動編輯。
 
-**總數 393｜已有正式圖檔 74｜驗收完成 74｜未製作 319**
+**總數 414｜已有正式圖檔 74｜驗收完成 74｜未製作 340**
 
 > ⚠ 正式交付阻礙：未製作的資源在遊戲中以程式繪製的佔位圖呈現，不屬於正式美術。
 
@@ -114,7 +114,7 @@
 | nova_win | 諾瓦 勝利 | sheet | 全關卡 | assets/characters/nova/win.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 | nova_die | 諾瓦 倒下 | sheet | 全關卡 | assets/characters/nova/die.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 
-## 4. 一般敵人（0/84）
+## 4. 一般敵人（0/105）
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -202,6 +202,27 @@
 | elite_recover | 精英星際守衛 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/elite/recover.png | 224×224×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 | elite_hurt | 精英星際守衛 受擊 | sheet | 一般敵人 | assets/enemies/elite/hurt.png | 224×224×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 | elite_die | 精英星際守衛 被擊敗 | sheet | 一般敵人 | assets/enemies/elite/die.png | 224×224×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| medic_idle | 修復無人機 待機 | sheet | 一般敵人 | assets/enemies/medic/idle.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| medic_move | 修復無人機 移動 | sheet | 一般敵人 | assets/enemies/medic/move.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| medic_windup | 修復無人機 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/medic/windup.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| medic_attack | 修復無人機 攻擊 | sheet | 一般敵人 | assets/enemies/medic/attack.png | 128×128×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| medic_recover | 修復無人機 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/medic/recover.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| medic_hurt | 修復無人機 受擊 | sheet | 一般敵人 | assets/enemies/medic/hurt.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| medic_die | 修復無人機 被擊敗 | sheet | 一般敵人 | assets/enemies/medic/die.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bomber_idle | 爆裂孢蟲 待機 | sheet | 一般敵人 | assets/enemies/bomber/idle.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bomber_move | 爆裂孢蟲 移動 | sheet | 一般敵人 | assets/enemies/bomber/move.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bomber_windup | 爆裂孢蟲 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/bomber/windup.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bomber_attack | 爆裂孢蟲 攻擊 | sheet | 一般敵人 | assets/enemies/bomber/attack.png | 128×128×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bomber_recover | 爆裂孢蟲 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/bomber/recover.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bomber_hurt | 爆裂孢蟲 受擊 | sheet | 一般敵人 | assets/enemies/bomber/hurt.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bomber_die | 爆裂孢蟲 被擊敗 | sheet | 一般敵人 | assets/enemies/bomber/die.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| warden_idle | 力場節點 待機 | sheet | 一般敵人 | assets/enemies/warden/idle.png | 160×160×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| warden_move | 力場節點 移動 | sheet | 一般敵人 | assets/enemies/warden/move.png | 160×160×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| warden_windup | 力場節點 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/warden/windup.png | 160×160×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| warden_attack | 力場節點 攻擊 | sheet | 一般敵人 | assets/enemies/warden/attack.png | 160×160×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| warden_recover | 力場節點 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/warden/recover.png | 160×160×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| warden_hurt | 力場節點 受擊 | sheet | 一般敵人 | assets/enemies/warden/hurt.png | 160×160×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| warden_die | 力場節點 被擊敗 | sheet | 一般敵人 | assets/enemies/warden/die.png | 160×160×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 
 ## 5. 關卡守衛（0/49）
 

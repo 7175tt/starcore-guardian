@@ -4,6 +4,9 @@ import { drawPlaceholder } from './placeholder';
 const files = import.meta.glob('/assets/**/*.{png,webp}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export const artUrl = (a: AssetSpec): string | null => files['/' + a.path] ?? files['/' + a.path.replace(/\.png$/, '.webp')] ?? null;
 export const artStatus = () => { const all = [...BY_KEY.values()]; return { total: all.length, done: all.filter((a) => artUrl(a)).length }; };
+/** 敵人使用的圖組：專用圖全部完成前，沿用 art 指定的既有圖並染色 */
+export const ownArt = (kind: string) => { const l = [...BY_KEY.values()].filter((a) => a.key.startsWith(kind + '_')); return l.length > 0 && l.every((a) => artUrl(a)); };
+export const artBase = (kind: string, alias?: string) => (alias && !ownArt(kind) ? alias : kind);
 const load = (u: string, tries = 3): Promise<HTMLImageElement> => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => (tries > 1 ? setTimeout(() => load(u, tries - 1).then(ok, no), 250) : no(new Error('圖檔載入失敗'))); i.src = u; });
 /** 已預載但尚未使用的圖。取用後即移除，解碼後的圖像不會長留記憶體 */
 const ahead = new Map<string, Promise<HTMLImageElement>>();
