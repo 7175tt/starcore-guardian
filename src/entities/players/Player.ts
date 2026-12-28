@@ -55,7 +55,7 @@ export class Player {
     const wantCrouch = inp.down && b.ground && free && !this.guard && G === 1;
     if (wantCrouch !== this.crouch) { if (wantCrouch) { b.h = 50; this.crouch = true; } else { b.h = 84; if (collides(w, b) && G === 1) b.h = 50; else this.crouch = false; } }
     // ---- 水平移動 ----
-    let sp = this.d.speed * (this.echoT > 0 ? 1.2 : 1) * (this.carrying ? 0.72 : 1);
+    let sp = this.d.speed * (this.echoT > 0 ? 1.2 : 1) * (this.carrying ? 0.72 : 1) * w.fieldK(b);
     if (this.dodgeT > 0) { this.dodgeT -= dt; b.vx = this.dodgeDir * this.def.dodgeV * (this.dodgeT > 0.05 ? 1 : 0.6); if (b.vy * G > 0) b.vy *= 0.8; if (this.d.fx.has('dashStrike')) w.dashStrike(this); }
     else if (this.hurtT <= 0) {
       const root = this.guard || (this.crouch && b.ground);

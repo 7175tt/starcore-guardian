@@ -9,6 +9,8 @@ export interface Strike { owner: 'p' | 'e'; src: any; ox: number; oy: number; w:
 export interface Projectile { id: number; owner: 'p' | 'e'; src: any; kind: string; x: number; y: number; vx: number; vy: number; r: number; dmg: number; life: number; kb: number; stun: number; heavy: boolean; pierce: boolean; homing: number; grav: number; hits: Set<any>; emp?: boolean; wave?: boolean; skill?: boolean; px: number; py: number; mv?: string; seq?: number; atk?: import('../data/enemies').AttackDef | null }
 export interface Beam { id: number; src: any; x: number; y: number; ang: number; len: number; width: number; warn: number; warn0: number; life: number; life0: number; sweep: number; dmg: number; hit: boolean; aim: boolean; oy: number; atk?: import('../data/enemies').AttackDef | null }
 export interface Column { id: number; x: number; y: number; w: number; warn: number; warn0: number; life: number; dmg: number; hit: boolean; src: any; atk?: import('../data/enemies').AttackDef | null }
+/** 減速力場：只影響玩家移動速度 */
+export interface Field { id: number; x: number; y: number; r: number; warn: number; warn0: number; life: number; src: any }
 export interface Pickup { id: number; kind: 'crystal' | 'hp' | 'ep' | 'part'; n: number; x: number; y: number; vx: number; vy: number; t: number; px: number; py: number }
 export interface Trap { x: number; y: number; life: number; dmg: number }
 export interface GameEvent { t: string; x?: number; y?: number; [k: string]: any }

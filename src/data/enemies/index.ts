@@ -1,14 +1,14 @@
-export type AtkType = 'melee' | 'combo' | 'charge' | 'leap' | 'shock' | 'shoot' | 'beam' | 'rain' | 'summon' | 'teleport' | 'dive' | 'burst' | 'invis' | 'shieldup';
+export type AtkType = 'melee' | 'combo' | 'charge' | 'leap' | 'shock' | 'shoot' | 'beam' | 'rain' | 'summon' | 'teleport' | 'dive' | 'burst' | 'invis' | 'shieldup' | 'mend' | 'blast' | 'field';
 export interface AttackDef {
   id: string; name?: string; type: AtkType; min?: number; max: number; windup: number; active: number; recover: number; m: number; cd: number; weight?: number;
   w?: number; h?: number; n?: number; v?: number; spread?: number; homing?: number; gap?: number; waves?: boolean; kind?: string; cap?: number; aim?: boolean; sweep?: number;
   len?: number; width?: number; proj?: string; exposed?: boolean; follow?: string; anim?: string; ground?: boolean; grav?: number; life?: number; heavy?: boolean; r?: number;
 }
-export type EnemyKind = 'crawler' | 'behemoth' | 'flyer' | 'parasite' | 'jelly' | 'scout' | 'turret' | 'lmech' | 'hmech' | 'sniper' | 'stealth' | 'elite';
+export type EnemyKind = 'crawler' | 'behemoth' | 'flyer' | 'parasite' | 'jelly' | 'scout' | 'turret' | 'lmech' | 'hmech' | 'sniper' | 'stealth' | 'elite' | 'medic' | 'bomber' | 'warden';
 export interface EnemyDef {
   kind: string; name: string; desc: string; weak: string; w: number; h: number; hp: number; atk: number; def: number; speed: number; xp: number;
   mech: boolean; fly?: boolean; fixed?: boolean; detect: number; near: number; far: number; poise: number;
-  frontArmor?: number; dodge?: number; guard?: number; ambush?: boolean; flank?: boolean; attacks: AttackDef[]; color: string; sprite?: number;
+  frontArmor?: number; dodge?: number; guard?: number; ambush?: boolean; flank?: boolean; attacks: AttackDef[]; color: string; /** 沿用另一種敵人的圖檔並染色（尚無專用圖時） */ art?: string; tint?: string;
 }
 export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   crawler: { kind: 'crawler', name: '宇宙爬行獸', desc: '快速接近並撲擊獵物的外星生物。', weak: '撲擊落地後短暫失衡，傷害提高。', w: 58, h: 38, hp: 42, atk: 13, def: 2, speed: 170, xp: 12, mech: false, detect: 430, near: 60, far: 190, poise: 0, color: '#7a4bd0',
@@ -35,4 +35,10 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     attacks: [{ id: 'cloak', name: '隱形', type: 'invis', max: 600, windup: 0.3, active: 1.1, recover: 0.05, m: 0, cd: 6, follow: 'backstab' }, { id: 'backstab', name: '背刺', type: 'melee', max: 105, windup: 0.46, active: 0.12, recover: 0.85, m: 1.2, cd: 1.6, w: 100, h: 82, exposed: true }] },
   elite: { kind: 'elite', name: '精英星際守衛', desc: '結合防禦、近戰與遠程，並會根據玩家的攻擊習慣調整戰術。', weak: '重攻擊可破防；大招後冷卻較長。', w: 56, h: 98, hp: 190, atk: 23, def: 11, speed: 210, xp: 60, mech: true, detect: 560, near: 75, far: 130, poise: 3, dodge: 0.25, guard: 0.45, color: '#d0b04a',
     attacks: [{ id: 'spear', name: '長槍連刺', type: 'combo', max: 140, windup: 0.46, active: 0.6, recover: 0.8, m: 0.75, cd: 1.6, n: 2, w: 125, h: 84, exposed: true }, { id: 'volley', name: '齊射', type: 'shoot', min: 130, max: 560, windup: 0.6, active: 0.3, recover: 0.7, m: 0.6, cd: 2.4, n: 3, spread: 0.35, v: 480, aim: true, proj: 'bolt' }, { id: 'rush', name: '衝鋒', type: 'charge', min: 170, max: 460, windup: 0.6, active: 0.45, recover: 0.8, m: 1.1, cd: 3.6, v: 780, exposed: true }] },
+  medic: { kind: 'medic', name: '修復無人機', desc: '躲在隊伍後方，以修復光束治療受傷的同伴。', weak: '修復途中受到任何攻擊都會中斷，且沒有護甲，應優先擊落。', w: 42, h: 40, hp: 44, atk: 8, def: 2, speed: 200, xp: 24, mech: true, fly: true, detect: 560, near: 330, far: 480, poise: 0, color: '#4fd08a', art: 'scout', tint: '#8affb8',
+    attacks: [{ id: 'mend', name: '修復光束', type: 'mend', max: 900, windup: 1.5, active: 0.2, recover: 1, m: 0, cd: 5, exposed: true }, { id: 'zap', name: '電擊彈', type: 'shoot', max: 480, windup: 0.75, active: 0.1, recover: 0.9, m: 0.8, cd: 3.6, v: 380, n: 1, aim: true, proj: 'bolt' }] },
+  bomber: { kind: 'bomber', name: '爆裂孢蟲', desc: '體內充滿不穩定孢子，會衝向目標自爆。', weak: '在靠近其他敵人時擊破，爆炸會波及牠們。', w: 50, h: 40, hp: 40, atk: 30, def: 0, speed: 205, xp: 16, mech: false, detect: 460, near: 30, far: 60, poise: 0, color: '#ff8a3a', art: 'parasite', tint: '#ffb070',
+    attacks: [{ id: 'blast', name: '孢子自爆', type: 'blast', max: 96, windup: 0.9, active: 0.1, recover: 0.1, m: 1, cd: 1, w: 220, heavy: true }] },
+  warden: { kind: 'warden', name: '力場節點', desc: '在目標腳下展開減速力場，為同伴製造機會。', weak: '力場展開後會短暫停止運作。離開圓形範圍即可恢復速度。', w: 56, h: 60, hp: 78, atk: 12, def: 8, speed: 110, xp: 30, mech: true, fly: true, detect: 560, near: 240, far: 400, poise: 1, color: '#5ab8ff', art: 'jelly', tint: '#9fd8ff',
+    attacks: [{ id: 'field', name: '減速力場', type: 'field', max: 640, windup: 1, active: 0.15, recover: 1.4, m: 0, cd: 5.5, exposed: true }, { id: 'pulse', name: '脈衝放電', type: 'burst', max: 150, windup: 0.95, active: 0.25, recover: 1.1, m: 0.9, cd: 3, w: 260, exposed: true }] },
 };

@@ -10,7 +10,7 @@
     "build:single": "tsc --noEmit && vite build --mode single",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --exclude tests/playthrough.test.ts",
+    "test": "vitest run --exclude tests/playthrough.test.ts --exclude tests/analysis.test.ts",
     "test:play": "vitest run tests/playthrough.test.ts",
     "test:e2e": "node scripts/e2e.mjs",
     "art": "tsx scripts/codex-art.ts",

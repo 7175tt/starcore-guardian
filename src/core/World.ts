@@ -12,12 +12,13 @@ import { COMBO, FEEL, STOP_COOLDOWN, type FeelKind } from '../data/feedback';
 import { addItem, addXp, type Profile } from '../systems/profile';
 import { ENV, explain, type DeathInfo, type HurtBy, type HurtRec } from '../systems/death';
 import { Rng, clamp, overlap, segDist, sign } from '../utils/math';
-import { noInput, rectOf, type Beam, type Body, type Column, type GameEvent, type InputState, type Modal, type MovingPlat, type Pickup, type Projectile, type Strike, type Trap } from './types';
+import { COORD, FIELD, RANGED, SUPPORT, TACTICS } from '../data/tactics';
+import { noInput, rectOf, type Field, type Beam, type Body, type Column, type GameEvent, type InputState, type Modal, type MovingPlat, type Pickup, type Projectile, type Strike, type Trap } from './types';
 
 const CP_R = 60;
 export interface PropState { def: PropDef; x: number; y: number; hidden: boolean; t: number; cool: number; aim: number }
 export class World {
-  time = 0; rng: Rng; tiles: Uint8Array; phase: 0 | 1 = 0; flipped = false; player: Player; enemies: Enemy[] = []; props: PropState[]; plats: MovingPlat[]; strikes: Strike[] = []; shots: Projectile[] = []; beams: Beam[] = []; columns: Column[] = [];
+  time = 0; rng: Rng; tiles: Uint8Array; phase: 0 | 1 = 0; flipped = false; player: Player; enemies: Enemy[] = []; props: PropState[]; plats: MovingPlat[]; strikes: Strike[] = []; shots: Projectile[] = []; beams: Beam[] = []; columns: Column[] = []; fields: Field[] = []; /** 上一次有敵人開始進攻的時間 */ private lastAtk = -9; /** 玩家上次受擊的時間 */ private lastHurt = -9;
   pickups: Pickup[] = []; traps: Trap[] = []; events: GameEvent[] = []; modal: Modal | null = null; queue: Modal[] = []; flags: Set<string>; timed: Record<string, number> = {}; diff: DiffCfg; slots = new Set<Enemy>(); boss: Boss | null = null; arena: ArenaDef | null = null; wave = 0; waveT = 0;
   slowT = 0; slowK = 1; stop = 0; empT = 0; near: PropState | null = null; combat = 0; doorOpen: Record<string, boolean> = {}; puzzles: Record<string, Puzzle> = {}; nid = 1; tileDirty: number[] = []; tileVer = 0; liveT = 0; crumbled: { tiles: number[]; t: number; warn: number }[] = []; deadT = 0; endT = 0; explored: Uint8Array; lastArena = 0; combo = new Combo(); /** 近期受到的傷害 */ hurts: HurtRec[] = []; death: DeathInfo | null = null; /** 目前這場交戰持續秒數 */ fightT = 0; private calm = 0; private stopCd = 0; private stopLv = 0; private latch: Partial<InputState> = {}; private rawPrev: InputState = noInput(); onSave: (reason: string) => void = () => {};
   constructor(public def: LevelDef, public profile: Profile, seed = 1) {
@@ -45,7 +46,22 @@ export class World {
   aliveOf(k: string) { return this.enemies.filter((e) => !e.dead && e.def.kind === k && e.summoned).length; }
   clampArena(e: Enemy, x: number) { const a = this.arena; return a && e.arena ? clamp(x, (a.x0 + 1) * TILE + e.b.w / 2 + 6, a.x1 * TILE - e.b.w / 2 - 6) : x; }
   /** 同時進攻名額：避免被無法應對的圍攻 */
-  claim(e: Enemy) { if (e.isBoss) { this.slots.add(e); return true; } const n = [...this.slots].filter((s) => !s.isBoss).length; if (n >= this.diff.slots + (this.boss ? 0 : 0)) return false; this.slots.add(e); return true; }
+  claim(e: Enemy, a?: AttackDef) {
+    if (e.isBoss) { this.slots.add(e); return true; } if (a && SUPPORT.includes(a.type)) return true;
+    const c = COORD[this.profile.difficulty], l = [...this.slots].filter((s) => !s.isBoss); if (l.length >= (this.boss ? 1 : this.diff.slots)) return false;
+    if (l.length && this.time - this.lastAtk < c.gap) return false; if (this.time - this.lastHurt < c.mercy) return false;
+    if (a && RANGED.includes(a.type) && l.filter((s) => s.cur && RANGED.includes(s.cur.type)).length >= c.ranged) return false;
+    this.slots.add(e); this.lastAtk = this.time; return true;
+  }
+  /** 等待進攻時該站哪一側：補上人數較少的一邊，形成包圍 */
+  flankSide(e: Enemy): 1 | -1 { const x = this.player.b.x; let l = 0, r = 0; for (const q of this.enemies) if (q !== e && !q.dead && q.alerted && !q.def.fly && Math.abs(q.b.x - x) < 520) q.b.x < x ? l++ : r++; return l === r ? (e.b.x < x ? -1 : 1) : l < r ? -1 : 1; }
+  /** 發現玩家後呼叫附近同伴 */
+  callAllies(e: Enemy) { const r = TACTICS[e.def.kind as EnemyKind]?.call ?? 0; if (r) for (const q of this.enemies) if (q !== e && !q.dead && !q.alerted && !q.def.ambush && Math.abs(q.b.x - e.b.x) < r && Math.abs(q.cy - e.cy) < 220) q.callT = Math.max(q.callT, 0.35 + Math.abs(q.b.x - e.b.x) / 1200); }
+  field(src: Enemy, x: number, y: number, warn: number) { if (this.fields.length >= FIELD.max) this.fields.shift(); this.fields.push({ id: this.nid++, x, y, r: FIELD.r, warn, warn0: warn, life: FIELD.life, src }); }
+  /** 減速力場對玩家的速度倍率 */
+  fieldK(b: Body) { return this.fields.some((f) => f.warn <= 0 && Math.hypot(b.x - f.x, b.y - 42 - f.y) < f.r) ? FIELD.slow : 1; }
+  /** 自爆：玩家由攻擊判定處理，這裡處理被波及的敵人 */
+  blast(e: Enemy, r: number, dmg: number) { this.emit({ t: 'fx', id: 'ring', x: e.b.x, y: e.cy, r, c: '#ff9a4a' }); this.emit({ t: 'shake', a: 7 }); this.emit({ t: 'sfx', id: 'explode' }); for (const q of this.enemies) if (q !== e && !q.dead && Math.hypot(q.b.x - e.b.x, q.cy - e.cy) < r + q.b.w / 2) { const n = q.damage(dmg, { x: e.b.x, kb: 260, stun: 0.5, heavy: true }); if (n > 0) this.emit({ t: 'dmg', x: q.b.x, y: q.b.y - q.b.h * 0.75, n: Math.round(n), k: 'normal' }); } }
   releaseSlot(e: Enemy) { this.slots.delete(e); }
   emit(e: GameEvent) { if (this.events.length < 400) this.events.push(e); }
   slowmo(t: number, k: number) { this.slowT = t; this.slowK = k; }
@@ -55,7 +71,7 @@ export class World {
   feel(k: FeelKind, x: number, y: number) { const f = FEEL[k]; this.hitstop(f.stop); if (f.shake) this.emit({ t: 'shake', a: f.shake }); this.emit({ t: 'feel', k, x, y }); }
   private endCombo(r: ComboEnd | null) { if (!r) return; const s = this.profile.s; s.bestCombo = Math.max(s.bestCombo, r.n); s.bestRank = Math.max(s.bestRank, r.rank); if (r.crystals) this.profile.crystals += r.crystals; this.emit({ t: 'comboEnd', ...r }); }
   comboHurt() { this.endCombo(this.combo.hurt(this.profile.difficulty)); }
-  recordHurt(n: number, by: HurtBy, blocked: boolean) { this.hurts.push({ ...by, t: this.time, n: Math.round(n), blocked }); if (this.hurts.length > 24) this.hurts.shift(); }
+  recordHurt(n: number, by: HurtBy, blocked: boolean) { if (!blocked) this.lastHurt = this.time; this.hurts.push({ ...by, t: this.time, n: Math.round(n), blocked }); if (this.hurts.length > 24) this.hurts.shift(); }
   private by(src: any, atk?: AttackDef | null): HurtBy { const e = src instanceof Enemy ? src : null; return { who: e?.def.name ?? '未知來源', atk: atk?.name ?? '攻擊', type: atk?.type ?? 'melee', weak: e?.def.weak, boss: e?.isBoss }; }
   // ---------- 生成 ----------
   scale() { const L = this.def.id; return { hp: 1.15 * (1 + 0.38 * (L - 1)) * this.diff.enemyHp, atk: 1.35 + 0.42 * (L - 1) }; }
@@ -79,7 +95,7 @@ export class World {
   }
   drop(x: number, y: number, kind: Pickup['kind'], n: number) { this.pickups.push({ id: this.nid++, kind, n, x, y, px: x, py: y, vx: (this.rng.next() - 0.5) * 260, vy: -260 - this.rng.next() * 160, t: 0 }); }
   onEnemyDeath(e: Enemy) {
-    const p = this.profile, L = this.def.id; if (e.isBoss) { this.bossDown(e as Boss); return; }
+    const p = this.profile, L = this.def.id; if (e.isBoss) { this.bossDown(e as Boss); return; } if (e.def.kind === 'bomber') this.blast(e, 125, this.scale().atk * 40); if (e.selfKill) { this.emit({ t: 'kill', x: e.b.x, y: e.cy, mech: false, big: false, c: e.def.color, kind: e.def.kind }); return; }
     p.s.kills++; this.combo.kills++; this.feel('kill', e.b.x, e.cy); this.gainXp(e.def.xp * (1 + 0.32 * (L - 1)) * (e.summoned ? 0.4 : 1)); const r = this.rng, dr = this.diff.drop; this.drop(e.b.x, e.cy, 'crystal', e.summoned ? 1 : 3 + Math.round(e.def.xp / 9)); if (!e.summoned) { if (r.next() < 0.22 * dr) this.drop(e.b.x, e.cy, 'hp', 1); if (r.next() < 0.3 * dr) this.drop(e.b.x, e.cy, 'ep', 1); if (r.next() < 0.1 + e.def.xp / 260) this.drop(e.b.x, e.cy, 'part', 1); }
     this.emit({ t: 'kill', x: e.b.x, y: e.cy, mech: e.def.mech, big: e.def.w > 70, c: e.def.color, kind: e.def.kind }); this.emit({ t: 'sfx', id: e.def.mech ? 'explode' : 'squish' });
   }
@@ -89,7 +105,7 @@ export class World {
   }
   gainXp(n: number) { const u = addXp(this.profile, n); if (u) { this.player.refresh(); this.profile.hp = Math.min(this.player.d.hp, this.profile.hp + this.player.d.hp * 0.25); this.emit({ t: 'levelup', lvl: this.profile.lvl }); this.emit({ t: 'sfx', id: 'levelup' }); } }
   onPlayerDeath() { this.profile.s.deaths++; this.death = explain(this); this.deadT = 1.6; this.emit({ t: 'sfx', id: 'die' }); this.slowmo(1, 0.4); }
-  clearEnemyShots() { this.shots = this.shots.filter((s) => s.owner === 'p'); this.columns = []; for (const b of this.beams) b.life = b.warn = 0; for (const s of this.strikes) if (s.owner === 'e') s.life = 0; }
+  clearEnemyShots() { this.shots = this.shots.filter((s) => s.owner === 'p'); this.columns = []; this.fields = []; for (const b of this.beams) b.life = b.warn = 0; for (const s of this.strikes) if (s.owner === 'e') s.life = 0; }
   // ---------- 奧米伽專用 ----------
   omegaConsoles() { return this.props.filter((p) => p.def.id.startsWith('oc')).map((p) => ({ id: p.def.id, x: p.x, y: p.y })); }
   crumble() {
@@ -160,6 +176,7 @@ export class World {
     const p = this.player, pl = p.b; for (const f in this.timed) if (this.timed[f] > 0) { const o = this.timed[f]; this.timed[f] -= dt; if (Math.ceil(o) !== Math.ceil(this.timed[f])) this.emit({ t: 'sfx', id: 'tick' }); }
     this.syncTiles(); this.updPlats(dt); p.update(dt, inp, pressed);
     this.explored[Math.floor(pl.x / TILE / 8)] = 1;
+    if (this.boss && inp.interact && !p.prevInteract) this.boss.skipIntro();
     for (const e of this.enemies) if (e.isBoss || e.arena || Math.abs(e.b.x - pl.x) < 1500) e.update(dt);
     // 交戰時間：附近有警戒中的敵人即計時，脫離 4 秒後歸零
     if (this.arena || this.enemies.some((e) => !e.dead && e.alerted && Math.abs(e.b.x - pl.x) < 900)) { this.fightT += dt; this.calm = 0; } else if (this.fightT > 0 && (this.calm += dt) > 4) this.fightT = 0;
@@ -219,6 +236,7 @@ export class World {
     }
     this.beams = this.beams.filter((b) => b.warn > 0 || b.life > 0);
     for (const c of this.columns) { if (c.warn > 0) { c.warn -= dt; if (c.warn <= 0) { this.emit({ t: 'fx', id: 'column', x: c.x, y: c.y, w: c.w }); this.emit({ t: 'sfx', id: 'zap' }); } } else { c.life -= dt; if (!c.hit && !p.dead && Math.abs(p.b.x - c.x) < c.w / 2 + 12) { const r = p.hit(c.dmg, c.x, { by: this.by(c.src, c.atk) }); if (r !== 'miss') c.hit = true; } } } this.columns = this.columns.filter((c) => c.life > 0);
+    for (const f of this.fields) if (f.warn > 0) f.warn -= dt; else f.life -= dt; this.fields = this.fields.filter((f) => f.life > 0 && !(f.warn > 0 && f.src.dead));
     if (this.empT <= 0) for (const l of this.def.lasers) if (this.laserOn(l) && !p.dead) { const r = rectOf(p.b); if (l.x1 !== undefined ? r.x < l.x1 && r.x + r.w > l.x && r.y < l.y0 && r.y + r.h > l.y0 : r.x < l.x && r.x + r.w > l.x && r.y < l.y1 && r.y + r.h > l.y0) { const res = p.hit(15 + this.def.id * 1.5, l.x1 !== undefined ? p.b.x - p.dir : l.x, { unblockable: true, by: ENV.laser }); if (res === 'hit') this.emit({ t: 'fx', id: 'spark', x: p.b.x, y: p.cy }); } }
   }
   laserOn(l: LevelDef['lasers'][0]) { if (this.empT > 0 || (l.offFlag && this.has(l.offFlag))) return false; if (l.off <= 0) return true; return (this.time + l.phase) % (l.on + l.off) < l.on; }
@@ -242,7 +260,7 @@ export class World {
   }
   private updArena(dt: number) {
     const p = this.player, tx = p.b.x / TILE;
-    if (!this.arena) { for (const a of this.def.arenas) if (!this.flags.has(a.id) && !p.dead && tx > a.x0 + 2.6 && tx < a.x1 - 1.2 && p.b.y <= a.y * TILE + 4 && p.b.y > (a.y - 12) * TILE) { this.arena = a; this.wave = -1; this.waveT = 0.5; this.arenaDoors(a, true); for (const e of this.enemies) if (!e.dead && e.b.x > a.x0 * TILE && e.b.x < a.x1 * TILE) { e.arena = true; e.alerted = true; } if (a.boss) { const L = this.def.id; const bd = BOSSES[a.boss]; const sc = { hp: this.diff.enemyHp, atk: 1 }; void L; this.boss = a.boss === 'omega' ? new Omega(this, bd, a.bossX!, a.y * TILE, sc) : new Boss(this, bd, a.bossX!, a.y * TILE, sc); if (this.boss instanceof Omega) this.boss.introT = this.boss.t = 3.4; this.enemies.push(this.boss); this.emit({ t: 'bossIntro', id: a.boss }); this.emit({ t: 'sfx', id: 'bossIn' }); if (!this.profile.seen.includes(a.boss + '.in')) this.say(a.boss + '.in'); } else this.emit({ t: 'toast', text: '⚠ 區域封鎖' }); break; } return; }
+    if (!this.arena) { for (const a of this.def.arenas) if (!this.flags.has(a.id) && !p.dead && tx > a.x0 + 2.6 && tx < a.x1 - 1.2 && p.b.y <= a.y * TILE + 4 && p.b.y > (a.y - 12) * TILE) { this.arena = a; this.wave = -1; this.waveT = 0.5; this.arenaDoors(a, true); for (const e of this.enemies) if (!e.dead && e.b.x > a.x0 * TILE && e.b.x < a.x1 * TILE) { e.arena = true; e.alerted = true; } if (a.boss) { const L = this.def.id; const bd = BOSSES[a.boss]; const sc = { hp: this.diff.enemyHp, atk: 1 }; void L; this.boss = a.boss === 'omega' ? new Omega(this, bd, a.bossX!, a.y * TILE, sc) : new Boss(this, bd, a.bossX!, a.y * TILE, sc); this.enemies.push(this.boss); this.emit({ t: 'bossIntro', id: a.boss }); this.emit({ t: 'sfx', id: 'bossIn' }); if (!this.profile.seen.includes(a.boss + '.in')) this.say(a.boss + '.in'); } else this.emit({ t: 'toast', text: '⚠ 區域封鎖' }); break; } return; }
     const a = this.arena; if (a.boss) return; const alive = this.enemies.some((e) => !e.dead && e.arena); if (!alive) { this.waveT -= dt; if (this.waveT <= 0) { this.wave++; this.waveT = 0.9; if (this.wave >= a.waves.length) { this.setFlag(a.id); this.arenaDoors(a, false); this.arena = null; this.emit({ t: 'toast', text: '封鎖解除' }); this.save('arena'); } else for (const s of a.waves[this.wave]) { const e = this.spawn(s); e.arena = true; e.alerted = true; this.emit({ t: 'fx', id: 'tp', x: s.x, y: s.y - 40 }); this.emit({ t: 'sfx', id: 'teleport' }); } } }
   }
   private updTriggers() {
