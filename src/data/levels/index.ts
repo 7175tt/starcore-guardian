@@ -1,4 +1,5 @@
 import { T } from '../../config/constants';
+import { addExtras } from './extras';
 import { Builder, type LevelDef } from './schema';
 
 /** 升降機：3 格寬凹槽 + 平台，之後地面抬高 rise 格 */
@@ -164,7 +165,7 @@ function level8() {
   s = b.g(22); b.add('core', 'L8.core', s + 12, 0, { needs: ['L8.boss'] }).goal('L8.core', '接觸永恆星核'); return b.build();
 }
 const makers = [level1, level2, level3, level4, level5, level6, level7, level8]; const cache: LevelDef[] = [];
-export const getLevel = (id: number): LevelDef => (cache[id] ??= makers[id - 1]());
+export const getLevel = (id: number): LevelDef => (cache[id] ??= addExtras(makers[id - 1]()));
 export const LEVEL_COUNT = 8;
 export const LEVEL_NAMES = ['破碎的降落區', '鋼鐵防禦走廊', '失控的生物研究中心', '零重力能源區', '機甲武士軍團要塞', '神秘的異次元空間', '遠古文明核心', '最終守護者之殿'];
 /** 全遊戲可收集總數（完成度統計用） */

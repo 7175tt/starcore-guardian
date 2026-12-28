@@ -12,6 +12,7 @@ import { COMBO, FEEL, STOP_COOLDOWN, type FeelKind } from '../data/feedback';
 import { addItem, addXp, type Profile } from '../systems/profile';
 import { ENV, explain, type DeathInfo, type HurtBy, type HurtRec } from '../systems/death';
 import { Rng, clamp, overlap, segDist, sign } from '../utils/math';
+import { AFFIXES } from '../data/items/affixes';
 import { COORD, FIELD, RANGED, SUPPORT, TACTICS } from '../data/tactics';
 import { noInput, rectOf, type Field, type Beam, type Body, type Column, type GameEvent, type InputState, type Modal, type MovingPlat, type Pickup, type Projectile, type Strike, type Trap } from './types';
 
@@ -22,7 +23,7 @@ export class World {
   pickups: Pickup[] = []; traps: Trap[] = []; events: GameEvent[] = []; modal: Modal | null = null; queue: Modal[] = []; flags: Set<string>; timed: Record<string, number> = {}; diff: DiffCfg; slots = new Set<Enemy>(); boss: Boss | null = null; arena: ArenaDef | null = null; wave = 0; waveT = 0;
   slowT = 0; slowK = 1; stop = 0; empT = 0; near: PropState | null = null; combat = 0; doorOpen: Record<string, boolean> = {}; puzzles: Record<string, Puzzle> = {}; nid = 1; tileDirty: number[] = []; tileVer = 0; liveT = 0; crumbled: { tiles: number[]; t: number; warn: number }[] = []; deadT = 0; endT = 0; explored: Uint8Array; lastArena = 0; combo = new Combo(); /** 近期受到的傷害 */ hurts: HurtRec[] = []; death: DeathInfo | null = null; /** 目前這場交戰持續秒數 */ fightT = 0; private calm = 0; private stopCd = 0; private stopLv = 0; private latch: Partial<InputState> = {}; private rawPrev: InputState = noInput(); onSave: (reason: string) => void = () => {};
   constructor(public def: LevelDef, public profile: Profile, seed = 1) {
-    this.rng = new Rng(seed + def.id * 977); this.tiles = def.tiles.slice(); this.flags = new Set(profile.flags); this.diff = DIFFICULTY[profile.difficulty]; this.explored = new Uint8Array(Math.ceil(def.w / 8));
+    this.rng = new Rng(seed + def.id * 977); this.tiles = def.tiles.slice(); this.flags = new Set(profile.flags); this.diff = DIFFICULTY[profile.difficulty]; this.explored = new Uint8Array(Math.ceil(def.w / 8)); [...(profile.map[def.id] ?? '')].forEach((c, i) => { if (c === '1' && i < this.explored.length) this.explored[i] = 1; });
     this.props = def.props.map((d) => ({ def: d, x: d.x, y: d.y, hidden: false, t: 0, cool: 0, aim: 0 }));
     this.plats = def.plats.map((d) => ({ id: d.id, x: d.x, y: d.y, w: d.w, h: 18, x0: d.x, y0: d.y, x1: d.tx, y1: d.ty, dx: 0, dy: 0, dir: 1, wait: 0, def: d, px: d.x, py: d.y }));
     const cp = profile.checkpoint ? def.props.find((p) => p.id === profile.checkpoint) : null; const s = cp ? { x: cp.x, y: cp.y } : def.start; this.player = new Player(this, profile, s.x, s.y);
@@ -70,7 +71,7 @@ export class World {
   /** 發出一次統一的戰鬥回饋：停頓屬於模擬，其餘交由畫面與音訊解讀 */
   feel(k: FeelKind, x: number, y: number) { const f = FEEL[k]; this.hitstop(f.stop); if (f.shake) this.emit({ t: 'shake', a: f.shake }); this.emit({ t: 'feel', k, x, y }); }
   private endCombo(r: ComboEnd | null) { if (!r) return; const s = this.profile.s; s.bestCombo = Math.max(s.bestCombo, r.n); s.bestRank = Math.max(s.bestRank, r.rank); if (r.crystals) this.profile.crystals += r.crystals; this.emit({ t: 'comboEnd', ...r }); }
-  comboHurt() { this.endCombo(this.combo.hurt(this.profile.difficulty)); }
+  comboHurt() { this.endCombo(this.combo.hurt(this.profile.difficulty, this.player.procs.has('linger') ? 0.5 : 0)); }
   recordHurt(n: number, by: HurtBy, blocked: boolean) { if (!blocked) this.lastHurt = this.time; this.hurts.push({ ...by, t: this.time, n: Math.round(n), blocked }); if (this.hurts.length > 24) this.hurts.shift(); }
   private by(src: any, atk?: AttackDef | null): HurtBy { const e = src instanceof Enemy ? src : null; return { who: e?.def.name ?? '未知來源', atk: atk?.name ?? '攻擊', type: atk?.type ?? 'melee', weak: e?.def.weak, boss: e?.isBoss }; }
   // ---------- 生成 ----------
@@ -88,7 +89,7 @@ export class World {
   dashStrike(p: Player) { const r = rectOf(p.b); for (const e of this.enemies) if (!e.dead && !p.dashHits.has(e) && overlap(r, rectOf(e.b))) { p.dashHits.add(e); this.hurtEnemy(e, p.d.atk * 0.9, { x: p.b.x, kb: 60, stun: 0.2, mv: 'dash', seq: p.seq }); } }
   thorns(p: Player) { for (const e of this.enemies) if (!e.dead && Math.hypot(e.b.x - p.b.x, e.cy - p.cy) < 170) this.hurtEnemy(e, p.d.atk * 0.8, { x: p.b.x, kb: 200, stun: 0.3 }); this.emit({ t: 'fx', id: 'ring', x: p.b.x, y: p.cy, r: 150, c: '#ffd08a' }); }
   hurtEnemy(e: Enemy, dmg: number, o: { x: number; kb: number; stun: number; heavy?: boolean; emp?: boolean; skill?: boolean; mv?: string; seq?: number }) {
-    const p = this.player; const crit = this.rng.next() < p.d.crit; let k = crit ? 1.75 : 1; k *= 1 + (e.def.mech ? p.d.mech : p.d.bio); if (p.d.fx.has('execute') && e.hp < e.maxHp * 0.3) k *= 1.4;
+    const p = this.player; p.onHit(o.mv, o.seq, Math.abs(e.b.x - p.b.x)); const sure = o.seq !== undefined && o.seq === p.sureSeq && o.mv !== 'drone', crit = this.rng.next() < p.d.crit + (p.procs.critT > 0 ? AFFIXES.ambush.v : 0) || sure; let k = crit ? 1.75 : 1; k *= 1 + (e.def.mech ? p.d.mech : p.d.bio); if (p.d.fx.has('execute') && e.hp < e.maxHp * 0.3) k *= 1.4; if (p.procs.has('slayer') && (e.isBoss || e.def.kind === 'elite')) k *= 1 + AFFIXES.slayer.v;
     const base: FeelKind = !o.mv || o.mv === 'drone' ? 'light' : o.mv === 'charged' ? 'charged' : o.heavy ? 'heavy' : o.skill ? 'skill' : 'normal'; const hard = crit && base !== 'light'; const n = e.damage(dmg * k, { ...o, kb: o.kb * FEEL[base].kb * (hard ? FEEL.crit.kb : 1), crit }); if (n <= 0) return 0; if (p.echoT > 0) { const n2 = e.damage(dmg * 0.5, { x: o.x, kb: 0, stun: 0 }); if (n2 > 0) this.emit({ t: 'dmg', x: e.b.x + 24, y: e.cy - 20, n: Math.round(n2), echo: true }); }
     const fk: FeelKind = e.lastBlock ? 'block' : base, f = FEEL[fk], c2 = hard && !e.lastBlock ? FEEL.crit : f; this.combat = 4; this.combo.hit(o.mv ?? 'other', o.seq ?? -1, fk, crit, e.lastWeak); this.emit({ t: 'dmg', k: fk, x: e.b.x, y: e.b.y - e.b.h * 0.75, n: Math.round(n), crit, weak: e.lastWeak, block: e.lastBlock, heavy: o.heavy }); this.emit({ t: 'hit', k: fk, crit: hard, id: e.id, dir: sign(e.b.x - o.x), x: clamp(o.x, e.b.x - e.b.w / 2, e.b.x + e.b.w / 2), y: e.cy, heavy: o.heavy, mech: e.def.mech, block: e.lastBlock, c: p.def.color });
     this.emit({ t: 'sfx', id: c2 === f || f.sfx === 'hitHeavy' ? f.sfx : c2.sfx }); if (c2 !== f && f.sfx === 'hitHeavy') this.emit({ t: 'sfx', id: c2.sfx }); this.emit({ t: 'shake', a: Math.max(f.shake, c2.shake) }); if (base !== 'light') this.hitstop(Math.max(f.stop, c2.stop)); if (o.heavy && p.d.fx.has('lifesteal')) p.heal(p.d.hp * 0.02); return n;
@@ -96,7 +97,7 @@ export class World {
   drop(x: number, y: number, kind: Pickup['kind'], n: number) { this.pickups.push({ id: this.nid++, kind, n, x, y, px: x, py: y, vx: (this.rng.next() - 0.5) * 260, vy: -260 - this.rng.next() * 160, t: 0 }); }
   onEnemyDeath(e: Enemy) {
     const p = this.profile, L = this.def.id; if (e.isBoss) { this.bossDown(e as Boss); return; } if (e.def.kind === 'bomber') this.blast(e, 125, this.scale().atk * 40); if (e.selfKill) { this.emit({ t: 'kill', x: e.b.x, y: e.cy, mech: false, big: false, c: e.def.color, kind: e.def.kind }); return; }
-    p.s.kills++; this.combo.kills++; this.feel('kill', e.b.x, e.cy); this.gainXp(e.def.xp * (1 + 0.32 * (L - 1)) * (e.summoned ? 0.4 : 1)); const r = this.rng, dr = this.diff.drop; this.drop(e.b.x, e.cy, 'crystal', e.summoned ? 1 : 3 + Math.round(e.def.xp / 9)); if (!e.summoned) { if (r.next() < 0.22 * dr) this.drop(e.b.x, e.cy, 'hp', 1); if (r.next() < 0.3 * dr) this.drop(e.b.x, e.cy, 'ep', 1); if (r.next() < 0.1 + e.def.xp / 260) this.drop(e.b.x, e.cy, 'part', 1); }
+    this.player.procs.kill(); p.s.kills++; this.combo.kills++; this.feel('kill', e.b.x, e.cy); this.gainXp(e.def.xp * (1 + 0.32 * (L - 1)) * (e.summoned ? 0.4 : 1)); const r = this.rng, dr = this.diff.drop; this.drop(e.b.x, e.cy, 'crystal', e.summoned ? 1 : 3 + Math.round(e.def.xp / 9)); if (!e.summoned) { if (r.next() < 0.22 * dr) this.drop(e.b.x, e.cy, 'hp', 1); if (r.next() < 0.3 * dr) this.drop(e.b.x, e.cy, 'ep', 1); if (r.next() < 0.1 + e.def.xp / 260) this.drop(e.b.x, e.cy, 'part', 1); }
     this.emit({ t: 'kill', x: e.b.x, y: e.cy, mech: e.def.mech, big: e.def.w > 70, c: e.def.color, kind: e.def.kind }); this.emit({ t: 'sfx', id: e.def.mech ? 'explode' : 'squish' });
   }
   private bossDown(b: Boss) {
@@ -120,7 +121,7 @@ export class World {
   usable(p: PropState): boolean {
     const d = p.def, om = this.boss instanceof Omega ? this.boss : null; if (p.hidden) return false; if (this.arena && !om && !['phase', 'gravity', 'hackturret', 'timer'].includes(d.kind)) return false;
     if (d.id.startsWith('oc')) return !!om && om.shieldUp && om.consoles.some((c) => c.id === d.id && !c.done) && p.cool <= 0;
-    switch (d.kind) { case 'terminal': case 'holo': case 'station': case 'phase': case 'gravity': case 'timer': return true; case 'chest': case 'card': case 'supply': case 'switch': case 'core': return !this.propDone(d) && (!d.needs || d.needs.every((f) => this.has(f))); case 'console': return !this.propDone(d); case 'battery': return !this.player.carrying; case 'socket': return !this.propDone(d) && !!this.player.carrying; case 'hackturret': return p.t <= 0; case 'exit': return !d.needs || d.needs.every((f) => this.has(f)); default: return false; }
+    switch (d.kind) { case 'terminal': case 'holo': case 'station': case 'phase': case 'gravity': case 'timer': return true; case 'beacon': return !this.event && !this.propDone(d); case 'chest': case 'card': case 'supply': case 'switch': case 'core': return !this.propDone(d) && (!d.needs || d.needs.every((f) => this.has(f))); case 'console': return !this.propDone(d); case 'battery': return !this.player.carrying; case 'socket': return !this.propDone(d) && !!this.player.carrying; case 'hackturret': return p.t <= 0; case 'exit': return !d.needs || d.needs.every((f) => this.has(f)); default: return false; }
   }
   promptOf(p: PropState): string { const d = p.def; if (d.label) return d.label; const m: Record<string, string> = { terminal: '讀取紀錄', holo: '播放全息影像', chest: '開啟', station: '使用強化站', console: '操作控制台', switch: '啟動', timer: '啟動（限時）', battery: '搬運電池', socket: '安裝電池', gravity: '切換重力', phase: '切換空間狀態', supply: '取得補給', hackturret: '駭入砲台', exit: '前進', card: '取得通行卡', core: '接觸星核' }; return m[d.kind] ?? '調查'; }
   private interact(p: PropState) {
@@ -141,10 +142,18 @@ export class World {
       case 'gravity': if (p.cool > 0) break; this.flipped = !this.flipped; p.cool = 0.5; this.emit({ t: 'sfx', id: 'gravity' }); this.emit({ t: 'shake', a: 6 }); break;
       case 'phase': if (p.cool > 0) break; this.setPhase(this.phase ? 0 : 1); p.cool = 0.4; break;
       case 'hackturret': p.t = pr.char === 'nova' ? 40 : 24; this.emit({ t: 'sfx', id: 'device' }); this.emit({ t: 'toast', text: '砲台已改為友軍識別' }); break;
+      case 'beacon': this.startEvent(d); break;
       case 'exit': this.push({ type: 'levelEnd' }); break;
       case 'core': this.setFlag(d.id); this.push({ type: 'ending' }); break;
     }
   }
+  /** 失聯訊標：可選的小型遭遇戰，擊敗後取得材料與紀錄 */
+  event: { def: PropDef; foes: Enemy[] } | null = null;
+  private startEvent(d: PropDef) {
+    const foes = d.foes!.map((kind, i) => { let x = d.x; for (const [s, r] of [[1, 300], [-1, 300], [1, 200], [-1, 200], [1, 110], [-1, 110]]) { const q = d.x + (i % 2 ? -s : s) * (r + 45 * i), t = Math.floor(q / TILE), y = Math.floor(d.y / TILE); if ([1, 2, 3].every((k) => !this.solidAt(t, y - k)) && this.solidAt(t, y) && this.solidAt(t + 1, y) && this.solidAt(t - 1, y)) { x = q; break; } } const e = this.spawn({ kind, x, y: d.y }); e.alerted = true; this.emit({ t: 'fx', id: 'tp', x, y: d.y - 40 }); return e; });
+    this.event = { def: d, foes }; this.emit({ t: 'sfx', id: 'alarm' }); this.emit({ t: 'toast', text: '⚠ 訊標引來了失控單位' });
+  }
+  private eventDone() { const { def: d } = this.event!, p = this.profile, L = this.def.id, c = 50 + L * 12, k = 2 + Math.floor(L / 3); this.event = null; if (this.player.dead) return; this.setFlag(d.id); p.crystals += c; p.parts += k; this.emit({ t: 'sfx', id: 'solve' }); this.emit({ t: 'toast', text: `訊標已平息・能源晶石 ×${c}、科技材料 ×${k}` }); this.readLog(d.log!); this.save('event'); }
   setPhase(p: 0 | 1) { this.phase = p; this.emit({ t: 'phaseShift', p }); this.emit({ t: 'sfx', id: 'warp' }); }
   puzzleOf(d: PropDef) { return (this.puzzles[d.id] ??= makePuzzle(d.puzzle!)); }
   readLog(id: string) { if (!this.profile.logs.includes(id)) { this.profile.logs.push(id); this.gainXp(10 + this.def.id * 4); } this.push({ type: 'log', log: id }); }
@@ -170,12 +179,13 @@ export class World {
     // 停頓期間記住新按下的按鍵，恢復後的第一步一併送出，避免吃掉輸入
     const raw = this.rawPrev; this.rawPrev = inp; if (this.stop > 0) { this.stop--; for (const k in inp) { const q = k as keyof InputState; if (q === 'sel') { if (inp.sel >= 0) this.latch.sel = inp.sel; } else if (inp[q] && !raw[q]) this.latch[q] = true; } return; }
     const pressed = this.latch; this.latch = {}; if (pressed.sel !== undefined && inp.sel < 0) inp = { ...inp, sel: pressed.sel }; if (pressed.interact) { inp = { ...inp, interact: true }; this.player.prevInteract = false; }
-    if (this.stopCd > 0) this.stopCd--; this.endCombo(this.combo.tick(DT));
+    if (this.stopCd > 0) this.stopCd--; this.combo.extra = this.player.procs.has('linger') ? AFFIXES.linger.v : 0; this.endCombo(this.combo.tick(DT));
     if (this.slowT > 0) { this.slowT -= DT; dt *= this.slowK; }
     this.time += dt; this.profile.s.time += DT; if (this.combat > 0) this.combat -= dt; if (this.empT > 0) this.empT -= dt;
     const p = this.player, pl = p.b; for (const f in this.timed) if (this.timed[f] > 0) { const o = this.timed[f]; this.timed[f] -= dt; if (Math.ceil(o) !== Math.ceil(this.timed[f])) this.emit({ t: 'sfx', id: 'tick' }); }
     this.syncTiles(); this.updPlats(dt); p.update(dt, inp, pressed);
-    this.explored[Math.floor(pl.x / TILE / 8)] = 1;
+    const ex = Math.floor(pl.x / TILE / 8); if (!this.explored[ex]) { this.explored[ex] = 1; this.profile.map[this.def.id] = [...this.explored].join(''); }
+    if (this.event && this.event.foes.every((e) => e.dead)) this.eventDone();
     if (this.boss && inp.interact && !p.prevInteract) this.boss.skipIntro();
     for (const e of this.enemies) if (e.isBoss || e.arena || Math.abs(e.b.x - pl.x) < 1500) e.update(dt);
     // 交戰時間：附近有警戒中的敵人即計時，脫離 4 秒後歸零

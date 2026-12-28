@@ -1,6 +1,7 @@
 import { SAVE_VERSION } from '../config/constants';
 import { CHARACTERS } from '../data/characters';
 import { ITEMS } from '../data/items';
+import { AFFIXES, type AffixId } from '../data/items/affixes';
 import { newProfile, type Profile } from './profile';
 const KEY = 'starcore.save', BAK = 'starcore.save.bak', SET = 'starcore.settings';
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
@@ -26,10 +27,11 @@ function migrate(p: any): Profile | null {
   }
   for (const k of ['hp', 'ep', 'xp', 'lvl', 'level', 'crystals', 'parts', 'heals'] as const) if (!Number.isFinite(out[k])) out[k] = (base as any)[k];
   out.level = Math.min(8, Math.max(1, Math.floor(out.level))); out.unlocked = Math.min(8, Math.max(out.level, out.unlocked)); out.lvl = Math.min(20, Math.max(1, out.lvl));
-  out.bag = out.bag.filter((g: any) => g && ITEMS[g.id]);
+  out.bag = out.bag.filter((g: any) => g && ITEMS[g.id]).map((g: any) => ({ id: g.id, plus: Number.isFinite(g.plus) ? Math.min(8, Math.max(0, Math.floor(g.plus))) : 0, ...(Array.isArray(g.affix) ? { affix: g.affix.filter((a: any) => a in AFFIXES && AFFIXES[a as AffixId].slots.includes(ITEMS[g.id].slot)).slice(0, 2) } : {}), ...(g.lock === true ? { lock: true } : {}) })); out.codex = [...new Set([...out.codex.filter((i: any) => ITEMS[i]), ...out.bag.map((g: any) => g.id)])]; if (!Number.isFinite(out.ng) || out.ng < 0) out.ng = 0;
   for (const [s, id] of Object.entries(base.equip)) { if (!out.bag.some((g: any) => g.id === id)) out.bag.push({ id, plus: 0 }); if (!ITEMS[out.equip[s]] || ITEMS[out.equip[s]].slot !== s) out.equip[s] = id; }
   // 第 1 關後來加入練習區閘門：已在更後方的舊進度視為已開啟
   if (out.level === 1 && ((out.checkpoint && out.checkpoint !== 'L1.tcp') || out.flags.some((f: string) => /^L1\.(crew|batt|power|ctrl|boss)$/.test(f))) && !out.flags.includes('L1.tsw')) out.flags = [...out.flags, 'L1.tsw'];
+  out.marks = out.marks.filter((m: any) => m && [m.l, m.x, m.y].every(Number.isFinite) && [0, 1, 2, 3].includes(m.k)); for (const k in out.map) if (!/^[01]*$/.test(out.map[k])) delete out.map[k];
   out.version = SAVE_VERSION; return out;
 }
 export function decode(raw: string): LoadResult {

@@ -2,10 +2,12 @@ import { LEVEL_ROWS, T, TILE } from '../../config/constants';
 import type { PuzzleSpec } from '../../puzzles/models';
 import type { EnemyKind } from '../enemies';
 
-export type PropKind = 'terminal' | 'holo' | 'chest' | 'checkpoint' | 'station' | 'console' | 'switch' | 'timer' | 'battery' | 'socket' | 'gravity' | 'phase' | 'supply' | 'camera' | 'hackturret' | 'exit' | 'card' | 'core' | 'lamp' | 'deco' | 'sign';
+export type PropKind = 'terminal' | 'holo' | 'chest' | 'checkpoint' | 'station' | 'console' | 'switch' | 'timer' | 'battery' | 'socket' | 'gravity' | 'phase' | 'supply' | 'camera' | 'hackturret' | 'exit' | 'card' | 'core' | 'lamp' | 'deco' | 'sign' | 'beacon';
+/** 尚無專用圖的機關暫時沿用的既有圖 */
+export const PROP_ART: Partial<Record<PropKind, string>> = { beacon: 'holo' };
 export interface PropDef {
   id: string; kind: PropKind; x: number; y: number; /** 腳底 y（像素） */
-  log?: string; loot?: string; crystals?: number; parts?: number; puzzle?: PuzzleSpec; needs?: string[]; flag?: string; time?: number; label?: string; dialogue?: string; secret?: boolean; deco?: string; tall?: number; skin?: string; optional?: boolean;
+  log?: string; loot?: string; crystals?: number; parts?: number; puzzle?: PuzzleSpec; needs?: string[]; flag?: string; time?: number; label?: string; dialogue?: string; secret?: boolean; deco?: string; tall?: number; skin?: string; optional?: boolean; /** beacon：啟動後出現的敵人 */ foes?: EnemyKind[];
 }
 export interface DoorDef { id: string; x: number; y0: number; y1: number; when: string[]; card?: boolean }
 export interface LaserDef { x: number; y0: number; y1: number; x1?: number; on: number; off: number; phase: number; offFlag?: string }
@@ -15,7 +17,7 @@ export interface ArenaDef { id: string; x0: number; x1: number; y: number; waves
 export interface ZoneDef { kind: 'lowg' | 'flip'; x0: number; x1: number }
 export interface TriggerDef { id: string; x: number; y0?: number; y1?: number; dialogue?: string; hint?: string; flag?: string }
 export interface SyncDef { flags: string[]; done: string }
-export interface SecretDef { id: string; x: number; y: number; w: number; h: number }
+export interface SecretDef { id: string; x: number; y: number; w: number; h: number; /** 入口通道寬（格）；發現前於地圖上一併隱藏 */ pad: number }
 export interface TileGroup { flag: string; tiles: { x: number; y: number; t: number }[]; invert?: boolean }
 export interface Objective { target: string; text: string }
 export interface LevelDef {
@@ -68,14 +70,14 @@ export class Builder {
     for (let i = 0; i < 3; i++) { this.set(x + i, this.gy, T.ONEWAY); this.set(x + i, this.gy + 3, T.ONEWAY); }
     for (let i = 4; i < 4 + w; i++) for (let d = 1; d < 5; d++) this.set(x + i, this.gy + d, 0);
     for (let d = 1; d < 5; d++) this.set(x + 3, this.gy + d, d === 1 ? T.SOLID : T.BREAK);
-    this.secrets.push({ id, x: (x + 4) * TILE, y: (this.gy + 1) * TILE, w: w * TILE, h: 4 * TILE });
+    this.secrets.push({ id, x: (x + 4) * TILE, y: (this.gy + 1) * TILE, w: w * TILE, h: 4 * TILE, pad: 4 });
     return { c: x + 4, h: -5 };
   }
   /** 高處密室：由平台往上、破壞牆後進入。天花板內挖空 */
   attic(id: string, x: number, h: number, w = 6) {
     const y = this.gy - h; for (let i = 0; i < w; i++) { this.set(x + i, y, T.SOLID); for (let d = 1; d <= 3; d++) this.set(x + i, y - d, 0); this.set(x + i, y - 4, T.SOLID); }
     for (let d = 0; d <= 4; d++) this.set(x + w, y - d, T.SOLID); for (let d = 1; d <= 3; d++) this.set(x, y - d, T.BREAK);
-    this.secrets.push({ id, x: (x + 1) * TILE, y: (y - 3) * TILE, w: (w - 1) * TILE, h: 3 * TILE }); return this;
+    this.secrets.push({ id, x: (x + 1) * TILE, y: (y - 3) * TILE, w: (w - 1) * TILE, h: 3 * TILE, pad: 1 }); return this;
   }
   build(): LevelDef {
     const w = this.cols.length, h = LEVEL_ROWS, tiles = new Uint8Array(w * h);
