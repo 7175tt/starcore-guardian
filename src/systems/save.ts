@@ -2,8 +2,10 @@ import { SAVE_VERSION } from '../config/constants';
 import { CHARACTERS } from '../data/characters';
 import { ITEMS } from '../data/items';
 import { AFFIXES, type AffixId } from '../data/items/affixes';
+import { CHALLENGES } from '../data/ngplus';
 import { newProfile, type Profile } from './profile';
-const KEY = 'starcore.save', BAK = 'starcore.save.bak', SET = 'starcore.settings';
+const SET = 'starcore.settings', ACTIVE = 'starcore.slot'; export const SLOTS = [1, 2, 3] as const; export type Slot3 = (typeof SLOTS)[number];
+/** 存檔槽 1 沿用舊版的鍵名，舊存檔不需搬移 */ const keyOf = (s: number) => 'starcore.save' + (s === 1 ? '' : s), bakOf = (s: number) => keyOf(s) + '.bak';
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 const mem = new Map<string, string>();
 const memory: KV = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v), removeItem: (k) => void mem.delete(k) };
@@ -27,7 +29,7 @@ function migrate(p: any): Profile | null {
   }
   for (const k of ['hp', 'ep', 'xp', 'lvl', 'level', 'crystals', 'parts', 'heals'] as const) if (!Number.isFinite(out[k])) out[k] = (base as any)[k];
   out.level = Math.min(8, Math.max(1, Math.floor(out.level))); out.unlocked = Math.min(8, Math.max(out.level, out.unlocked)); out.lvl = Math.min(20, Math.max(1, out.lvl));
-  out.bag = out.bag.filter((g: any) => g && ITEMS[g.id]).map((g: any) => ({ id: g.id, plus: Number.isFinite(g.plus) ? Math.min(8, Math.max(0, Math.floor(g.plus))) : 0, ...(Array.isArray(g.affix) ? { affix: g.affix.filter((a: any) => a in AFFIXES && AFFIXES[a as AffixId].slots.includes(ITEMS[g.id].slot)).slice(0, 2) } : {}), ...(g.lock === true ? { lock: true } : {}) })); out.codex = [...new Set([...out.codex.filter((i: any) => ITEMS[i]), ...out.bag.map((g: any) => g.id)])]; if (!Number.isFinite(out.ng) || out.ng < 0) out.ng = 0;
+  out.bag = out.bag.filter((g: any) => g && ITEMS[g.id]).map((g: any) => ({ id: g.id, plus: Number.isFinite(g.plus) ? Math.min(8, Math.max(0, Math.floor(g.plus))) : 0, ...(Array.isArray(g.affix) ? { affix: g.affix.filter((a: any) => a in AFFIXES && AFFIXES[a as AffixId].slots.includes(ITEMS[g.id].slot)).slice(0, 2) } : {}), ...(g.lock === true ? { lock: true } : {}) })); out.codex = [...new Set([...out.codex.filter((i: any) => ITEMS[i]), ...out.bag.map((g: any) => g.id)])]; if (!Number.isFinite(out.ng) || out.ng < 0) out.ng = 0; out.ng = Math.floor(out.ng); out.chal = out.chal.filter((c: any) => c in CHALLENGES); for (const k in out.s) if (!Number.isFinite(out.s[k])) out.s[k] = 0;
   for (const [s, id] of Object.entries(base.equip)) { if (!out.bag.some((g: any) => g.id === id)) out.bag.push({ id, plus: 0 }); if (!ITEMS[out.equip[s]] || ITEMS[out.equip[s]].slot !== s) out.equip[s] = id; }
   // 第 1 關後來加入練習區閘門：已在更後方的舊進度視為已開啟
   if (out.level === 1 && ((out.checkpoint && out.checkpoint !== 'L1.tcp') || out.flags.some((f: string) => /^L1\.(crew|batt|power|ctrl|boss)$/.test(f))) && !out.flags.includes('L1.tsw')) out.flags = [...out.flags, 'L1.tsw'];
@@ -41,15 +43,26 @@ export function decode(raw: string): LoadResult {
     const p = migrate(JSON.parse(o.d)); return p ? { ok: true, profile: p } : { ok: false, reason: 'version' };
   } catch { return { ok: false, reason: 'corrupt' }; }
 }
+const curSlot = (): Slot3 => { const n = Number(store.getItem(ACTIVE)); return n === 2 || n === 3 ? n : 1; };
 export const Save = {
-  write(p: Profile): boolean {
-    try { const cur = store.getItem(KEY); if (cur && decode(cur).ok) store.setItem(BAK, cur); store.setItem(KEY, encode(p)); return true; } catch { return false; }
+  /** 目前使用的存檔槽 */
+  get slot(): Slot3 { return curSlot(); },
+  set slot(s: Slot3) { try { store.setItem(ACTIVE, String(s)); } catch { /* 容量不足時沿用原槽 */ } },
+  write(p: Profile, s: number = curSlot()): boolean {
+    // 原檔讀不出來（損壞或來自較新版本）時先另存一份，不直接蓋掉
+    try { const k = keyOf(s), cur = store.getItem(k); if (cur) store.setItem(decode(cur).ok ? bakOf(s) : k + '.broken', cur); store.setItem(k, encode(p)); return true; } catch { return false; }
   },
-  read(): LoadResult {
-    const raw = store.getItem(KEY); if (!raw) return { ok: false, reason: 'none' }; const r = decode(raw); if (r.ok) return r;
-    const b = store.getItem(BAK); if (b) { const rb = decode(b); if (rb.ok) return { ...rb, recovered: true }; } return r;
+  /** 目前的槽沒有可用存檔時，改用第一個可用的槽 */
+  pick(): Slot3 { const s = this.slot; if (this.read(s).ok) return s; return SLOTS.find((q) => this.read(q).ok) ?? s; },
+  /** 第一個空的槽 */ free(): Slot3 | null { return SLOTS.find((q) => { const r = this.read(q); return !r.ok && r.reason === 'none'; }) ?? null; },
+  read(s: number = curSlot()): LoadResult {
+    const raw = store.getItem(keyOf(s)); if (!raw) return { ok: false, reason: 'none' }; const r = decode(raw); if (r.ok) return r;
+    const b = store.getItem(bakOf(s)); if (b) { const rb = decode(b); if (rb.ok) return { ...rb, recovered: true }; } return r;
   },
-  clear() { store.removeItem(KEY); store.removeItem(BAK); },
+  clear(s: number = curSlot()): void { for (const k of [keyOf(s), bakOf(s), keyOf(s) + '.broken']) store.removeItem(k); },
+  /** 附校驗與備份的一般資料盒 */
+  readBox(key: string): unknown { for (const k of [key, key + '.bak']) try { const o = JSON.parse(store.getItem(k) ?? ''); if (hash(o.d) === o.h) return JSON.parse(o.d); } catch { /* 改讀備份 */ } return null; },
+  writeBox(key: string, v: unknown): boolean { try { const cur = store.getItem(key), d = JSON.stringify(v); if (cur) try { const o = JSON.parse(cur); if (hash(o.d) === o.h) store.setItem(key + '.bak', cur); } catch { /* 損壞的不當備份 */ } store.setItem(key, JSON.stringify({ h: hash(d), d })); return true; } catch { return false; } },
   export: (p: Profile) => btoa(unescape(encodeURIComponent(encode(p)))),
   import(text: string): LoadResult { try { return decode(decodeURIComponent(escape(atob(text.trim())))); } catch { return { ok: false, reason: 'corrupt' }; } },
   readSettings<A extends object>(def: A): A { try { const r = store.getItem(SET); if (!r) return structuredClone(def); return { ...structuredClone(def), ...JSON.parse(r) }; } catch { return structuredClone(def); } },

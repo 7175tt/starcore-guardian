@@ -24,6 +24,7 @@ export class Enemy {
   go(s: EState, t = 0) { this.state = s; this.t = t; if (s !== 'attack') this.exposed = false; }
   setAnim(a: string) { if (this.anim !== a) { this.anim = a; this.animT = 0; } }
 
+  /** 訓練場的靜止對手 */ passive = false;
   update(dt: number) {
     const w = this.w, b = this.b, d = this.def, p = w.player; b.px = b.x; b.py = b.y; this.animT += dt; if (this.hitFlash > 0) this.hitFlash -= dt;
     if (this.dead) { this.dieT += dt; if (!d.fly || this.dieT > 0.1) { b.vx = approach(b.vx, 0, 600 * dt); b.vy = Math.min(MAX_FALL, b.vy + GRAVITY * dt); moveBody(w, b, dt); } this.setAnim('die'); return; }
@@ -31,7 +32,7 @@ export class Enemy {
     if (this.emp > 0) this.emp -= dt; if (this.reveal > 0) this.reveal -= dt; if (this.gapT > 0) this.gapT -= dt;
     if (this.cloak > 0) this.cloak -= dt;
     if (this.stun > 0) { this.stun -= dt; b.vx = approach(b.vx, 0, 900 * dt); if (this.stun <= 0 && this.state !== 'recover') this.go('approach'); this.phys(dt); this.setAnim(this.isBoss ? 'stun' : 'hurt'); return; }
-    this.think(dt, p); this.phys(dt); this.pickAnim();
+    if (this.passive) b.vx = approach(b.vx, 0, 900 * dt); else this.think(dt, p); this.phys(dt); this.pickAnim();
   }
   protected phys(dt: number) {
     const b = this.b, w = this.w;

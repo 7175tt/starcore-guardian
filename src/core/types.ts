@@ -21,6 +21,7 @@ export type Modal =
   | { type: 'station' }
   | { type: 'loot'; item: string; dup: boolean }
   | { type: 'levelEnd' }
+  | { type: 'trial' }
   | { type: 'dead' }
   | { type: 'ending' };
 export interface InputState { left: boolean; right: boolean; up: boolean; down: boolean; jump: boolean; dash: boolean; attack: boolean; heavy: boolean; skill: boolean; guard: boolean; interact: boolean; heal: boolean; sel: number }

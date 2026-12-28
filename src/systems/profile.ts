@@ -1,6 +1,7 @@
 import { CHARACTERS, type CharId } from '../data/characters';
 import { ITEMS, type Fx, type Slot } from '../data/items';
 import { AFFIXES, SCHOOLS, type AffixId, type School } from '../data/items/affixes';
+import type { ChalId } from '../data/ngplus';
 import { MAX_LEVEL, SAVE_VERSION, type Difficulty } from '../config/constants';
 
 export type StatKey = 'hp' | 'ep' | 'atk' | 'def' | 'skill' | 'regen' | 'crit' | 'dodge';
@@ -13,8 +14,8 @@ export interface Profile {
   version: number; char: CharId; difficulty: Difficulty; /** 本輪用過的最低難度 */ lowDiff: Difficulty; level: number; checkpoint: string | null; hp: number; ep: number; xp: number; lvl: number; points: number;
   stats: Record<StatKey, number>; equip: Record<Slot, string>; bag: GearInst[]; crystals: number; parts: number; heals: number; cells: number; shields: number;
   skillLv: number[]; flags: string[]; logs: string[]; seen: string[]; skins: string[]; skin: string; secondWind: boolean; cleared: boolean; unlocked: number;
-  s: { time: number; kills: number; puzzles: number; secrets: number; items: number; deaths: number; bestCombo: number; bestRank: number };
-  /** 各關已探索區段（0／1 字串）與自訂地圖標記 */ map: Record<number, string>; marks: { l: number; x: number; y: number; k: number }[]; /** 曾取得的裝備（分解後仍計入收集） */ codex: string[]; /** 周目：0 為一周目 */ ng: number;
+  s: { time: number; kills: number; puzzles: number; secrets: number; items: number; deaths: number; bestCombo: number; bestRank: number; /** 完美閃避 */ dodges: number; /** 完美防禦 */ parries: number };
+  /** 各關已探索區段（0／1 字串）與自訂地圖標記 */ map: Record<number, string>; marks: { l: number; x: number; y: number; k: number }[]; /** 曾取得的裝備（分解後仍計入收集） */ codex: string[]; /** 周目：0 為一周目 */ ng: number; /** 啟用中的周目挑戰 */ chal: ChalId[];
 }
 export function newProfile(char: CharId, difficulty: Difficulty): Profile {
   const p: Profile = {
@@ -22,7 +23,7 @@ export function newProfile(char: CharId, difficulty: Difficulty): Profile {
     stats: { hp: 0, ep: 0, atk: 0, def: 0, skill: 0, regen: 0, crit: 0, dodge: 0 },
     equip: { weapon: 'w0', core: 'c0', armor: 'a0', mobility: 'm0', skill: 's0' }, bag: ['w0', 'c0', 'a0', 'm0', 's0'].map((id) => ({ id, plus: 0 })),
     crystals: 0, parts: 0, heals: 3, cells: 1, shields: 0, skillLv: [0, 0, 0, 0], flags: [], logs: [], seen: [], skins: ['default'], skin: 'default', secondWind: true, cleared: false, unlocked: 1,
-    s: { time: 0, kills: 0, puzzles: 0, secrets: 0, items: 0, deaths: 0, bestCombo: 0, bestRank: 0 }, map: {}, marks: [], codex: ['w0', 'c0', 'a0', 'm0', 's0'], ng: 0,
+    s: { time: 0, kills: 0, puzzles: 0, secrets: 0, items: 0, deaths: 0, bestCombo: 0, bestRank: 0, dodges: 0, parries: 0 }, map: {}, marks: [], codex: ['w0', 'c0', 'a0', 'm0', 's0'], ng: 0, chal: [],
   };
   const d = derive(p); p.hp = d.hp; p.ep = d.ep; return p;
 }
@@ -64,7 +65,7 @@ export function upgradeSkill(p: Profile, i: number): boolean {
 }
 /** 取得裝備；重複者分解為材料 */
 export function addItem(p: Profile, id: string): 'new' | 'dup' {
-  if (p.bag.some((b) => b.id === id)) { p.parts += 2; p.crystals += 30; return 'dup'; } p.bag.push({ id, plus: 0 }); if (!p.codex.includes(id)) p.codex.push(id); p.s.items++; return 'new';
+  const old = p.bag.find((b) => b.id === id); if (old) { /* 新周目重複取得時直接強化 */ if (p.ng > 0 && old.plus < 8) old.plus++; p.parts += 2; p.crystals += 30; return 'dup'; } p.bag.push({ id, plus: 0 }); if (!p.codex.includes(id)) p.codex.push(id); p.s.items++; return 'new';
 }
 export function equip(p: Profile, id: string): boolean { if (!p.bag.some((b) => b.id === id)) return false; p.equip[ITEMS[id].slot] = id; return true; }
 /** 傷害公式：防禦以遞減方式折減 */

@@ -10,7 +10,7 @@ export const clearTutorial = (p: { seen: string[] }) => { p.seen = p.seen.filter
 export class Tutorial {
   /** 目前步驟；-1 表示沒有要顯示的 */ i = -1; /** 本步驟已顯示的秒數 */ t = 0; /** 剛完成的步驟，短暫顯示勾選 */ flash = -1; private flashT = 0; private x0: number; private kills: number; private guardT = 0; private awake = 0; readonly on: boolean; private until: Record<string, number>;
   constructor(private w: World) {
-    const P = (id: string) => w.def.props.find((p) => p.id === id)?.x ?? 0; this.on = w.def.id === 1; this.x0 = w.player.b.x; this.kills = w.profile.s.kills; const gate = P('L1.tsw') + 6 * TILE;
+    const P = (id: string) => w.def.props.find((p) => p.id === id)?.x ?? 0; this.on = w.def.id === 1 && !w.trial; this.x0 = w.player.b.x; this.kills = w.profile.s.kills; const gate = P('L1.tsw') + 6 * TILE;
     this.until = this.on ? { wake: P('L1.t1'), move: P('L1.t1'), use: P('L1.t1') + 9 * TILE, jump: gate, attack: gate, heavy: gate, dodge: gate, guard: gate, skill: gate, gear: gate, cp: P('L1.tcp') + 8 * TILE, fight: P('L1.crew') } : {}; this.pick();
   }
   get step() { return this.i < 0 ? null : TUTORIAL[this.i]; }

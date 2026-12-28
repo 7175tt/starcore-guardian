@@ -129,3 +129,9 @@ button.skd{font:inherit;color:inherit;text-align:left;cursor:pointer;background:
 .port>img,.port>canvas:not(.pv){max-height:min(52vh,440px);object-fit:contain}
 .core{display:flex;gap:8px;align-items:center;font-size:12px;color:#ffe1b0;line-height:1.5}.core b{letter-spacing:.08em;color:#ffb84d}.core.full b{color:#fff;text-shadow:0 0 8px #ffb84d}
 .grow{flex-wrap:wrap;gap:6px;justify-content:flex-start}.cmp{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px}.up{color:var(--ok)}.dn2{color:var(--bad)}.afx{display:grid;gap:5px;margin-top:8px}.afx .btn{text-align:left}.afx .btn small{display:block;font-weight:400}
+/* 對話工具列與紀錄 */
+.dbtns{position:absolute;right:calc(var(--sr) + 16px);top:calc(var(--st) + 14px);display:flex;gap:6px;z-index:2}.dbtns .dskip{position:static}.hl{margin:.35em 0}.hl b{display:inline-block;min-width:7em;margin-right:.6em;color:#9fc6ff}.hl.me b{color:var(--gold)}.hist .body{max-height:56vh;overflow:auto}
+.slotp h3{margin-bottom:4px}.ach p{margin:2px 0}.scrim .rec{color:var(--gold)}
+.gi.tx>:first-child{width:auto;height:auto;flex:1}.gi.tx small{display:block}.menu{gap:5px;bottom:7vh}.menu .btn{min-height:42px}.opt>span{flex:none;max-width:60%}
+@media (max-height:760px) and (min-height:561px){.title .logo{width:min(40vw,440px);top:1vh}.menu .btn{min-height:38px;padding-top:5px;padding-bottom:5px}}
+@media (max-height:560px){.menu{display:grid;grid-template-columns:1fr 1fr;width:min(520px,72vw);gap:5px}.menu .btn{min-height:44px}}

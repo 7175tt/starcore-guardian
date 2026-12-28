@@ -1,3 +1,4 @@
+import { STORY_AT } from '../dialogue/story';
 import { TILE } from '../../config/constants';
 import type { EnemyKind } from '../enemies';
 import type { LevelDef } from './schema';
@@ -20,5 +21,6 @@ export function addExtras(def: LevelDef): LevelDef {
   const x = EXTRAS[def.id], at = (id: string, dx: number) => { const p = def.props.find((q) => q.id === id)!; return { x: p.x + dx * TILE, y: p.y }; };
   def.props.push({ id: `L${def.id}.view`, kind: 'holo', ...at(...x.view), log: `view.${def.id}`, label: '駐足眺望', optional: true });
   if (x.beacon) def.props.push({ id: `L${def.id}.beacon`, kind: 'beacon', ...at(x.beacon.near, x.beacon.dx), log: `ev.${def.id}`, foes: x.beacon.foes, label: '啟動失聯訊標（會引來敵人）', optional: true });
+  const [sid, near, dx] = STORY_AT[def.id]; def.triggers.push({ id: sid, x: at(near, dx).x, dialogue: sid });
   return def;
 }
