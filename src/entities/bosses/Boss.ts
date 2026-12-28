@@ -38,6 +38,8 @@ export class Boss extends Enemy {
   protected pickAnim() { if (this.state === 'intro') this.setAnim('intro'); else super.pickAnim(); }
 }
 
+/** 狂暴階段持續落下的能量柱，不屬於任何招式 */
+const STORM: AttackDef = { id: 'storm', name: '能量風暴', type: 'rain', max: 0, windup: 0, active: 0, recover: 0, m: 0, cd: 0 };
 /** 終焉守護者・奧米伽：裝甲 → 高速 → 星核護盾（三座控制台）→ 狂暴 */
 export class Omega extends Boss {
   consoles: { id: string; x: number; y: number; done: boolean; puzzle: CircuitPuzzle }[] = []; exposeT = 0; cycle = 0; crumbleT = 5; stormT = 3; transT = 0;
@@ -53,7 +55,7 @@ export class Omega extends Boss {
   }
   private frenzy(dt: number) {
     const w = this.w; if ((this.crumbleT -= dt) <= 0) { this.crumbleT = 5.5; w.crumble(); }
-    if ((this.stormT -= dt) <= 0) { this.stormT = 2.4 * w.diff.cooldown; w.column(this, w.clampArena(this, w.player.b.x + (w.rng.next() - 0.5) * 900), 84, 1, this.atk * 0.55); }
+    if ((this.stormT -= dt) <= 0) { this.stormT = 2.4 * w.diff.cooldown; w.column(this, w.clampArena(this, w.player.b.x + (w.rng.next() - 0.5) * 900), 84, 1, this.atk * 0.55, STORM); }
   }
   enter(i: number) { super.enter(i); this.transT = 2; this.def = { ...this.def, frontArmor: undefined, def: [20, 13, 13, 10][i] }; if (i === 2) this.raise(); if (i === 3) { this.shieldUp = false; this.exposeT = 0; this.consoles = []; this.w.emit({ t: 'crumble' }); } this.w.emit({ t: 'omegaPhase', i }); }
   raise() {

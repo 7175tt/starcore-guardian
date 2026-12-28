@@ -21,6 +21,8 @@ export const TURN = 1.35;
 /** 水平加速度。空中設有下限：跳躍距離關係到關卡能否通過，重量感只反映在地面 */
 export const moveAccel = (accel: number, ground: boolean, turning: boolean) => (ground ? accel : Math.max(2100, accel * 0.66)) * (turning ? TURN : 1);
 export const PERFECT_WINDOW = 0.17;
+/** 生命低於此比例時提醒 */
+export const LOW_HP = 0.28;
 export const MAX_LEVEL = 20;
 export const SAVE_VERSION = 2;
 

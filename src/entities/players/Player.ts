@@ -6,6 +6,7 @@ import { derive, mitigate, type Derived, type Profile } from '../../systems/prof
 import { approach, clamp, sign } from '../../utils/math';
 import { COMBO } from '../../data/feedback';
 import type { World } from '../../core/World';
+import { ENV, type HurtBy } from '../../systems/death';
 
 export class Player {
   b: Body; def: CharDef; d: Derived; dir: 1 | -1 = 1; dead = false; anim = 'idle'; animT = 0;
@@ -148,23 +149,24 @@ export class Player {
   useHeal() { if (this.dead || this.healT > 0 || this.hurtT > 0) return; if (this.p.heals <= 0) return this.w.emit({ t: 'deny', why: '沒有生命恢復裝置' }); if (this.p.hp >= this.d.hp) return this.w.emit({ t: 'deny', why: '生命值已滿' }); this.p.heals--; this.healT = 0.8; this.heal(this.d.hp * 0.45); this.w.emit({ t: 'sfx', id: 'heal' }); }
   useCell() { if (this.p.cells <= 0 || this.p.ep >= this.d.ep) return false; this.p.cells--; this.p.ep = Math.min(this.d.ep, this.p.ep + 60); this.w.emit({ t: 'sfx', id: 'heal' }); return true; }
   useShieldItem() { if (this.p.shields <= 0) return false; this.p.shields--; this.addShield(this.d.hp * 0.5, 12); return true; }
-  fallOut() { const b = this.b; b.x = this.safe.x; b.y = this.safe.y; b.g = this.safe.g; b.vx = b.vy = 0; b.ride = null; this.move = null; this.dodgeT = 0; this.w.emit({ t: 'fx', id: 'respawn', x: b.x, y: this.cy }); this.takeRaw(this.d.hp * 0.12); this.inv = 1.2; }
-  private takeRaw(n: number) {
+  fallOut() { const b = this.b; b.x = this.safe.x; b.y = this.safe.y; b.g = this.safe.g; b.vx = b.vy = 0; b.ride = null; this.move = null; this.dodgeT = 0; this.w.emit({ t: 'fx', id: 'respawn', x: b.x, y: this.cy }); this.takeRaw(this.d.hp * 0.12, ENV.pit); this.inv = 1.2; }
+  private takeRaw(n: number, by: HurtBy, blocked = false) {
+    this.w.recordHurt(n, by, blocked);
     if (this.shield > 0) { const a = Math.min(this.shield, n); this.shield -= a; n -= a; } this.p.hp -= n; this.w.emit({ t: 'pdmg', x: this.b.x, y: this.cy, n: Math.round(n) });
     if (this.p.hp <= 0) { if (this.d.fx.has('secondWind') && this.p.secondWind) { this.p.secondWind = false; this.p.hp = this.d.hp * 0.3; this.inv = 1.5; this.w.emit({ t: 'toast', text: '守望者之鎧保護了你！' }); return; } this.p.hp = 0; this.dead = true; this.w.onPlayerDeath(); }
   }
   /** 受擊判定：回傳結果供攻擊方決定後續 */
-  hit(raw: number, sx: number, o: { heavy?: boolean; kb?: number; unblockable?: boolean; src?: any } = {}): 'miss' | 'dodge' | 'block' | 'parry' | 'hit' {
-    if (this.dead) return 'miss'; const w = this.w;
+  hit(raw: number, sx: number, o: { heavy?: boolean; kb?: number; unblockable?: boolean; src?: any; by?: HurtBy } = {}): 'miss' | 'dodge' | 'block' | 'parry' | 'hit' {
+    if (this.dead) return 'miss'; const w = this.w, by: HurtBy = o.by ?? { who: '未知來源', atk: '攻擊', type: 'melee' };
     if (this.dodgeT > 0 || this.dodgeAge < 0.26) { if (this.dodgeAge < PERFECT_WINDOW && this.counterT <= 0) { this.counterT = 2.5; this.p.ep = Math.min(this.d.ep, this.p.ep + 12); w.slowmo(0.35, 0.35); w.combo.bonus(COMBO.perfect); w.feel('perfect', this.b.x, this.cy); w.emit({ t: 'perfect', x: this.b.x, y: this.cy, text: '完美閃避' }); w.emit({ t: 'sfx', id: 'perfect' }); } return 'dodge'; }
     if (this.inv > 0) return 'miss';
     let dmg = mitigate(raw * w.diff.enemyDmg, this.d.def);
     if (this.guard && !o.unblockable && sign(sx - this.b.x) === this.dir) {
       if (this.guardAge < PERFECT_WINDOW) { this.counterT = 2.5; this.inv = 0.4; if (this.d.fx.has('parryEp')) this.p.ep = Math.min(this.d.ep, this.p.ep + 35); if (o.src?.parried) o.src.parried(); w.slowmo(0.3, 0.3); w.combo.bonus(COMBO.parry); w.feel('parry', this.b.x + this.dir * 30, this.cy); w.emit({ t: 'perfect', x: this.b.x, y: this.cy, text: '完美防禦' }); w.emit({ t: 'sfx', id: 'parry' }); if (this.d.fx.has('thorns')) w.thorns(this); return 'parry'; }
-      dmg *= 1 - this.def.guard; const cost = o.heavy ? 14 : 7; if (this.p.ep < cost) { this.guard = false; this.guardBreak = 1; dmg *= 1.5; } this.p.ep = Math.max(0, this.p.ep - cost); this.b.vx = -this.dir * 200; this.inv = 0.18; w.emit({ t: 'sfx', id: 'block' }); w.emit({ t: 'fx', id: 'block', x: this.b.x + this.dir * 24, y: this.cy }); if (this.d.fx.has('thorns')) w.thorns(this); this.takeRaw(dmg); return 'block';
+      dmg *= 1 - this.def.guard; const cost = o.heavy ? 14 : 7; if (this.p.ep < cost) { this.guard = false; this.guardBreak = 1; dmg *= 1.5; } this.p.ep = Math.max(0, this.p.ep - cost); this.b.vx = -this.dir * 200; this.inv = 0.18; w.emit({ t: 'sfx', id: 'block' }); w.emit({ t: 'fx', id: 'block', x: this.b.x + this.dir * 24, y: this.cy }); if (this.d.fx.has('thorns')) w.thorns(this); this.takeRaw(dmg, by, true); return 'block';
     }
     const armored = !!this.move && this.def.id === 'rayne' && this.moveKind !== 'air' && !o.heavy;
-    this.takeRaw(dmg); if (this.dead) return 'hit';
+    this.takeRaw(dmg, by); if (this.dead) return 'hit';
     this.inv = 0.75; if (!armored) { this.hurtT = o.heavy ? 0.34 : 0.2; this.b.vx = -sign(sx - this.b.x) * (o.kb ?? (o.heavy ? 380 : 240)); this.b.vy = -170 * this.b.g; this.dodgeT = 0; }
     if (this.carrying) this.w.dropBattery(this); w.emit({ t: 'sfx', id: 'hurt' }); w.feel(o.heavy ? 'hurtHeavy' : 'hurt', this.b.x, this.cy); w.comboHurt(); return 'hit';
   }

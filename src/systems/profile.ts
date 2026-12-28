@@ -9,14 +9,14 @@ export const STAT_INFO: Record<StatKey, { name: string; per: string }> = {
 };
 export interface GearInst { id: string; plus: number }
 export interface Profile {
-  version: number; char: CharId; difficulty: Difficulty; level: number; checkpoint: string | null; hp: number; ep: number; xp: number; lvl: number; points: number;
+  version: number; char: CharId; difficulty: Difficulty; /** 本輪用過的最低難度 */ lowDiff: Difficulty; level: number; checkpoint: string | null; hp: number; ep: number; xp: number; lvl: number; points: number;
   stats: Record<StatKey, number>; equip: Record<Slot, string>; bag: GearInst[]; crystals: number; parts: number; heals: number; cells: number; shields: number;
   skillLv: number[]; flags: string[]; logs: string[]; seen: string[]; skins: string[]; skin: string; secondWind: boolean; cleared: boolean; unlocked: number;
   s: { time: number; kills: number; puzzles: number; secrets: number; items: number; deaths: number; bestCombo: number; bestRank: number };
 }
 export function newProfile(char: CharId, difficulty: Difficulty): Profile {
   const p: Profile = {
-    version: SAVE_VERSION, char, difficulty, level: 1, checkpoint: null, hp: 1, ep: 1, xp: 0, lvl: 1, points: 0,
+    version: SAVE_VERSION, char, difficulty, lowDiff: difficulty, level: 1, checkpoint: null, hp: 1, ep: 1, xp: 0, lvl: 1, points: 0,
     stats: { hp: 0, ep: 0, atk: 0, def: 0, skill: 0, regen: 0, crit: 0, dodge: 0 },
     equip: { weapon: 'w0', core: 'c0', armor: 'a0', mobility: 'm0', skill: 's0' }, bag: ['w0', 'c0', 'a0', 'm0', 's0'].map((id) => ({ id, plus: 0 })),
     crystals: 0, parts: 0, heals: 3, cells: 1, shields: 0, skillLv: [0, 0, 0, 0], flags: [], logs: [], seen: [], skins: ['default'], skin: 'default', secondWind: true, cleared: false, unlocked: 1,

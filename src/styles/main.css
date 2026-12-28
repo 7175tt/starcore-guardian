@@ -101,3 +101,13 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 20px;margin:14px 0}dd{tex
 @media (prefers-reduced-motion:reduce){.cs-img>*,.dn,.banner{animation-duration:.01s}.banner{animation:none}}
 .touching .combo{right:auto;left:16px;top:112px;text-align:left}.touching .combo strong{font-size:30px}.touching .combo b{font-size:20px}@media (orientation:portrait) and (pointer:coarse){.combo,.touching .combo{top:172px;left:12px}}
 .touching .tut{bottom:auto;top:25%;max-width:min(440px,60%)}.touching .tut p{font-size:15px}@media (orientation:portrait) and (pointer:coarse){.touching .tut{top:290px;max-width:94%}}
+/* HUD 層級、尺寸與狀態 */
+:root{--hud:1}.tl,.tr,.skills,.combo,.hint,.tut,.toasts,.boss{zoom:var(--hud)}.boss{width:min(600px,calc(100vw / var(--hud) - 800px))}
+.tert{transition:opacity .4s}.fight .tert{opacity:.38}
+.sk .n.ep{font-size:15px;color:#9fd0ff;align-items:end;justify-items:start;padding:0 0 1px 4px}.rdy::after{content:"";position:absolute;inset:-4px;border:3px solid var(--gold);border-radius:inherit;animation:rdy .6s ease-out both;pointer-events:none}@keyframes rdy{from{opacity:1;transform:scale(.8)}to{opacity:0;transform:scale(1.25)}}
+.lowhp{display:none;font-size:14px;font-weight:700;color:#fff;background:#a01f24;padding:1px 8px;width:max-content;border-left:4px solid #ffd0c8}.low .lowhp{display:block}
+.hc .hud{text-shadow:0 0 2px #000,0 0 2px #000,0 1px 3px #000}.hc .tl,.hc .tr,.hc .boss{background:rgba(0,0,0,.72);outline:6px solid rgba(0,0,0,.72)}.hc .hud .bar{border-color:#fff;background:#000}.hc .bar.hp i{background:#ff5548}.hc .bar.ep i{background:#58b4ff}.hc .bar .lag{background:#ffe0a0!important}.hc .sk{border-color:#fff}.hc .fight .tert,.hc .tert{opacity:1!important}.hc .hud small,.hc .lname,.hc .bsh{color:#fff}
+.calm .rdy::after,.calm .banner,.calm .toast{animation-duration:.01s}.calm .banner{animation:none}.calm .low .bar.hp{animation:none;border-color:#ff5a4c}
+.dead .panel{width:min(720px,100%)}.dead h2{color:#ffb4a8}.dead dl{margin:10px 0;gap:3px 20px;font-size:15px}.dead dd{text-align:right}.tipbox{background:#0d1728;border-left:4px solid var(--gold);padding:8px 14px}.tipbox b{color:var(--gold)}.tipbox ul{padding-left:1.2em;font-size:15px}.aid{font-size:14px;color:#bfe8cf;margin:10px 0 4px}.dead .btn small{line-height:1.2}
+@media (max-height:560px){.dead dl,.tipbox ul{font-size:13px;margin:5px 0}.aid{font-size:12px;margin:5px 0 0}.dead h2{font-size:17px}.dead .opt{min-height:34px}.lowhp{font-size:11px}}
+@media (max-width:720px){.boss{min-width:200px}}

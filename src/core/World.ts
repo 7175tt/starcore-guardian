@@ -1,5 +1,5 @@
 import { DIFFICULTY, DT, T, TILE, type DiffCfg } from '../config/constants';
-import { ENEMIES, type EnemyKind } from '../data/enemies';
+import { ENEMIES, type AttackDef, type EnemyKind } from '../data/enemies';
 import { BOSSES } from '../data/enemies/bosses';
 import type { ArenaDef, DoorDef, LevelDef, PropDef, SpawnDef } from '../data/levels/schema';
 import { Enemy } from '../entities/enemies/Enemy';
@@ -10,6 +10,7 @@ import { solidTile } from '../systems/physics';
 import { Combo, type ComboEnd } from '../systems/combo';
 import { COMBO, FEEL, STOP_COOLDOWN, type FeelKind } from '../data/feedback';
 import { addItem, addXp, type Profile } from '../systems/profile';
+import { ENV, explain, type DeathInfo, type HurtBy, type HurtRec } from '../systems/death';
 import { Rng, clamp, overlap, segDist, sign } from '../utils/math';
 import { noInput, rectOf, type Beam, type Body, type Column, type GameEvent, type InputState, type Modal, type MovingPlat, type Pickup, type Projectile, type Strike, type Trap } from './types';
 
@@ -18,7 +19,7 @@ export interface PropState { def: PropDef; x: number; y: number; hidden: boolean
 export class World {
   time = 0; rng: Rng; tiles: Uint8Array; phase: 0 | 1 = 0; flipped = false; player: Player; enemies: Enemy[] = []; props: PropState[]; plats: MovingPlat[]; strikes: Strike[] = []; shots: Projectile[] = []; beams: Beam[] = []; columns: Column[] = [];
   pickups: Pickup[] = []; traps: Trap[] = []; events: GameEvent[] = []; modal: Modal | null = null; queue: Modal[] = []; flags: Set<string>; timed: Record<string, number> = {}; diff: DiffCfg; slots = new Set<Enemy>(); boss: Boss | null = null; arena: ArenaDef | null = null; wave = 0; waveT = 0;
-  slowT = 0; slowK = 1; stop = 0; empT = 0; near: PropState | null = null; combat = 0; doorOpen: Record<string, boolean> = {}; puzzles: Record<string, Puzzle> = {}; nid = 1; tileDirty: number[] = []; tileVer = 0; liveT = 0; crumbled: { tiles: number[]; t: number; warn: number }[] = []; deadT = 0; endT = 0; explored: Uint8Array; lastArena = 0; combo = new Combo(); private stopCd = 0; private stopLv = 0; private latch: Partial<InputState> = {}; private rawPrev: InputState = noInput(); onSave: (reason: string) => void = () => {};
+  slowT = 0; slowK = 1; stop = 0; empT = 0; near: PropState | null = null; combat = 0; doorOpen: Record<string, boolean> = {}; puzzles: Record<string, Puzzle> = {}; nid = 1; tileDirty: number[] = []; tileVer = 0; liveT = 0; crumbled: { tiles: number[]; t: number; warn: number }[] = []; deadT = 0; endT = 0; explored: Uint8Array; lastArena = 0; combo = new Combo(); /** 近期受到的傷害 */ hurts: HurtRec[] = []; death: DeathInfo | null = null; /** 目前這場交戰持續秒數 */ fightT = 0; private calm = 0; private stopCd = 0; private stopLv = 0; private latch: Partial<InputState> = {}; private rawPrev: InputState = noInput(); onSave: (reason: string) => void = () => {};
   constructor(public def: LevelDef, public profile: Profile, seed = 1) {
     this.rng = new Rng(seed + def.id * 977); this.tiles = def.tiles.slice(); this.flags = new Set(profile.flags); this.diff = DIFFICULTY[profile.difficulty]; this.explored = new Uint8Array(Math.ceil(def.w / 8));
     this.props = def.props.map((d) => ({ def: d, x: d.x, y: d.y, hidden: false, t: 0, cool: 0, aim: 0 }));
@@ -54,15 +55,17 @@ export class World {
   feel(k: FeelKind, x: number, y: number) { const f = FEEL[k]; this.hitstop(f.stop); if (f.shake) this.emit({ t: 'shake', a: f.shake }); this.emit({ t: 'feel', k, x, y }); }
   private endCombo(r: ComboEnd | null) { if (!r) return; const s = this.profile.s; s.bestCombo = Math.max(s.bestCombo, r.n); s.bestRank = Math.max(s.bestRank, r.rank); if (r.crystals) this.profile.crystals += r.crystals; this.emit({ t: 'comboEnd', ...r }); }
   comboHurt() { this.endCombo(this.combo.hurt(this.profile.difficulty)); }
+  recordHurt(n: number, by: HurtBy, blocked: boolean) { this.hurts.push({ ...by, t: this.time, n: Math.round(n), blocked }); if (this.hurts.length > 24) this.hurts.shift(); }
+  private by(src: any, atk?: AttackDef | null): HurtBy { const e = src instanceof Enemy ? src : null; return { who: e?.def.name ?? '未知來源', atk: atk?.name ?? '攻擊', type: atk?.type ?? 'melee', weak: e?.def.weak, boss: e?.isBoss }; }
   // ---------- 生成 ----------
   scale() { const L = this.def.id; return { hp: 1.15 * (1 + 0.38 * (L - 1)) * this.diff.enemyHp, atk: 1.35 + 0.42 * (L - 1) }; }
   spawn(s: SpawnDef) { const e = new Enemy(this, ENEMIES[s.kind], s.x, s.y, this.scale()); this.enemies.push(e); return e; }
   summon(src: Enemy, kind: string, i: number) { const x = this.clampArena(src, src.b.x + (i ? -1 : 1) * 150 * src.dir), y = this.floorY(x, src.cy); const e = this.spawn({ kind: kind as EnemyKind, x, y }); e.summoned = true; e.alerted = true; e.arena = src.arena; e.maxHp = e.hp = e.hp * 0.7; this.emit({ t: 'fx', id: 'tp', x, y: y - 40 }); }
-  strike(s: Omit<Strike, 'x' | 'y' | 'hits'>, atX?: number): Strike { const o = { ...s, hits: new Set(), x: 0, y: 0 } as Strike; if (atX !== undefined) { o.src = { b: { ...s.src.b, x: atX }, dir: 1, player: s.src }; } this.strikes.push(o); return o; }
-  shoot(s: any): Projectile { const p = { id: this.nid++, grav: 0, hits: new Set(), ...s, px: s.x, py: s.y }; p.grav ??= 0; if (this.shots.length < 160) this.shots.push(p); return p; }
+  strike(s: Omit<Strike, 'x' | 'y' | 'hits'>, atX?: number): Strike { const o = { atk: s.src instanceof Enemy ? s.src.cur : null, ...s, hits: new Set(), x: 0, y: 0 } as Strike; if (atX !== undefined) { o.src = { b: { ...s.src.b, x: atX }, dir: 1, player: s.src }; } this.strikes.push(o); return o; }
+  shoot(s: any): Projectile { const p = { id: this.nid++, grav: 0, hits: new Set(), atk: s.src instanceof Enemy ? s.src.cur : null, ...s, px: s.x, py: s.y }; p.grav ??= 0; if (this.shots.length < 160) this.shots.push(p); return p; }
   waves(e: Enemy, v: number, dmg: number) { for (const d of [-1, 1]) this.shoot({ owner: 'e', src: e, kind: 'wave', x: e.b.x + d * e.b.w * 0.5, y: e.b.y - 24, vx: d * v, vy: 0, r: 22, dmg, life: 1.5, kb: 240, stun: 0, heavy: false, pierce: true, homing: 0, wave: true }); }
-  beam(o: any): Beam { const b = { id: this.nid++, hit: false, warn0: o.warn, life0: o.life, ...o }; this.beams.push(b); return b; }
-  column(src: Enemy, x: number, w: number, warn: number, dmg: number) { const y = this.floorY(x, this.arena ? (this.arena.y - 2) * TILE : this.player.cy); this.columns.push({ id: this.nid++, x, y, w, warn, warn0: warn, life: 0.22, dmg, hit: false, src }); }
+  beam(o: any): Beam { const b = { id: this.nid++, hit: false, atk: o.src instanceof Enemy ? o.src.cur : null, warn0: o.warn, life0: o.life, ...o }; this.beams.push(b); return b; }
+  column(src: Enemy, x: number, w: number, warn: number, dmg: number, atk: AttackDef | null = src.cur) { const y = this.floorY(x, this.arena ? (this.arena.y - 2) * TILE : this.player.cy); this.columns.push({ id: this.nid++, x, y, w, warn, warn0: warn, life: 0.22, dmg, hit: false, src, atk }); }
   aimAssist(p: Player, v: number) { const e = this.aimTarget(p, 620); if (!e) return 0; const dx = Math.abs(e.b.x - p.b.x), dy = e.cy - p.cy; void v; return clamp(Math.atan2(dy, dx), -1.05, 1.05); }
   aimTarget(p: Player, r: number) { let best: Enemy | null = null, bs = 1e9; for (const e of this.enemies) { if (e.dead || e.state === 'intro' || (e.cloak > 0 && e.reveal <= 0)) continue; const dx = (e.b.x - p.b.x) * p.dir, dy = e.cy - p.cy; if (dx < -10 || dx > r || Math.abs(dy) > 90 + dx * 1.3) continue; const s = dx + Math.abs(dy) * 1.4; if (s < bs) { bs = s; best = e; } } return best; }
   droneShot(p: Player, e: Enemy) { const x = p.b.x - p.dir * 40, y = p.cy - 60, a = Math.atan2(e.cy - y, e.b.x - x); this.shoot({ owner: 'p', src: p, kind: 'pulse', x, y, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, r: 8, dmg: p.d.atk * p.d.skill * 0.45, life: 0.8, kb: 40, stun: 0.08, heavy: false, pierce: false, homing: 0, skill: true, mv: 'drone' }); this.emit({ t: 'sfx', id: 'shot' }); }
@@ -85,7 +88,7 @@ export class World {
     this.setFlag(a.id); this.gainXp(b.def.xp); p.crystals += 60 + this.def.id * 15; p.parts += 3; this.endT = 2.6; this.player.winT = 2.4; this.player.inv = 5;
   }
   gainXp(n: number) { const u = addXp(this.profile, n); if (u) { this.player.refresh(); this.profile.hp = Math.min(this.player.d.hp, this.profile.hp + this.player.d.hp * 0.25); this.emit({ t: 'levelup', lvl: this.profile.lvl }); this.emit({ t: 'sfx', id: 'levelup' }); } }
-  onPlayerDeath() { this.profile.s.deaths++; this.deadT = 1.6; this.emit({ t: 'sfx', id: 'die' }); this.slowmo(1, 0.4); }
+  onPlayerDeath() { this.profile.s.deaths++; this.death = explain(this); this.deadT = 1.6; this.emit({ t: 'sfx', id: 'die' }); this.slowmo(1, 0.4); }
   clearEnemyShots() { this.shots = this.shots.filter((s) => s.owner === 'p'); this.columns = []; for (const b of this.beams) b.life = b.warn = 0; for (const s of this.strikes) if (s.owner === 'e') s.life = 0; }
   // ---------- 奧米伽專用 ----------
   omegaConsoles() { return this.props.filter((p) => p.def.id.startsWith('oc')).map((p) => ({ id: p.def.id, x: p.x, y: p.y })); }
@@ -158,6 +161,8 @@ export class World {
     this.syncTiles(); this.updPlats(dt); p.update(dt, inp, pressed);
     this.explored[Math.floor(pl.x / TILE / 8)] = 1;
     for (const e of this.enemies) if (e.isBoss || e.arena || Math.abs(e.b.x - pl.x) < 1500) e.update(dt);
+    // 交戰時間：附近有警戒中的敵人即計時，脫離 4 秒後歸零
+    if (this.arena || this.enemies.some((e) => !e.dead && e.alerted && Math.abs(e.b.x - pl.x) < 900)) { this.fightT += dt; this.calm = 0; } else if (this.fightT > 0 && (this.calm += dt) > 4) this.fightT = 0;
     this.updStrikes(dt); this.updShots(dt); this.updBeams(dt); this.updProps(dt, inp); this.updPickups(dt); this.updArena(dt); this.updTriggers();
     for (const t of this.traps) { t.life -= dt; if (t.life > 0) for (const e of this.enemies) if (!e.dead && !e.def.fly && Math.abs(e.b.x - t.x) < e.b.w / 2 + 20 && Math.abs(e.b.y - t.y) < 60) { t.life = 0; this.strike({ owner: 'p', src: { b: { x: t.x, y: t.y + 20, h: 120, g: 1 }, dir: 1, player: p }, ox: 0, oy: 0, w: 220, h: 130, both: true, life: 0.05, dmg: t.dmg, kb: 40, stun: 1.6, heavy: true, emp: true, skill: true, mv: 'trap' }); this.emit({ t: 'fx', id: 'ring', x: t.x, y: t.y - 30, r: 120, c: '#a5dcff' }); this.emit({ t: 'sfx', id: 'zap' }); break; } }
     this.traps = this.traps.filter((t) => t.life > 0); this.enemies = this.enemies.filter((e) => !(e.dead && e.dieT > (e.isBoss ? 6 : 0.9)));
@@ -185,7 +190,7 @@ export class World {
         for (const e of this.enemies) if (!e.dead && !s.hits.has(e) && overlap(r, rectOf(e.b))) { s.hits.add(e); this.hurtEnemy(e, s.dmg, { x: b.x, kb: s.kb, stun: s.stun, heavy: s.heavy, emp: s.emp, skill: s.skill, mv: s.mv, seq: s.seq }); }
         if (s.emp && s.w > 300) this.empT = 3.5; this.breakTiles(r);
         for (const q of this.shots) if (q.owner === 'e' && !q.wave && s.heavy && overlap(r, { x: q.x - q.r, y: q.y - q.r, w: q.r * 2, h: q.r * 2 })) { q.life = 0; this.emit({ t: 'fx', id: 'spark', x: q.x, y: q.y }); }
-      } else if (!p.dead && !s.hits.has(p) && !(s.src instanceof Enemy && s.src.dead) && overlap(r, rectOf(p.b))) { const res = p.hit(s.dmg, b.x, { heavy: s.heavy, kb: s.kb, src: s.src }); if (res !== 'miss') s.hits.add(p); }
+      } else if (!p.dead && !s.hits.has(p) && !(s.src instanceof Enemy && s.src.dead) && overlap(r, rectOf(p.b))) { const res = p.hit(s.dmg, b.x, { heavy: s.heavy, kb: s.kb, src: s.src, by: this.by(s.src, s.atk) }); if (res !== 'miss') s.hits.add(p); }
       s.life -= dt;
     }
     this.strikes = this.strikes.filter((s) => s.life > 0);
@@ -203,18 +208,18 @@ export class World {
       if (s.wave && !this.solidAt(tx, Math.floor((s.y + 40) / TILE))) { s.life = 0; continue; }
       const r = { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 };
       if (s.owner === 'p') { for (const e of this.enemies) if (!e.dead && !s.hits.has(e) && overlap(r, rectOf(e.b))) { s.hits.add(e); const close = p.def.id === 'kairo' && Math.abs(e.b.x - p.b.x) < 90 ? 0.75 : 1; this.hurtEnemy(e, s.dmg * close, { x: s.x - sign(s.vx) * 20, kb: s.kb, stun: s.stun, heavy: s.heavy, emp: s.emp, skill: s.skill, mv: s.mv, seq: s.seq }); if (!s.pierce) { s.life = 0; break; } } }
-      else if (!p.dead && !s.hits.has(p) && overlap(r, rectOf(p.b))) { const res = p.hit(s.dmg, s.x - s.vx * 0.05, { kb: s.kb, src: s.wave ? null : { parried: () => { this.shoot({ ...s, owner: 'p', src: p, vx: -s.vx * 1.4, vy: -s.vy * 1.4, life: 1.5, hits: new Set(), dmg: p.d.atk * 1.2, homing: 6, grav: 0 }); } } }); if (res !== 'miss') s.hits.add(p); if (res === 'hit' || res === 'block' || res === 'parry') { if (!s.pierce) s.life = 0; } }
+      else if (!p.dead && !s.hits.has(p) && overlap(r, rectOf(p.b))) { const res = p.hit(s.dmg, s.x - s.vx * 0.05, { kb: s.kb, by: this.by(s.src, s.atk), src: s.wave ? null : { parried: () => { this.shoot({ ...s, owner: 'p', src: p, vx: -s.vx * 1.4, vy: -s.vy * 1.4, life: 1.5, hits: new Set(), dmg: p.d.atk * 1.2, homing: 6, grav: 0 }); } } }); if (res !== 'miss') s.hits.add(p); if (res === 'hit' || res === 'block' || res === 'parry') { if (!s.pierce) s.life = 0; } }
     }
     this.shots = this.shots.filter((s) => s.life > 0);
   }
   private updBeams(dt: number) {
     const p = this.player; for (const b of this.beams) {
       const e = b.src as Enemy; b.x = e.b.x; b.y = e.cy + b.oy; if (b.warn > 0) { if (b.aim && b.warn > 0.35) { const a = Math.atan2(p.cy - b.y, p.b.x - b.x) - b.sweep / 2; let d = a - b.ang; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; b.ang += clamp(d, -3 * dt, 3 * dt); } b.warn -= dt; if (b.warn <= 0) { this.emit({ t: 'shake', a: b.width > 20 ? 8 : 4 }); this.emit({ t: 'sfx', id: 'beam' }); } continue; }
-      if (b.life <= 0) continue; b.ang += (b.sweep / b.life0) * dt; b.life -= dt; if (!b.hit && !p.dead && segDist(p.b.x, p.cy, b.x, b.y, b.x + Math.cos(b.ang) * b.len, b.y + Math.sin(b.ang) * b.len) < b.width / 2 + (p.crouch ? 16 : 26)) { const r = p.hit(b.dmg, b.x, { heavy: b.width > 30, src: null }); if (r !== 'miss') b.hit = true; }
+      if (b.life <= 0) continue; b.ang += (b.sweep / b.life0) * dt; b.life -= dt; if (!b.hit && !p.dead && segDist(p.b.x, p.cy, b.x, b.y, b.x + Math.cos(b.ang) * b.len, b.y + Math.sin(b.ang) * b.len) < b.width / 2 + (p.crouch ? 16 : 26)) { const r = p.hit(b.dmg, b.x, { heavy: b.width > 30, src: null, by: this.by(b.src, b.atk) }); if (r !== 'miss') b.hit = true; }
     }
     this.beams = this.beams.filter((b) => b.warn > 0 || b.life > 0);
-    for (const c of this.columns) { if (c.warn > 0) { c.warn -= dt; if (c.warn <= 0) { this.emit({ t: 'fx', id: 'column', x: c.x, y: c.y, w: c.w }); this.emit({ t: 'sfx', id: 'zap' }); } } else { c.life -= dt; if (!c.hit && !p.dead && Math.abs(p.b.x - c.x) < c.w / 2 + 12) { const r = p.hit(c.dmg, c.x, {}); if (r !== 'miss') c.hit = true; } } } this.columns = this.columns.filter((c) => c.life > 0);
-    if (this.empT <= 0) for (const l of this.def.lasers) if (this.laserOn(l) && !p.dead) { const r = rectOf(p.b); if (l.x1 !== undefined ? r.x < l.x1 && r.x + r.w > l.x && r.y < l.y0 && r.y + r.h > l.y0 : r.x < l.x && r.x + r.w > l.x && r.y < l.y1 && r.y + r.h > l.y0) { const res = p.hit(15 + this.def.id * 1.5, l.x1 !== undefined ? p.b.x - p.dir : l.x, { unblockable: true }); if (res === 'hit') this.emit({ t: 'fx', id: 'spark', x: p.b.x, y: p.cy }); } }
+    for (const c of this.columns) { if (c.warn > 0) { c.warn -= dt; if (c.warn <= 0) { this.emit({ t: 'fx', id: 'column', x: c.x, y: c.y, w: c.w }); this.emit({ t: 'sfx', id: 'zap' }); } } else { c.life -= dt; if (!c.hit && !p.dead && Math.abs(p.b.x - c.x) < c.w / 2 + 12) { const r = p.hit(c.dmg, c.x, { by: this.by(c.src, c.atk) }); if (r !== 'miss') c.hit = true; } } } this.columns = this.columns.filter((c) => c.life > 0);
+    if (this.empT <= 0) for (const l of this.def.lasers) if (this.laserOn(l) && !p.dead) { const r = rectOf(p.b); if (l.x1 !== undefined ? r.x < l.x1 && r.x + r.w > l.x && r.y < l.y0 && r.y + r.h > l.y0 : r.x < l.x && r.x + r.w > l.x && r.y < l.y1 && r.y + r.h > l.y0) { const res = p.hit(15 + this.def.id * 1.5, l.x1 !== undefined ? p.b.x - p.dir : l.x, { unblockable: true, by: ENV.laser }); if (res === 'hit') this.emit({ t: 'fx', id: 'spark', x: p.b.x, y: p.cy }); } }
   }
   laserOn(l: LevelDef['lasers'][0]) { if (this.empT > 0 || (l.offFlag && this.has(l.offFlag))) return false; if (l.off <= 0) return true; return (this.time + l.phase) % (l.on + l.off) < l.on; }
   laserWarn(l: LevelDef['lasers'][0]) { if (this.laserOn(l) || (l.offFlag && this.has(l.offFlag)) || this.empT > 0) return false; const c = l.on + l.off, t = (this.time + l.phase) % c; return c - t < 0.45; }
