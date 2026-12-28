@@ -7,7 +7,7 @@ export interface Move { dur: number; cancel: number; hits: HitSpec[]; lunge?: nu
 export interface SkillDef { name: string; desc: string; ep: number; cd: number; move: Move; icon: string }
 export interface CharDef {
   id: CharId; name: string; en: string; title: string; role: string; weapon: string; special: string; difficulty: string;
-  hp: number; atk: number; def: number; speed: number; ep: number; crit: number; dodgeCd: number; dodgeV: number; guard: number;
+  hp: number; atk: number; def: number; speed: number; ep: number; crit: number; dodgeCd: number; dodgeV: number; guard: number; /** 地面加速度：越低越沉重 */ accel: number;
   bio: string; style: string; weakness: string; color: string; accent: string;
   combo: Move[]; air: Move; heavy: Move; charged: Move; skills: SkillDef[]; combatRange: number;
 }
@@ -17,7 +17,7 @@ const s = (t: number, mult: number, v: number, o: object = {}): HitSpec => ({ t,
 export const CHARACTERS: Record<CharId, CharDef> = {
   rayne: {
     id: 'rayne', name: '雷恩', en: 'Rayne', title: '重裝戰士', role: '近距離戰鬥・防禦型', weapon: '能量巨劍', special: '能量護盾', difficulty: '★☆☆ 容易',
-    hp: 150, atk: 28, def: 25, speed: 255, ep: 90, crit: 0.05, dodgeCd: 0.85, dodgeV: 620, guard: 0.88,
+    hp: 150, atk: 28, def: 25, speed: 255, ep: 90, crit: 0.05, dodgeCd: 0.85, dodgeV: 620, accel: 2600, guard: 0.88,
     bio: '曙光聯邦重裝部隊隊長。在鐵鏽原防線上，他獨自守住閘門四十分鐘，讓整座城市得以撤離。他相信盾牌的意義不在於自己不倒，而在於身後的人能站著。',
     style: '厚重的一擊與堅固防禦，正面承受並粉碎敵人。', weakness: '移動與出招緩慢，面對空中敵人須把握時機。', color: '#ff8a3c', accent: '#ffd08a', combatRange: 95,
     combo: [
@@ -35,7 +35,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
   },
   aria: {
     id: 'aria', name: '艾莉亞', en: 'Aria', title: '高速特攻者', role: '靈活移動・快速攻擊', weapon: '雙能量刃', special: '高速瞬移', difficulty: '★★★ 困難',
-    hp: 95, atk: 23, def: 10, speed: 365, ep: 100, crit: 0.15, dodgeCd: 0.42, dodgeV: 820, guard: 0.6,
+    hp: 95, atk: 23, def: 10, speed: 365, ep: 100, crit: 0.15, dodgeCd: 0.42, dodgeV: 820, accel: 4300, guard: 0.6,
     bio: '聯邦特種部隊「夜燕」成員，擅長潛入與近距離突襲。她從不留下腳印，也從不提起代號之前的名字。出發前夜，她第一次在任務簿上簽下了本名。',
     style: '以連擊、瞬移與閃避撕開破綻，節奏極快。', weakness: '生命與防禦偏低，失誤的代價高昂。', color: '#ff4fa0', accent: '#ffb3dc', combatRange: 72,
     combo: [
@@ -54,7 +54,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
   },
   kairo: {
     id: 'kairo', name: '凱洛', en: 'Kairo', title: '星際狙擊手', role: '遠距離戰鬥', weapon: '電漿步槍', special: '精準射擊', difficulty: '★★☆ 普通',
-    hp: 105, atk: 30, def: 12, speed: 300, ep: 100, crit: 0.12, dodgeCd: 0.75, dodgeV: 660, guard: 0.6,
+    hp: 105, atk: 30, def: 12, speed: 300, ep: 100, crit: 0.12, dodgeCd: 0.75, dodgeV: 660, accel: 3200, guard: 0.6,
     bio: '擁有豐富星際作戰經驗的精英射手，習慣在開口之前先數完房間裡所有的弱點。他隨身帶著一枚空彈殼——那是他唯一一次決定不扣下扳機的紀念。',
     style: '以距離與精準蓄力瓦解目標，命中弱點傷害更高。', weakness: '貼身時火力下降，需靠陷阱與閃避拉開距離。', color: '#3ca8ff', accent: '#a5dcff', combatRange: 430,
     combo: [
@@ -72,7 +72,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
   },
   nova: {
     id: 'nova', name: '諾瓦', en: 'Nova', title: '科技工程師', role: '科技控制・機關破解', weapon: '脈衝能量槍', special: '駭入機械', difficulty: '★★☆ 普通',
-    hp: 110, atk: 18, def: 15, speed: 325, ep: 125, crit: 0.08, dodgeCd: 0.65, dodgeV: 690, guard: 0.7,
+    hp: 110, atk: 18, def: 15, speed: 325, ep: 125, crit: 0.08, dodgeCd: 0.65, dodgeV: 690, accel: 3400, guard: 0.7,
     bio: '聯邦最年輕的首席工程師，對遠古科技有近乎執著的好奇。諾瓦堅信每一台機器都在試著說話，只是多數人從來沒有停下來聽。',
     style: '以無人機、電磁干擾與屏障控制戰場，解謎時多一則提示。', weakness: '基礎攻擊力最低，依賴能量管理。', color: '#35e0a8', accent: '#b5ffe6', combatRange: 330,
     combo: [

@@ -4,11 +4,17 @@ import { drawPlaceholder } from './placeholder';
 const files = import.meta.glob('/assets/**/*.{png,webp}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export const artUrl = (a: AssetSpec): string | null => files['/' + a.path] ?? files['/' + a.path.replace(/\.png$/, '.webp')] ?? null;
 export const artStatus = () => { const all = [...BY_KEY.values()]; return { total: all.length, done: all.filter((a) => artUrl(a)).length }; };
-const imgs = new Map<string, Promise<HTMLImageElement>>();
-export async function source(key: string, hero?: string): Promise<HTMLImageElement | HTMLCanvasElement> {
+const load = (u: string, tries = 3): Promise<HTMLImageElement> => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => (tries > 1 ? setTimeout(() => load(u, tries - 1).then(ok, no), 250) : no(new Error('圖檔載入失敗'))); i.src = u; });
+/** 已預載但尚未使用的圖。取用後即移除，解碼後的圖像不會長留記憶體 */
+const ahead = new Map<string, Promise<HTMLImageElement>>();
+export async function source(key: string, hero?: string, onFail?: () => void): Promise<HTMLImageElement | HTMLCanvasElement> {
   const a = BY_KEY.get(key); if (!a) throw new Error('unknown asset ' + key); const u = artUrl(a); if (!u) return drawPlaceholder(a, hero);
-  if (!imgs.has(u)) imgs.set(u, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; })); return imgs.get(u)!.catch(() => drawPlaceholder(a, hero));
+  const p = ahead.get(u) ?? load(u); ahead.delete(u); return p.catch(() => { onFail?.(); return drawPlaceholder(a, hero); });
 }
+/** 逐張預載，不與遊戲搶頻寬；換目標時捨棄上一批 */
+let batch = 0;
+export async function preload(keys: string[]) { const id = ++batch; ahead.clear(); for (const k of keys) { if (id !== batch) return; const a = BY_KEY.get(k), u = a && artUrl(a); if (!u) continue; const p = load(u); ahead.set(u, p); await p.catch(() => ahead.delete(u)); } }
+export const dropPreload = () => { batch++; ahead.clear(); };
 const cache = new Map<string, HTMLCanvasElement>();
 /** 供 DOM 介面使用的圖像元素 */
 export function artEl(key: string, cls = '', hero = 'rayne'): HTMLElement {

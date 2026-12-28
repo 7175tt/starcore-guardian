@@ -2,7 +2,7 @@
  * 測試機器人：只透過與玩家相同的 InputState 與解謎 UI 動作進行遊玩。
  * 不使用無敵、跳關、傳送或直接改寫旗標；死亡後和玩家一樣由檢查點重試。
  */
-import { GRAVITY, JUMP_V, T, TILE } from '../src/config/constants';
+import { GRAVITY, JUMP_V, moveAccel, T, TILE } from '../src/config/constants';
 import type { Session } from '../src/core/Session';
 import { makeBody, noInput, rectOf, type InputState } from '../src/core/types';
 import type { World } from '../src/core/World';
@@ -22,6 +22,7 @@ const parse = (k: string): Node => { const a = k.split(','); return k[0] === 'm'
 /** 以真實物理模擬產生的導覽圖，同時作為關卡可達性驗證器 */
 export class Nav {
   cache = new Map<string, Edge[]>(); ver = -1;
+  /** 與遊戲使用同一份角色加速度，預測才會準 */ private get accel() { return this.w.player.def.accel; }
   constructor(public w: World, public speed = 255, public ignoreBreak = false) {}
   private withState<A>(s: number, fn: () => A): A {
     const w = this.w, p0 = w.phase, f0 = w.flipped, pl = w.plats, tiles = w.tiles; w.phase = (s & 1) as 0 | 1; w.flipped = !!(s & 2);
@@ -34,7 +35,7 @@ export class Nav {
     const w = this.w, sx = (n.x + 0.5) * TILE, g = this.grav(sx, n.s); const b = makeBody(sx, g === 1 ? (n.y + 1) * TILE : n.y * TILE + 84, 36, 84); b.g = g; const goal = (act.tx + 0.5) * TILE; let t = 0, fuel = 1; if (act.jump) b.vy = -JUMP_V * g; if (act.drop) { b.drop = 0.2; b.y += 2; }
     for (; t < 4; t += 1 / 60) {
       const low = w.zoneAt(b.x) === 'lowg', G = this.grav(b.x, n.s); if (G !== b.g) b.g = G; const hold = t < act.hold; if (!hold && b.vy * G < -380 && !low) b.vy = -380 * G; if (low && hold && fuel > 0 && t > 0.02 && b.vy > -330) { b.vy = Math.max(-340, b.vy - 1700 / 60); fuel -= 0.55 / 60; }
-      const d = goal - b.x; b.vx = approach(b.vx, Math.abs(d) < 8 ? 0 : sign(d) * this.speed, (b.ground ? 3200 : 2100) / 60); b.vy = clamp(b.vy + (GRAVITY * (low ? 0.34 : 1) * G) / 60, -980, 980);
+      const d = goal - b.x; const ax = Math.abs(d) < 8 ? 0 : sign(d); b.vx = approach(b.vx, ax * this.speed, moveAccel(this.accel, b.ground, ax * b.vx < 0) / 60); b.vy = clamp(b.vy + (GRAVITY * (low ? 0.34 : 1) * G) / 60, -980, 980);
       moveBody(w, b, 1 / 60); if (w.hazardAt(b) || b.y > w.def.h * TILE || b.y < 0) return null;
       if (b.ground && t > 0.05) { if (Math.abs(goal - b.x) > 16 && t < 3.5 && !b.wall && act.jump === undefined && !act.drop) continue; const x = Math.floor(b.x / TILE), y = b.g === 1 ? Math.floor((b.y - 2) / TILE) : Math.floor((b.y - b.h + 2) / TILE); return this.stand(x, y, n.s) ? { x, y, s: n.s } : null; }
     } return null;

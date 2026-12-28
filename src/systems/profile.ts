@@ -12,7 +12,7 @@ export interface Profile {
   version: number; char: CharId; difficulty: Difficulty; level: number; checkpoint: string | null; hp: number; ep: number; xp: number; lvl: number; points: number;
   stats: Record<StatKey, number>; equip: Record<Slot, string>; bag: GearInst[]; crystals: number; parts: number; heals: number; cells: number; shields: number;
   skillLv: number[]; flags: string[]; logs: string[]; seen: string[]; skins: string[]; skin: string; secondWind: boolean; cleared: boolean; unlocked: number;
-  s: { time: number; kills: number; puzzles: number; secrets: number; items: number; deaths: number };
+  s: { time: number; kills: number; puzzles: number; secrets: number; items: number; deaths: number; bestCombo: number; bestRank: number };
 }
 export function newProfile(char: CharId, difficulty: Difficulty): Profile {
   const p: Profile = {
@@ -20,7 +20,7 @@ export function newProfile(char: CharId, difficulty: Difficulty): Profile {
     stats: { hp: 0, ep: 0, atk: 0, def: 0, skill: 0, regen: 0, crit: 0, dodge: 0 },
     equip: { weapon: 'w0', core: 'c0', armor: 'a0', mobility: 'm0', skill: 's0' }, bag: ['w0', 'c0', 'a0', 'm0', 's0'].map((id) => ({ id, plus: 0 })),
     crystals: 0, parts: 0, heals: 3, cells: 1, shields: 0, skillLv: [0, 0, 0, 0], flags: [], logs: [], seen: [], skins: ['default'], skin: 'default', secondWind: true, cleared: false, unlocked: 1,
-    s: { time: 0, kills: 0, puzzles: 0, secrets: 0, items: 0, deaths: 0 },
+    s: { time: 0, kills: 0, puzzles: 0, secrets: 0, items: 0, deaths: 0, bestCombo: 0, bestRank: 0 },
   };
   const d = derive(p); p.hp = d.hp; p.ep = d.ep; return p;
 }
