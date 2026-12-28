@@ -2,7 +2,7 @@
 
 由 `npm run art -- manifest` 自 `src/art/catalog.ts` 與 `docs/art/codex-log.jsonl` 產生，請勿手動編輯。
 
-**總數 393｜已有正式圖檔 74｜驗收完成 74｜未製作 319**
+**總數 393｜已有正式圖檔 305｜驗收完成 305｜未製作 88**
 
 > ⚠ 正式交付阻礙：未製作的資源在遊戲中以程式繪製的佔位圖呈現，不屬於正式美術。
 
@@ -21,7 +21,7 @@
 | portrait_nova | 諾瓦 立繪 | image | 角色選擇、角色介紹 | assets/characters/nova/portrait.png | 768×1024 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
 | avatar_nova | 諾瓦 頭像 | image | 對話、HUD | assets/characters/nova/avatar.png | 256×256 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
 
-## 3. 主角動畫精靈圖（66/88）
+## 3. 主角動畫精靈圖（88/88）
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -91,257 +91,257 @@
 | kairo_hurt | 凱洛 受傷 | sheet | 全關卡 | assets/characters/kairo/hurt.png | 256×256×2 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
 | kairo_win | 凱洛 勝利 | sheet | 全關卡 | assets/characters/kairo/win.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
 | kairo_die | 凱洛 倒下 | sheet | 全關卡 | assets/characters/kairo/die.png | 256×256×6 | PNG | 完成 | 產製 1 次，最近 2026-12-26 | 通過 | 是 |  |
-| nova_idle | 諾瓦 待機呼吸 | sheet | 全關卡 | assets/characters/nova/idle.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_walk | 諾瓦 行走循環 | sheet | 全關卡 | assets/characters/nova/walk.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_run | 諾瓦 奔跑循環 | sheet | 全關卡 | assets/characters/nova/run.png | 256×256×8 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_jump | 諾瓦 起跳上升 | sheet | 全關卡 | assets/characters/nova/jump.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_fall | 諾瓦 下落 | sheet | 全關卡 | assets/characters/nova/fall.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_land | 諾瓦 落地緩衝 | sheet | 全關卡 | assets/characters/nova/land.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_crouch | 諾瓦 蹲下 | sheet | 全關卡 | assets/characters/nova/crouch.png | 256×256×1 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_attack1 | 諾瓦 普通攻擊一 | sheet | 全關卡 | assets/characters/nova/attack1.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_attack2 | 諾瓦 普通攻擊二 | sheet | 全關卡 | assets/characters/nova/attack2.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_attack3 | 諾瓦 連擊終結 | sheet | 全關卡 | assets/characters/nova/attack3.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_heavy | 諾瓦 重攻擊 | sheet | 全關卡 | assets/characters/nova/heavy.png | 256×256×7 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_air | 諾瓦 空中攻擊 | sheet | 全關卡 | assets/characters/nova/air.png | 256×256×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_charge | 諾瓦 蓄力 | sheet | 全關卡 | assets/characters/nova/charge.png | 256×256×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_skill1 | 諾瓦 技能一 | sheet | 全關卡 | assets/characters/nova/skill1.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_skill2 | 諾瓦 技能二 | sheet | 全關卡 | assets/characters/nova/skill2.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_skill3 | 諾瓦 技能三 | sheet | 全關卡 | assets/characters/nova/skill3.png | 256×256×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_skill4 | 諾瓦 技能四 | sheet | 全關卡 | assets/characters/nova/skill4.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_guard | 諾瓦 防禦 | sheet | 全關卡 | assets/characters/nova/guard.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_dodge | 諾瓦 閃避衝刺 | sheet | 全關卡 | assets/characters/nova/dodge.png | 256×256×3 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_hurt | 諾瓦 受傷 | sheet | 全關卡 | assets/characters/nova/hurt.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_win | 諾瓦 勝利 | sheet | 全關卡 | assets/characters/nova/win.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| nova_die | 諾瓦 倒下 | sheet | 全關卡 | assets/characters/nova/die.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| nova_idle | 諾瓦 待機呼吸 | sheet | 全關卡 | assets/characters/nova/idle.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_walk | 諾瓦 行走循環 | sheet | 全關卡 | assets/characters/nova/walk.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_run | 諾瓦 奔跑循環 | sheet | 全關卡 | assets/characters/nova/run.png | 256×256×8 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_jump | 諾瓦 起跳上升 | sheet | 全關卡 | assets/characters/nova/jump.png | 256×256×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_fall | 諾瓦 下落 | sheet | 全關卡 | assets/characters/nova/fall.png | 256×256×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_land | 諾瓦 落地緩衝 | sheet | 全關卡 | assets/characters/nova/land.png | 256×256×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_crouch | 諾瓦 蹲下 | sheet | 全關卡 | assets/characters/nova/crouch.png | 256×256×1 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_attack1 | 諾瓦 普通攻擊一 | sheet | 全關卡 | assets/characters/nova/attack1.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_attack2 | 諾瓦 普通攻擊二 | sheet | 全關卡 | assets/characters/nova/attack2.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_attack3 | 諾瓦 連擊終結 | sheet | 全關卡 | assets/characters/nova/attack3.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_heavy | 諾瓦 重攻擊 | sheet | 全關卡 | assets/characters/nova/heavy.png | 256×256×7 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_air | 諾瓦 空中攻擊 | sheet | 全關卡 | assets/characters/nova/air.png | 256×256×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_charge | 諾瓦 蓄力 | sheet | 全關卡 | assets/characters/nova/charge.png | 256×256×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_skill1 | 諾瓦 技能一 | sheet | 全關卡 | assets/characters/nova/skill1.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_skill2 | 諾瓦 技能二 | sheet | 全關卡 | assets/characters/nova/skill2.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_skill3 | 諾瓦 技能三 | sheet | 全關卡 | assets/characters/nova/skill3.png | 256×256×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_skill4 | 諾瓦 技能四 | sheet | 全關卡 | assets/characters/nova/skill4.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_guard | 諾瓦 防禦 | sheet | 全關卡 | assets/characters/nova/guard.png | 256×256×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_dodge | 諾瓦 閃避衝刺 | sheet | 全關卡 | assets/characters/nova/dodge.png | 256×256×3 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_hurt | 諾瓦 受傷 | sheet | 全關卡 | assets/characters/nova/hurt.png | 256×256×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_win | 諾瓦 勝利 | sheet | 全關卡 | assets/characters/nova/win.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| nova_die | 諾瓦 倒下 | sheet | 全關卡 | assets/characters/nova/die.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 
-## 4. 一般敵人（0/84）
-
-| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| crawler_idle | 宇宙爬行獸 待機 | sheet | 一般敵人 | assets/enemies/crawler/idle.png | 160×160×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| crawler_move | 宇宙爬行獸 移動 | sheet | 一般敵人 | assets/enemies/crawler/move.png | 160×160×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| crawler_windup | 宇宙爬行獸 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/crawler/windup.png | 160×160×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| crawler_attack | 宇宙爬行獸 攻擊 | sheet | 一般敵人 | assets/enemies/crawler/attack.png | 160×160×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| crawler_recover | 宇宙爬行獸 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/crawler/recover.png | 160×160×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| crawler_hurt | 宇宙爬行獸 受擊 | sheet | 一般敵人 | assets/enemies/crawler/hurt.png | 160×160×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| crawler_die | 宇宙爬行獸 被擊敗 | sheet | 一般敵人 | assets/enemies/crawler/die.png | 160×160×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| behemoth_idle | 裝甲巨獸 待機 | sheet | 一般敵人 | assets/enemies/behemoth/idle.png | 288×288×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| behemoth_move | 裝甲巨獸 移動 | sheet | 一般敵人 | assets/enemies/behemoth/move.png | 288×288×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| behemoth_windup | 裝甲巨獸 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/behemoth/windup.png | 288×288×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| behemoth_attack | 裝甲巨獸 攻擊 | sheet | 一般敵人 | assets/enemies/behemoth/attack.png | 288×288×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| behemoth_recover | 裝甲巨獸 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/behemoth/recover.png | 288×288×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| behemoth_hurt | 裝甲巨獸 受擊 | sheet | 一般敵人 | assets/enemies/behemoth/hurt.png | 288×288×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| behemoth_die | 裝甲巨獸 被擊敗 | sheet | 一般敵人 | assets/enemies/behemoth/die.png | 288×288×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| flyer_idle | 電漿飛行獸 待機 | sheet | 一般敵人 | assets/enemies/flyer/idle.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| flyer_move | 電漿飛行獸 移動 | sheet | 一般敵人 | assets/enemies/flyer/move.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| flyer_windup | 電漿飛行獸 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/flyer/windup.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| flyer_attack | 電漿飛行獸 攻擊 | sheet | 一般敵人 | assets/enemies/flyer/attack.png | 128×128×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| flyer_recover | 電漿飛行獸 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/flyer/recover.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| flyer_hurt | 電漿飛行獸 受擊 | sheet | 一般敵人 | assets/enemies/flyer/hurt.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| flyer_die | 電漿飛行獸 被擊敗 | sheet | 一般敵人 | assets/enemies/flyer/die.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| parasite_idle | 寄生異形 待機 | sheet | 一般敵人 | assets/enemies/parasite/idle.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| parasite_move | 寄生異形 移動 | sheet | 一般敵人 | assets/enemies/parasite/move.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| parasite_windup | 寄生異形 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/parasite/windup.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| parasite_attack | 寄生異形 攻擊 | sheet | 一般敵人 | assets/enemies/parasite/attack.png | 128×128×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| parasite_recover | 寄生異形 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/parasite/recover.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| parasite_hurt | 寄生異形 受擊 | sheet | 一般敵人 | assets/enemies/parasite/hurt.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| parasite_die | 寄生異形 被擊敗 | sheet | 一般敵人 | assets/enemies/parasite/die.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| jelly_idle | 能源水母 待機 | sheet | 一般敵人 | assets/enemies/jelly/idle.png | 160×160×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| jelly_move | 能源水母 移動 | sheet | 一般敵人 | assets/enemies/jelly/move.png | 160×160×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| jelly_windup | 能源水母 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/jelly/windup.png | 160×160×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| jelly_attack | 能源水母 攻擊 | sheet | 一般敵人 | assets/enemies/jelly/attack.png | 160×160×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| jelly_recover | 能源水母 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/jelly/recover.png | 160×160×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| jelly_hurt | 能源水母 受擊 | sheet | 一般敵人 | assets/enemies/jelly/hurt.png | 160×160×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| jelly_die | 能源水母 被擊敗 | sheet | 一般敵人 | assets/enemies/jelly/die.png | 160×160×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scout_idle | 偵察機器人 待機 | sheet | 一般敵人 | assets/enemies/scout/idle.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scout_move | 偵察機器人 移動 | sheet | 一般敵人 | assets/enemies/scout/move.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scout_windup | 偵察機器人 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/scout/windup.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scout_attack | 偵察機器人 攻擊 | sheet | 一般敵人 | assets/enemies/scout/attack.png | 128×128×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scout_recover | 偵察機器人 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/scout/recover.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scout_hurt | 偵察機器人 受擊 | sheet | 一般敵人 | assets/enemies/scout/hurt.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scout_die | 偵察機器人 被擊敗 | sheet | 一般敵人 | assets/enemies/scout/die.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| turret_idle | 自動防禦砲台 待機 | sheet | 一般敵人 | assets/enemies/turret/idle.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| turret_move | 自動防禦砲台 移動 | sheet | 一般敵人 | assets/enemies/turret/move.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| turret_windup | 自動防禦砲台 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/turret/windup.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| turret_attack | 自動防禦砲台 攻擊 | sheet | 一般敵人 | assets/enemies/turret/attack.png | 128×128×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| turret_recover | 自動防禦砲台 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/turret/recover.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| turret_hurt | 自動防禦砲台 受擊 | sheet | 一般敵人 | assets/enemies/turret/hurt.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| turret_die | 自動防禦砲台 被擊敗 | sheet | 一般敵人 | assets/enemies/turret/die.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| lmech_idle | 輕型機甲武士 待機 | sheet | 一般敵人 | assets/enemies/lmech/idle.png | 192×192×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| lmech_move | 輕型機甲武士 移動 | sheet | 一般敵人 | assets/enemies/lmech/move.png | 192×192×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| lmech_windup | 輕型機甲武士 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/lmech/windup.png | 192×192×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| lmech_attack | 輕型機甲武士 攻擊 | sheet | 一般敵人 | assets/enemies/lmech/attack.png | 192×192×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| lmech_recover | 輕型機甲武士 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/lmech/recover.png | 192×192×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| lmech_hurt | 輕型機甲武士 受擊 | sheet | 一般敵人 | assets/enemies/lmech/hurt.png | 192×192×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| lmech_die | 輕型機甲武士 被擊敗 | sheet | 一般敵人 | assets/enemies/lmech/die.png | 192×192×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| hmech_idle | 重型機甲武士 待機 | sheet | 一般敵人 | assets/enemies/hmech/idle.png | 256×256×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| hmech_move | 重型機甲武士 移動 | sheet | 一般敵人 | assets/enemies/hmech/move.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| hmech_windup | 重型機甲武士 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/hmech/windup.png | 256×256×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| hmech_attack | 重型機甲武士 攻擊 | sheet | 一般敵人 | assets/enemies/hmech/attack.png | 256×256×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| hmech_recover | 重型機甲武士 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/hmech/recover.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| hmech_hurt | 重型機甲武士 受擊 | sheet | 一般敵人 | assets/enemies/hmech/hurt.png | 256×256×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| hmech_die | 重型機甲武士 被擊敗 | sheet | 一般敵人 | assets/enemies/hmech/die.png | 256×256×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| sniper_idle | 狙擊機甲 待機 | sheet | 一般敵人 | assets/enemies/sniper/idle.png | 224×224×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| sniper_move | 狙擊機甲 移動 | sheet | 一般敵人 | assets/enemies/sniper/move.png | 224×224×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| sniper_windup | 狙擊機甲 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/sniper/windup.png | 224×224×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| sniper_attack | 狙擊機甲 攻擊 | sheet | 一般敵人 | assets/enemies/sniper/attack.png | 224×224×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| sniper_recover | 狙擊機甲 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/sniper/recover.png | 224×224×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| sniper_hurt | 狙擊機甲 受擊 | sheet | 一般敵人 | assets/enemies/sniper/hurt.png | 224×224×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| sniper_die | 狙擊機甲 被擊敗 | sheet | 一般敵人 | assets/enemies/sniper/die.png | 224×224×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| stealth_idle | 隱形機甲 待機 | sheet | 一般敵人 | assets/enemies/stealth/idle.png | 192×192×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| stealth_move | 隱形機甲 移動 | sheet | 一般敵人 | assets/enemies/stealth/move.png | 192×192×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| stealth_windup | 隱形機甲 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/stealth/windup.png | 192×192×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| stealth_attack | 隱形機甲 攻擊 | sheet | 一般敵人 | assets/enemies/stealth/attack.png | 192×192×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| stealth_recover | 隱形機甲 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/stealth/recover.png | 192×192×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| stealth_hurt | 隱形機甲 受擊 | sheet | 一般敵人 | assets/enemies/stealth/hurt.png | 192×192×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| stealth_die | 隱形機甲 被擊敗 | sheet | 一般敵人 | assets/enemies/stealth/die.png | 192×192×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| elite_idle | 精英星際守衛 待機 | sheet | 一般敵人 | assets/enemies/elite/idle.png | 224×224×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| elite_move | 精英星際守衛 移動 | sheet | 一般敵人 | assets/enemies/elite/move.png | 224×224×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| elite_windup | 精英星際守衛 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/elite/windup.png | 224×224×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| elite_attack | 精英星際守衛 攻擊 | sheet | 一般敵人 | assets/enemies/elite/attack.png | 224×224×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| elite_recover | 精英星際守衛 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/elite/recover.png | 224×224×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| elite_hurt | 精英星際守衛 受擊 | sheet | 一般敵人 | assets/enemies/elite/hurt.png | 224×224×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| elite_die | 精英星際守衛 被擊敗 | sheet | 一般敵人 | assets/enemies/elite/die.png | 224×224×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-
-## 5. 關卡守衛（0/49）
+## 4. 一般敵人（84/84）
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| b1_idle | 重型宇宙爬行獸 待機 | sheet | 第 1 關守衛 | assets/bosses/b1/idle.png | 352×352×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b1_move | 重型宇宙爬行獸 移動 | sheet | 第 1 關守衛 | assets/bosses/b1/move.png | 352×352×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b1_windup | 重型宇宙爬行獸 攻擊預備（明確預警） | sheet | 第 1 關守衛 | assets/bosses/b1/windup.png | 352×352×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b1_attack | 重型宇宙爬行獸 攻擊 | sheet | 第 1 關守衛 | assets/bosses/b1/attack.png | 352×352×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b1_recover | 重型宇宙爬行獸 攻擊後破綻 | sheet | 第 1 關守衛 | assets/bosses/b1/recover.png | 352×352×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b1_die | 重型宇宙爬行獸 被擊敗 | sheet | 第 1 關守衛 | assets/bosses/b1/die.png | 352×352×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b1_stun | 重型宇宙爬行獸 暈眩、核心外露 | sheet | 第 1 關守衛 | assets/bosses/b1/stun.png | 352×352×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b2_idle | 鋼鐵機甲隊長 待機 | sheet | 第 2 關守衛 | assets/bosses/b2/idle.png | 288×288×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b2_move | 鋼鐵機甲隊長 移動 | sheet | 第 2 關守衛 | assets/bosses/b2/move.png | 288×288×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b2_windup | 鋼鐵機甲隊長 攻擊預備（明確預警） | sheet | 第 2 關守衛 | assets/bosses/b2/windup.png | 288×288×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b2_attack | 鋼鐵機甲隊長 攻擊 | sheet | 第 2 關守衛 | assets/bosses/b2/attack.png | 288×288×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b2_recover | 鋼鐵機甲隊長 攻擊後破綻 | sheet | 第 2 關守衛 | assets/bosses/b2/recover.png | 288×288×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b2_die | 鋼鐵機甲隊長 被擊敗 | sheet | 第 2 關守衛 | assets/bosses/b2/die.png | 288×288×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b2_stun | 鋼鐵機甲隊長 暈眩、核心外露 | sheet | 第 2 關守衛 | assets/bosses/b2/stun.png | 288×288×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b3_idle | 變異裝甲巨獸 待機 | sheet | 第 3 關守衛 | assets/bosses/b3/idle.png | 448×448×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b3_move | 變異裝甲巨獸 移動 | sheet | 第 3 關守衛 | assets/bosses/b3/move.png | 448×448×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b3_windup | 變異裝甲巨獸 攻擊預備（明確預警） | sheet | 第 3 關守衛 | assets/bosses/b3/windup.png | 448×448×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b3_attack | 變異裝甲巨獸 攻擊 | sheet | 第 3 關守衛 | assets/bosses/b3/attack.png | 448×448×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b3_recover | 變異裝甲巨獸 攻擊後破綻 | sheet | 第 3 關守衛 | assets/bosses/b3/recover.png | 448×448×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b3_die | 變異裝甲巨獸 被擊敗 | sheet | 第 3 關守衛 | assets/bosses/b3/die.png | 448×448×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b3_stun | 變異裝甲巨獸 暈眩、核心外露 | sheet | 第 3 關守衛 | assets/bosses/b3/stun.png | 448×448×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b4_idle | 零重力戰鬥機甲 待機 | sheet | 第 4 關守衛 | assets/bosses/b4/idle.png | 320×320×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b4_move | 零重力戰鬥機甲 移動 | sheet | 第 4 關守衛 | assets/bosses/b4/move.png | 320×320×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b4_windup | 零重力戰鬥機甲 攻擊預備（明確預警） | sheet | 第 4 關守衛 | assets/bosses/b4/windup.png | 320×320×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b4_attack | 零重力戰鬥機甲 攻擊 | sheet | 第 4 關守衛 | assets/bosses/b4/attack.png | 320×320×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b4_recover | 零重力戰鬥機甲 攻擊後破綻 | sheet | 第 4 關守衛 | assets/bosses/b4/recover.png | 320×320×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b4_die | 零重力戰鬥機甲 被擊敗 | sheet | 第 4 關守衛 | assets/bosses/b4/die.png | 320×320×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b4_stun | 零重力戰鬥機甲 暈眩、核心外露 | sheet | 第 4 關守衛 | assets/bosses/b4/stun.png | 320×320×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b5_idle | 雙核機甲將軍 待機 | sheet | 第 5 關守衛 | assets/bosses/b5/idle.png | 352×352×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b5_move | 雙核機甲將軍 移動 | sheet | 第 5 關守衛 | assets/bosses/b5/move.png | 352×352×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b5_windup | 雙核機甲將軍 攻擊預備（明確預警） | sheet | 第 5 關守衛 | assets/bosses/b5/windup.png | 352×352×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b5_attack | 雙核機甲將軍 攻擊 | sheet | 第 5 關守衛 | assets/bosses/b5/attack.png | 352×352×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b5_recover | 雙核機甲將軍 攻擊後破綻 | sheet | 第 5 關守衛 | assets/bosses/b5/recover.png | 352×352×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b5_die | 雙核機甲將軍 被擊敗 | sheet | 第 5 關守衛 | assets/bosses/b5/die.png | 352×352×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b5_stun | 雙核機甲將軍 暈眩、核心外露 | sheet | 第 5 關守衛 | assets/bosses/b5/stun.png | 352×352×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b6_idle | 異次元能量守護者 待機 | sheet | 第 6 關守衛 | assets/bosses/b6/idle.png | 288×288×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b6_move | 異次元能量守護者 移動 | sheet | 第 6 關守衛 | assets/bosses/b6/move.png | 288×288×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b6_windup | 異次元能量守護者 攻擊預備（明確預警） | sheet | 第 6 關守衛 | assets/bosses/b6/windup.png | 288×288×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b6_attack | 異次元能量守護者 攻擊 | sheet | 第 6 關守衛 | assets/bosses/b6/attack.png | 288×288×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b6_recover | 異次元能量守護者 攻擊後破綻 | sheet | 第 6 關守衛 | assets/bosses/b6/recover.png | 288×288×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b6_die | 異次元能量守護者 被擊敗 | sheet | 第 6 關守衛 | assets/bosses/b6/die.png | 288×288×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b6_stun | 異次元能量守護者 暈眩、核心外露 | sheet | 第 6 關守衛 | assets/bosses/b6/stun.png | 288×288×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b7_idle | 遠古巨型機甲 待機 | sheet | 第 7 關守衛 | assets/bosses/b7/idle.png | 512×512×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b7_move | 遠古巨型機甲 移動 | sheet | 第 7 關守衛 | assets/bosses/b7/move.png | 512×512×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b7_windup | 遠古巨型機甲 攻擊預備（明確預警） | sheet | 第 7 關守衛 | assets/bosses/b7/windup.png | 512×512×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b7_attack | 遠古巨型機甲 攻擊 | sheet | 第 7 關守衛 | assets/bosses/b7/attack.png | 512×512×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b7_recover | 遠古巨型機甲 攻擊後破綻 | sheet | 第 7 關守衛 | assets/bosses/b7/recover.png | 512×512×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b7_die | 遠古巨型機甲 被擊敗 | sheet | 第 7 關守衛 | assets/bosses/b7/die.png | 512×512×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| b7_stun | 遠古巨型機甲 暈眩、核心外露 | sheet | 第 7 關守衛 | assets/bosses/b7/stun.png | 512×512×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| crawler_idle | 宇宙爬行獸 待機 | sheet | 一般敵人 | assets/enemies/crawler/idle.png | 160×160×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| crawler_move | 宇宙爬行獸 移動 | sheet | 一般敵人 | assets/enemies/crawler/move.png | 160×160×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| crawler_windup | 宇宙爬行獸 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/crawler/windup.png | 160×160×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| crawler_attack | 宇宙爬行獸 攻擊 | sheet | 一般敵人 | assets/enemies/crawler/attack.png | 160×160×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| crawler_recover | 宇宙爬行獸 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/crawler/recover.png | 160×160×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| crawler_hurt | 宇宙爬行獸 受擊 | sheet | 一般敵人 | assets/enemies/crawler/hurt.png | 160×160×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| crawler_die | 宇宙爬行獸 被擊敗 | sheet | 一般敵人 | assets/enemies/crawler/die.png | 160×160×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| behemoth_idle | 裝甲巨獸 待機 | sheet | 一般敵人 | assets/enemies/behemoth/idle.png | 288×288×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| behemoth_move | 裝甲巨獸 移動 | sheet | 一般敵人 | assets/enemies/behemoth/move.png | 288×288×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| behemoth_windup | 裝甲巨獸 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/behemoth/windup.png | 288×288×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| behemoth_attack | 裝甲巨獸 攻擊 | sheet | 一般敵人 | assets/enemies/behemoth/attack.png | 288×288×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| behemoth_recover | 裝甲巨獸 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/behemoth/recover.png | 288×288×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| behemoth_hurt | 裝甲巨獸 受擊 | sheet | 一般敵人 | assets/enemies/behemoth/hurt.png | 288×288×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| behemoth_die | 裝甲巨獸 被擊敗 | sheet | 一般敵人 | assets/enemies/behemoth/die.png | 288×288×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| flyer_idle | 電漿飛行獸 待機 | sheet | 一般敵人 | assets/enemies/flyer/idle.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| flyer_move | 電漿飛行獸 移動 | sheet | 一般敵人 | assets/enemies/flyer/move.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| flyer_windup | 電漿飛行獸 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/flyer/windup.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| flyer_attack | 電漿飛行獸 攻擊 | sheet | 一般敵人 | assets/enemies/flyer/attack.png | 128×128×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| flyer_recover | 電漿飛行獸 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/flyer/recover.png | 128×128×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| flyer_hurt | 電漿飛行獸 受擊 | sheet | 一般敵人 | assets/enemies/flyer/hurt.png | 128×128×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| flyer_die | 電漿飛行獸 被擊敗 | sheet | 一般敵人 | assets/enemies/flyer/die.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| parasite_idle | 寄生異形 待機 | sheet | 一般敵人 | assets/enemies/parasite/idle.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| parasite_move | 寄生異形 移動 | sheet | 一般敵人 | assets/enemies/parasite/move.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| parasite_windup | 寄生異形 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/parasite/windup.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| parasite_attack | 寄生異形 攻擊 | sheet | 一般敵人 | assets/enemies/parasite/attack.png | 128×128×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| parasite_recover | 寄生異形 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/parasite/recover.png | 128×128×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| parasite_hurt | 寄生異形 受擊 | sheet | 一般敵人 | assets/enemies/parasite/hurt.png | 128×128×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| parasite_die | 寄生異形 被擊敗 | sheet | 一般敵人 | assets/enemies/parasite/die.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| jelly_idle | 能源水母 待機 | sheet | 一般敵人 | assets/enemies/jelly/idle.png | 160×160×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| jelly_move | 能源水母 移動 | sheet | 一般敵人 | assets/enemies/jelly/move.png | 160×160×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| jelly_windup | 能源水母 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/jelly/windup.png | 160×160×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| jelly_attack | 能源水母 攻擊 | sheet | 一般敵人 | assets/enemies/jelly/attack.png | 160×160×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| jelly_recover | 能源水母 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/jelly/recover.png | 160×160×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| jelly_hurt | 能源水母 受擊 | sheet | 一般敵人 | assets/enemies/jelly/hurt.png | 160×160×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| jelly_die | 能源水母 被擊敗 | sheet | 一般敵人 | assets/enemies/jelly/die.png | 160×160×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scout_idle | 偵察機器人 待機 | sheet | 一般敵人 | assets/enemies/scout/idle.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scout_move | 偵察機器人 移動 | sheet | 一般敵人 | assets/enemies/scout/move.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scout_windup | 偵察機器人 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/scout/windup.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scout_attack | 偵察機器人 攻擊 | sheet | 一般敵人 | assets/enemies/scout/attack.png | 128×128×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scout_recover | 偵察機器人 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/scout/recover.png | 128×128×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scout_hurt | 偵察機器人 受擊 | sheet | 一般敵人 | assets/enemies/scout/hurt.png | 128×128×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scout_die | 偵察機器人 被擊敗 | sheet | 一般敵人 | assets/enemies/scout/die.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| turret_idle | 自動防禦砲台 待機 | sheet | 一般敵人 | assets/enemies/turret/idle.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| turret_move | 自動防禦砲台 移動 | sheet | 一般敵人 | assets/enemies/turret/move.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| turret_windup | 自動防禦砲台 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/turret/windup.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| turret_attack | 自動防禦砲台 攻擊 | sheet | 一般敵人 | assets/enemies/turret/attack.png | 128×128×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| turret_recover | 自動防禦砲台 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/turret/recover.png | 128×128×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| turret_hurt | 自動防禦砲台 受擊 | sheet | 一般敵人 | assets/enemies/turret/hurt.png | 128×128×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| turret_die | 自動防禦砲台 被擊敗 | sheet | 一般敵人 | assets/enemies/turret/die.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| lmech_idle | 輕型機甲武士 待機 | sheet | 一般敵人 | assets/enemies/lmech/idle.png | 192×192×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| lmech_move | 輕型機甲武士 移動 | sheet | 一般敵人 | assets/enemies/lmech/move.png | 192×192×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| lmech_windup | 輕型機甲武士 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/lmech/windup.png | 192×192×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| lmech_attack | 輕型機甲武士 攻擊 | sheet | 一般敵人 | assets/enemies/lmech/attack.png | 192×192×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| lmech_recover | 輕型機甲武士 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/lmech/recover.png | 192×192×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| lmech_hurt | 輕型機甲武士 受擊 | sheet | 一般敵人 | assets/enemies/lmech/hurt.png | 192×192×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| lmech_die | 輕型機甲武士 被擊敗 | sheet | 一般敵人 | assets/enemies/lmech/die.png | 192×192×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| hmech_idle | 重型機甲武士 待機 | sheet | 一般敵人 | assets/enemies/hmech/idle.png | 256×256×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| hmech_move | 重型機甲武士 移動 | sheet | 一般敵人 | assets/enemies/hmech/move.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| hmech_windup | 重型機甲武士 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/hmech/windup.png | 256×256×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| hmech_attack | 重型機甲武士 攻擊 | sheet | 一般敵人 | assets/enemies/hmech/attack.png | 256×256×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| hmech_recover | 重型機甲武士 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/hmech/recover.png | 256×256×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| hmech_hurt | 重型機甲武士 受擊 | sheet | 一般敵人 | assets/enemies/hmech/hurt.png | 256×256×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| hmech_die | 重型機甲武士 被擊敗 | sheet | 一般敵人 | assets/enemies/hmech/die.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| sniper_idle | 狙擊機甲 待機 | sheet | 一般敵人 | assets/enemies/sniper/idle.png | 224×224×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| sniper_move | 狙擊機甲 移動 | sheet | 一般敵人 | assets/enemies/sniper/move.png | 224×224×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| sniper_windup | 狙擊機甲 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/sniper/windup.png | 224×224×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| sniper_attack | 狙擊機甲 攻擊 | sheet | 一般敵人 | assets/enemies/sniper/attack.png | 224×224×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| sniper_recover | 狙擊機甲 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/sniper/recover.png | 224×224×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| sniper_hurt | 狙擊機甲 受擊 | sheet | 一般敵人 | assets/enemies/sniper/hurt.png | 224×224×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| sniper_die | 狙擊機甲 被擊敗 | sheet | 一般敵人 | assets/enemies/sniper/die.png | 224×224×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| stealth_idle | 隱形機甲 待機 | sheet | 一般敵人 | assets/enemies/stealth/idle.png | 192×192×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| stealth_move | 隱形機甲 移動 | sheet | 一般敵人 | assets/enemies/stealth/move.png | 192×192×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| stealth_windup | 隱形機甲 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/stealth/windup.png | 192×192×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| stealth_attack | 隱形機甲 攻擊 | sheet | 一般敵人 | assets/enemies/stealth/attack.png | 192×192×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| stealth_recover | 隱形機甲 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/stealth/recover.png | 192×192×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| stealth_hurt | 隱形機甲 受擊 | sheet | 一般敵人 | assets/enemies/stealth/hurt.png | 192×192×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| stealth_die | 隱形機甲 被擊敗 | sheet | 一般敵人 | assets/enemies/stealth/die.png | 192×192×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| elite_idle | 精英星際守衛 待機 | sheet | 一般敵人 | assets/enemies/elite/idle.png | 224×224×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| elite_move | 精英星際守衛 移動 | sheet | 一般敵人 | assets/enemies/elite/move.png | 224×224×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| elite_windup | 精英星際守衛 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/elite/windup.png | 224×224×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| elite_attack | 精英星際守衛 攻擊 | sheet | 一般敵人 | assets/enemies/elite/attack.png | 224×224×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| elite_recover | 精英星際守衛 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/elite/recover.png | 224×224×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| elite_hurt | 精英星際守衛 受擊 | sheet | 一般敵人 | assets/enemies/elite/hurt.png | 224×224×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| elite_die | 精英星際守衛 被擊敗 | sheet | 一般敵人 | assets/enemies/elite/die.png | 224×224×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 
-## 6. 場景與圖塊（0/32）
-
-| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| bg_landing_0 | 破碎的降落區 遠景 | bg | 第 1 關 | assets/environments/level01/far.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_landing_1 | 破碎的降落區 中景 | bg | 第 1 關 | assets/environments/level01/mid.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_landing_2 | 破碎的降落區 前景 | bg | 第 1 關 | assets/environments/level01/near.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| tiles_landing | 破碎的降落區 地形圖塊 | tiles | 第 1 關 | assets/tilesets/landing.png | 96×96×16 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_corridor_0 | 鋼鐵防禦走廊 遠景 | bg | 第 2 關 | assets/environments/level02/far.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_corridor_1 | 鋼鐵防禦走廊 中景 | bg | 第 2 關 | assets/environments/level02/mid.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_corridor_2 | 鋼鐵防禦走廊 前景 | bg | 第 2 關 | assets/environments/level02/near.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| tiles_corridor | 鋼鐵防禦走廊 地形圖塊 | tiles | 第 2 關 | assets/tilesets/corridor.png | 96×96×16 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_biolab_0 | 失控的生物研究中心 遠景 | bg | 第 3 關 | assets/environments/level03/far.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_biolab_1 | 失控的生物研究中心 中景 | bg | 第 3 關 | assets/environments/level03/mid.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_biolab_2 | 失控的生物研究中心 前景 | bg | 第 3 關 | assets/environments/level03/near.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| tiles_biolab | 失控的生物研究中心 地形圖塊 | tiles | 第 3 關 | assets/tilesets/biolab.png | 96×96×16 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_reactor_0 | 零重力能源區 遠景 | bg | 第 4 關 | assets/environments/level04/far.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_reactor_1 | 零重力能源區 中景 | bg | 第 4 關 | assets/environments/level04/mid.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_reactor_2 | 零重力能源區 前景 | bg | 第 4 關 | assets/environments/level04/near.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| tiles_reactor | 零重力能源區 地形圖塊 | tiles | 第 4 關 | assets/tilesets/reactor.png | 96×96×16 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_armory_0 | 機甲軍團要塞 遠景 | bg | 第 5 關 | assets/environments/level05/far.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_armory_1 | 機甲軍團要塞 中景 | bg | 第 5 關 | assets/environments/level05/mid.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_armory_2 | 機甲軍團要塞 前景 | bg | 第 5 關 | assets/environments/level05/near.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| tiles_armory | 機甲軍團要塞 地形圖塊 | tiles | 第 5 關 | assets/tilesets/armory.png | 96×96×16 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_dimension_0 | 異次元空間 遠景 | bg | 第 6 關 | assets/environments/level06/far.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_dimension_1 | 異次元空間 中景 | bg | 第 6 關 | assets/environments/level06/mid.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_dimension_2 | 異次元空間 前景 | bg | 第 6 關 | assets/environments/level06/near.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| tiles_dimension | 異次元空間 地形圖塊 | tiles | 第 6 關 | assets/tilesets/dimension.png | 96×96×16 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_temple_0 | 遠古文明核心 遠景 | bg | 第 7 關 | assets/environments/level07/far.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_temple_1 | 遠古文明核心 中景 | bg | 第 7 關 | assets/environments/level07/mid.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_temple_2 | 遠古文明核心 前景 | bg | 第 7 關 | assets/environments/level07/near.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| tiles_temple | 遠古文明核心 地形圖塊 | tiles | 第 7 關 | assets/tilesets/temple.png | 96×96×16 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_sanctum_0 | 最終神殿 遠景 | bg | 第 8 關 | assets/environments/level08/far.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_sanctum_1 | 最終神殿 中景 | bg | 第 8 關 | assets/environments/level08/mid.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bg_sanctum_2 | 最終神殿 前景 | bg | 第 8 關 | assets/environments/level08/near.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| tiles_sanctum | 最終神殿 地形圖塊 | tiles | 第 8 關 | assets/tilesets/sanctum.png | 96×96×16 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-
-## 7. 機關、道具與特效（0/52）
+## 5. 關卡守衛（49/49）
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| prop_terminal | 全息電腦終端機 | image | 機關與設備 | assets/puzzles/terminal.png | 96×112 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_holo | 全息投影基座 | image | 機關與設備 | assets/puzzles/holo.png | 96×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_chest | 科技寶箱（關閉） | image | 機關與設備 | assets/puzzles/chest.png | 104×80 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_chestOpen | 科技寶箱（開啟） | image | 機關與設備 | assets/puzzles/chestOpen.png | 104×80 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_checkpoint | 檢查點能量柱（未啟動） | image | 機關與設備 | assets/puzzles/checkpoint.png | 96×176 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_checkpointOn | 檢查點能量柱（啟動） | image | 機關與設備 | assets/puzzles/checkpointOn.png | 96×176 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_station | 裝備強化站 | image | 機關與設備 | assets/puzzles/station.png | 192×192 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_console | 謎題控制台（待解） | image | 機關與設備 | assets/puzzles/console.png | 128×144 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_consoleOn | 謎題控制台（完成） | image | 機關與設備 | assets/puzzles/consoleOn.png | 128×144 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_switch | 大型拉桿開關 | image | 機關與設備 | assets/puzzles/switch.png | 80×112 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_switchOn | 大型拉桿開關（已啟動） | image | 機關與設備 | assets/puzzles/switchOn.png | 80×112 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_timer | 限時啟動裝置 | image | 機關與設備 | assets/puzzles/timer.png | 96×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_battery | 可搬運能源電池 | image | 機關與設備 | assets/puzzles/battery.png | 72×88 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_socket | 電池插槽 | image | 機關與設備 | assets/puzzles/socket.png | 112×144 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_socketOn | 電池插槽（已安裝） | image | 機關與設備 | assets/puzzles/socketOn.png | 112×144 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_gravity | 重力切換柱核心 | image | 機關與設備 | assets/puzzles/gravity.png | 112×160 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_phase | 相位切換柱核心 | image | 機關與設備 | assets/puzzles/phase.png | 112×160 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_supply | 補給箱 | image | 道具 | assets/items/supply.png | 80×72 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_camera | 監控鏡頭 | image | 機關與設備 | assets/puzzles/camera.png | 96×80 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_hackturret | 可駭入砲台 | image | 機關與設備 | assets/puzzles/hackturret.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_exit | 關卡出口傳送門 | image | 機關與設備 | assets/puzzles/exit.png | 208×256 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_card | 特殊通行卡 | image | 道具 | assets/items/card.png | 64×56 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_core | 永恆星核 | image | 機關與設備 | assets/puzzles/core.png | 256×256 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_plat | 移動平台 | image | 機關與設備 | assets/puzzles/plat.png | 192×48 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_wreck | 墜毀的晨星號 | image | 機關與設備 | assets/puzzles/wreck.png | 760×340 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_tank | 生物培養槽 | image | 機關與設備 | assets/puzzles/tank.png | 160×288 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_tankBroken | 破裂培養槽 | image | 機關與設備 | assets/puzzles/tankBroken.png | 160×288 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_plant0 | 赤三角發光植物 | image | 機關與設備 | assets/puzzles/plant0.png | 128×176 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_plant1 | 蒼圓發光植物 | image | 機關與設備 | assets/puzzles/plant1.png | 128×176 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_plant2 | 翠方塊發光植物 | image | 機關與設備 | assets/puzzles/plant2.png | 128×176 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_plant4 | 紫星發光植物 | image | 機關與設備 | assets/puzzles/plant4.png | 128×176 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_reactor | 反應爐分流塔 | image | 機關與設備 | assets/puzzles/reactor.png | 320×360 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_prism | 異次元稜鏡 | image | 機關與設備 | assets/puzzles/prism.png | 200×260 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_statue | 先行者守護者雕像 | image | 機關與設備 | assets/puzzles/statue.png | 260×420 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_crystal | 能源晶石 | image | 道具 | assets/items/crystal.png | 36×36 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_hp | 生命恢復裝置 | image | 道具 | assets/items/hp.png | 44×44 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_ep | 能量恢復裝置 | image | 道具 | assets/items/ep.png | 44×44 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_part | 科技材料 | image | 道具 | assets/items/part.png | 44×44 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_drone | 諾瓦的戰鬥無人機 | image | 機關與設備 | assets/puzzles/drone.png | 72×56 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| prop_trap | 凱洛的電磁陷阱 | image | 機關與設備 | assets/puzzles/trap.png | 96×40 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| fx_bolt | 電漿彈 | image | 戰鬥特效 | assets/effects/bolt.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| fx_rail | 磁軌彈 | image | 戰鬥特效 | assets/effects/rail.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| fx_orb | 追蹤能源彈 | image | 戰鬥特效 | assets/effects/orb.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| fx_pulse | 脈衝彈 | image | 戰鬥特效 | assets/effects/pulse.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| b1_idle | 重型宇宙爬行獸 待機 | sheet | 第 1 關守衛 | assets/bosses/b1/idle.png | 352×352×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b1_move | 重型宇宙爬行獸 移動 | sheet | 第 1 關守衛 | assets/bosses/b1/move.png | 352×352×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b1_windup | 重型宇宙爬行獸 攻擊預備（明確預警） | sheet | 第 1 關守衛 | assets/bosses/b1/windup.png | 352×352×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b1_attack | 重型宇宙爬行獸 攻擊 | sheet | 第 1 關守衛 | assets/bosses/b1/attack.png | 352×352×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b1_recover | 重型宇宙爬行獸 攻擊後破綻 | sheet | 第 1 關守衛 | assets/bosses/b1/recover.png | 352×352×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b1_die | 重型宇宙爬行獸 被擊敗 | sheet | 第 1 關守衛 | assets/bosses/b1/die.png | 352×352×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b1_stun | 重型宇宙爬行獸 暈眩、核心外露 | sheet | 第 1 關守衛 | assets/bosses/b1/stun.png | 352×352×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b2_idle | 鋼鐵機甲隊長 待機 | sheet | 第 2 關守衛 | assets/bosses/b2/idle.png | 288×288×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b2_move | 鋼鐵機甲隊長 移動 | sheet | 第 2 關守衛 | assets/bosses/b2/move.png | 288×288×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b2_windup | 鋼鐵機甲隊長 攻擊預備（明確預警） | sheet | 第 2 關守衛 | assets/bosses/b2/windup.png | 288×288×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b2_attack | 鋼鐵機甲隊長 攻擊 | sheet | 第 2 關守衛 | assets/bosses/b2/attack.png | 288×288×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b2_recover | 鋼鐵機甲隊長 攻擊後破綻 | sheet | 第 2 關守衛 | assets/bosses/b2/recover.png | 288×288×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b2_die | 鋼鐵機甲隊長 被擊敗 | sheet | 第 2 關守衛 | assets/bosses/b2/die.png | 288×288×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b2_stun | 鋼鐵機甲隊長 暈眩、核心外露 | sheet | 第 2 關守衛 | assets/bosses/b2/stun.png | 288×288×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b3_idle | 變異裝甲巨獸 待機 | sheet | 第 3 關守衛 | assets/bosses/b3/idle.png | 448×448×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b3_move | 變異裝甲巨獸 移動 | sheet | 第 3 關守衛 | assets/bosses/b3/move.png | 448×448×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b3_windup | 變異裝甲巨獸 攻擊預備（明確預警） | sheet | 第 3 關守衛 | assets/bosses/b3/windup.png | 448×448×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b3_attack | 變異裝甲巨獸 攻擊 | sheet | 第 3 關守衛 | assets/bosses/b3/attack.png | 448×448×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b3_recover | 變異裝甲巨獸 攻擊後破綻 | sheet | 第 3 關守衛 | assets/bosses/b3/recover.png | 448×448×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b3_die | 變異裝甲巨獸 被擊敗 | sheet | 第 3 關守衛 | assets/bosses/b3/die.png | 448×448×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b3_stun | 變異裝甲巨獸 暈眩、核心外露 | sheet | 第 3 關守衛 | assets/bosses/b3/stun.png | 448×448×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b4_idle | 零重力戰鬥機甲 待機 | sheet | 第 4 關守衛 | assets/bosses/b4/idle.png | 320×320×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b4_move | 零重力戰鬥機甲 移動 | sheet | 第 4 關守衛 | assets/bosses/b4/move.png | 320×320×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b4_windup | 零重力戰鬥機甲 攻擊預備（明確預警） | sheet | 第 4 關守衛 | assets/bosses/b4/windup.png | 320×320×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b4_attack | 零重力戰鬥機甲 攻擊 | sheet | 第 4 關守衛 | assets/bosses/b4/attack.png | 320×320×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b4_recover | 零重力戰鬥機甲 攻擊後破綻 | sheet | 第 4 關守衛 | assets/bosses/b4/recover.png | 320×320×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b4_die | 零重力戰鬥機甲 被擊敗 | sheet | 第 4 關守衛 | assets/bosses/b4/die.png | 320×320×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b4_stun | 零重力戰鬥機甲 暈眩、核心外露 | sheet | 第 4 關守衛 | assets/bosses/b4/stun.png | 320×320×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b5_idle | 雙核機甲將軍 待機 | sheet | 第 5 關守衛 | assets/bosses/b5/idle.png | 352×352×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b5_move | 雙核機甲將軍 移動 | sheet | 第 5 關守衛 | assets/bosses/b5/move.png | 352×352×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b5_windup | 雙核機甲將軍 攻擊預備（明確預警） | sheet | 第 5 關守衛 | assets/bosses/b5/windup.png | 352×352×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b5_attack | 雙核機甲將軍 攻擊 | sheet | 第 5 關守衛 | assets/bosses/b5/attack.png | 352×352×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b5_recover | 雙核機甲將軍 攻擊後破綻 | sheet | 第 5 關守衛 | assets/bosses/b5/recover.png | 352×352×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b5_die | 雙核機甲將軍 被擊敗 | sheet | 第 5 關守衛 | assets/bosses/b5/die.png | 352×352×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b5_stun | 雙核機甲將軍 暈眩、核心外露 | sheet | 第 5 關守衛 | assets/bosses/b5/stun.png | 352×352×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b6_idle | 異次元能量守護者 待機 | sheet | 第 6 關守衛 | assets/bosses/b6/idle.png | 288×288×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b6_move | 異次元能量守護者 移動 | sheet | 第 6 關守衛 | assets/bosses/b6/move.png | 288×288×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b6_windup | 異次元能量守護者 攻擊預備（明確預警） | sheet | 第 6 關守衛 | assets/bosses/b6/windup.png | 288×288×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b6_attack | 異次元能量守護者 攻擊 | sheet | 第 6 關守衛 | assets/bosses/b6/attack.png | 288×288×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b6_recover | 異次元能量守護者 攻擊後破綻 | sheet | 第 6 關守衛 | assets/bosses/b6/recover.png | 288×288×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b6_die | 異次元能量守護者 被擊敗 | sheet | 第 6 關守衛 | assets/bosses/b6/die.png | 288×288×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b6_stun | 異次元能量守護者 暈眩、核心外露 | sheet | 第 6 關守衛 | assets/bosses/b6/stun.png | 288×288×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b7_idle | 遠古巨型機甲 待機 | sheet | 第 7 關守衛 | assets/bosses/b7/idle.png | 512×512×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b7_move | 遠古巨型機甲 移動 | sheet | 第 7 關守衛 | assets/bosses/b7/move.png | 512×512×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b7_windup | 遠古巨型機甲 攻擊預備（明確預警） | sheet | 第 7 關守衛 | assets/bosses/b7/windup.png | 512×512×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b7_attack | 遠古巨型機甲 攻擊 | sheet | 第 7 關守衛 | assets/bosses/b7/attack.png | 512×512×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b7_recover | 遠古巨型機甲 攻擊後破綻 | sheet | 第 7 關守衛 | assets/bosses/b7/recover.png | 512×512×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b7_die | 遠古巨型機甲 被擊敗 | sheet | 第 7 關守衛 | assets/bosses/b7/die.png | 512×512×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b7_stun | 遠古巨型機甲 暈眩、核心外露 | sheet | 第 7 關守衛 | assets/bosses/b7/stun.png | 512×512×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+
+## 6. 場景與圖塊（32/32）
+
+| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| bg_landing_0 | 破碎的降落區 遠景 | bg | 第 1 關 | assets/environments/level01/far.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_landing_1 | 破碎的降落區 中景 | bg | 第 1 關 | assets/environments/level01/mid.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_landing_2 | 破碎的降落區 前景 | bg | 第 1 關 | assets/environments/level01/near.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| tiles_landing | 破碎的降落區 地形圖塊 | tiles | 第 1 關 | assets/tilesets/landing.png | 96×96×16 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_corridor_0 | 鋼鐵防禦走廊 遠景 | bg | 第 2 關 | assets/environments/level02/far.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_corridor_1 | 鋼鐵防禦走廊 中景 | bg | 第 2 關 | assets/environments/level02/mid.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_corridor_2 | 鋼鐵防禦走廊 前景 | bg | 第 2 關 | assets/environments/level02/near.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| tiles_corridor | 鋼鐵防禦走廊 地形圖塊 | tiles | 第 2 關 | assets/tilesets/corridor.png | 96×96×16 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_biolab_0 | 失控的生物研究中心 遠景 | bg | 第 3 關 | assets/environments/level03/far.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_biolab_1 | 失控的生物研究中心 中景 | bg | 第 3 關 | assets/environments/level03/mid.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_biolab_2 | 失控的生物研究中心 前景 | bg | 第 3 關 | assets/environments/level03/near.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| tiles_biolab | 失控的生物研究中心 地形圖塊 | tiles | 第 3 關 | assets/tilesets/biolab.png | 96×96×16 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_reactor_0 | 零重力能源區 遠景 | bg | 第 4 關 | assets/environments/level04/far.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_reactor_1 | 零重力能源區 中景 | bg | 第 4 關 | assets/environments/level04/mid.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_reactor_2 | 零重力能源區 前景 | bg | 第 4 關 | assets/environments/level04/near.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| tiles_reactor | 零重力能源區 地形圖塊 | tiles | 第 4 關 | assets/tilesets/reactor.png | 96×96×16 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_armory_0 | 機甲軍團要塞 遠景 | bg | 第 5 關 | assets/environments/level05/far.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_armory_1 | 機甲軍團要塞 中景 | bg | 第 5 關 | assets/environments/level05/mid.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_armory_2 | 機甲軍團要塞 前景 | bg | 第 5 關 | assets/environments/level05/near.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| tiles_armory | 機甲軍團要塞 地形圖塊 | tiles | 第 5 關 | assets/tilesets/armory.png | 96×96×16 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_dimension_0 | 異次元空間 遠景 | bg | 第 6 關 | assets/environments/level06/far.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_dimension_1 | 異次元空間 中景 | bg | 第 6 關 | assets/environments/level06/mid.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_dimension_2 | 異次元空間 前景 | bg | 第 6 關 | assets/environments/level06/near.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| tiles_dimension | 異次元空間 地形圖塊 | tiles | 第 6 關 | assets/tilesets/dimension.png | 96×96×16 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_temple_0 | 遠古文明核心 遠景 | bg | 第 7 關 | assets/environments/level07/far.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_temple_1 | 遠古文明核心 中景 | bg | 第 7 關 | assets/environments/level07/mid.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_temple_2 | 遠古文明核心 前景 | bg | 第 7 關 | assets/environments/level07/near.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| tiles_temple | 遠古文明核心 地形圖塊 | tiles | 第 7 關 | assets/tilesets/temple.png | 96×96×16 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_sanctum_0 | 最終神殿 遠景 | bg | 第 8 關 | assets/environments/level08/far.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_sanctum_1 | 最終神殿 中景 | bg | 第 8 關 | assets/environments/level08/mid.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bg_sanctum_2 | 最終神殿 前景 | bg | 第 8 關 | assets/environments/level08/near.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| tiles_sanctum | 最終神殿 地形圖塊 | tiles | 第 8 關 | assets/tilesets/sanctum.png | 96×96×16 | PNG | 完成 | 無 | 通過 | 是 |  |
+
+## 7. 機關、道具與特效（44/52）
+
+| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| prop_terminal | 全息電腦終端機 | image | 機關與設備 | assets/puzzles/terminal.png | 96×112 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_holo | 全息投影基座 | image | 機關與設備 | assets/puzzles/holo.png | 96×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_chest | 科技寶箱（關閉） | image | 機關與設備 | assets/puzzles/chest.png | 104×80 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_chestOpen | 科技寶箱（開啟） | image | 機關與設備 | assets/puzzles/chestOpen.png | 104×80 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_checkpoint | 檢查點能量柱（未啟動） | image | 機關與設備 | assets/puzzles/checkpoint.png | 96×176 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_checkpointOn | 檢查點能量柱（啟動） | image | 機關與設備 | assets/puzzles/checkpointOn.png | 96×176 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_station | 裝備強化站 | image | 機關與設備 | assets/puzzles/station.png | 192×192 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_console | 謎題控制台（待解） | image | 機關與設備 | assets/puzzles/console.png | 128×144 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_consoleOn | 謎題控制台（完成） | image | 機關與設備 | assets/puzzles/consoleOn.png | 128×144 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_switch | 大型拉桿開關 | image | 機關與設備 | assets/puzzles/switch.png | 80×112 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_switchOn | 大型拉桿開關（已啟動） | image | 機關與設備 | assets/puzzles/switchOn.png | 80×112 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_timer | 限時啟動裝置 | image | 機關與設備 | assets/puzzles/timer.png | 96×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_battery | 可搬運能源電池 | image | 機關與設備 | assets/puzzles/battery.png | 72×88 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_socket | 電池插槽 | image | 機關與設備 | assets/puzzles/socket.png | 112×144 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_socketOn | 電池插槽（已安裝） | image | 機關與設備 | assets/puzzles/socketOn.png | 112×144 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_gravity | 重力切換柱核心 | image | 機關與設備 | assets/puzzles/gravity.png | 112×160 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_phase | 相位切換柱核心 | image | 機關與設備 | assets/puzzles/phase.png | 112×160 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_supply | 補給箱 | image | 道具 | assets/items/supply.png | 80×72 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_camera | 監控鏡頭 | image | 機關與設備 | assets/puzzles/camera.png | 96×80 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_hackturret | 可駭入砲台 | image | 機關與設備 | assets/puzzles/hackturret.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_exit | 關卡出口傳送門 | image | 機關與設備 | assets/puzzles/exit.png | 208×256 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_card | 特殊通行卡 | image | 道具 | assets/items/card.png | 64×56 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_core | 永恆星核 | image | 機關與設備 | assets/puzzles/core.png | 256×256 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_plat | 移動平台 | image | 機關與設備 | assets/puzzles/plat.png | 192×48 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_wreck | 墜毀的晨星號 | image | 機關與設備 | assets/puzzles/wreck.png | 760×340 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_tank | 生物培養槽 | image | 機關與設備 | assets/puzzles/tank.png | 160×288 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_tankBroken | 破裂培養槽 | image | 機關與設備 | assets/puzzles/tankBroken.png | 160×288 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_plant0 | 赤三角發光植物 | image | 機關與設備 | assets/puzzles/plant0.png | 128×176 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_plant1 | 蒼圓發光植物 | image | 機關與設備 | assets/puzzles/plant1.png | 128×176 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_plant2 | 翠方塊發光植物 | image | 機關與設備 | assets/puzzles/plant2.png | 128×176 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_plant4 | 紫星發光植物 | image | 機關與設備 | assets/puzzles/plant4.png | 128×176 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_reactor | 反應爐分流塔 | image | 機關與設備 | assets/puzzles/reactor.png | 320×360 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_prism | 異次元稜鏡 | image | 機關與設備 | assets/puzzles/prism.png | 200×260 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_statue | 先行者守護者雕像 | image | 機關與設備 | assets/puzzles/statue.png | 260×420 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_crystal | 能源晶石 | image | 道具 | assets/items/crystal.png | 36×36 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_hp | 生命恢復裝置 | image | 道具 | assets/items/hp.png | 44×44 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_ep | 能量恢復裝置 | image | 道具 | assets/items/ep.png | 44×44 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_part | 科技材料 | image | 道具 | assets/items/part.png | 44×44 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_drone | 諾瓦的戰鬥無人機 | image | 機關與設備 | assets/puzzles/drone.png | 72×56 | PNG | 完成 | 無 | 通過 | 是 |  |
+| prop_trap | 凱洛的電磁陷阱 | image | 機關與設備 | assets/puzzles/trap.png | 96×40 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_bolt | 電漿彈 | image | 戰鬥特效 | assets/effects/bolt.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_rail | 磁軌彈 | image | 戰鬥特效 | assets/effects/rail.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_orb | 追蹤能源彈 | image | 戰鬥特效 | assets/effects/orb.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_pulse | 脈衝彈 | image | 戰鬥特效 | assets/effects/pulse.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_pulsewave | 寬幅脈衝波 | image | 戰鬥特效 | assets/effects/pulsewave.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 | fx_slashwave | 劍氣波 | image | 戰鬥特效 | assets/effects/slashwave.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 | fx_plasma | 敵方電漿彈 | image | 戰鬥特效 | assets/effects/plasma.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
