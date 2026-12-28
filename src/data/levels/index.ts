@@ -1,4 +1,5 @@
 import { T } from '../../config/constants';
+import { addExtras } from './extras';
 import { Builder, type LevelDef } from './schema';
 
 /** 升降機：3 格寬凹槽 + 平台，之後地面抬高 rise 格 */
@@ -12,10 +13,13 @@ function finale(b: Builder, L: string, boss: string, w: number, setup?: (s: numb
 
 function level1() {
   const b = new Builder(1, '破碎的降落區', '宇宙堡壘外部', 'landing', 'explore'); b.ceil = 0; b.gy = 17;
-  let s = b.g(26); b.startAt = { x: s + 4, y: 17 }; b.talk('L1.wake', s + 5).hint('h.move', s + 8, '移動：{left}／{right}　跳躍：{jump}').add('deco', 'L1.ship', s + 8, 0, { deco: 'wreck' });
-  b.add('terminal', 'L1.t1', s + 15, 0, { log: 'L1.a' }).goal('L1.t1', '確認飛船紀錄').hint('h.use', s + 13, '互動：靠近後按 {interact}'); b.props[b.props.length - 1].flag = 'L1.a';
-  b.up(1); s = b.g(7); b.hint('h.jump', s + 1, '按住跳躍可以跳得更高'); b.up(2); s = b.g(9); b.pit(3); s = b.g(16); b.hint('h.atk', s + 1, '普通攻擊：{attack}　重攻擊：{heavy}（按住可蓄力）　特殊技能：{skill}').e('crawler', s + 10); b.down(2);
-  s = b.g(24); b.hint('h.dash', s + 1, '閃避：{dash}（擊中前一刻閃避可觸發完美閃避）　防禦：{guard}').e('crawler', s + 9).e('crawler', s + 15).add('holo', 'L1.crew', s + 20, 0, { log: 'crew.1a' });
+  let s = b.g(26); b.startAt = { x: s + 4, y: 17 }; b.talk('L1.wake', s + 5).add('deco', 'L1.ship', s + 8, 0, { deco: 'wreck' });
+  b.add('terminal', 'L1.t1', s + 15, 0, { log: 'L1.a' }).goal('L1.t1', '確認飛船紀錄'); b.props[b.props.length - 1].flag = 'L1.a';
+  b.up(1); s = b.g(7); b.up(2); s = b.g(9); b.pit(3);
+  // 練習區：沒有敵人，拉桿開門後進入檢查點
+  s = b.g(22); b.add('switch', 'L1.tsw', s + 11, 0, { label: '開啟維修閘門' }).goal('L1.tsw', '啟動拉桿，打開維修閘門').door('L1.tgate', s + 15, ['L1.tsw']).add('checkpoint', 'L1.tcp', s + 19);
+  s = b.g(16); b.e('crawler', s + 10); b.down(2);
+  s = b.g(24); b.e('crawler', s + 9).e('crawler', s + 15).add('holo', 'L1.crew', s + 20, 0, { log: 'crew.1a' });
   b.add('checkpoint', 'L1.cp1', s + 22);
   s = b.g(20); b.hint('h.grate', s + 2, '地面的格柵可以按住 {down} 再按 {jump} 落下；有裂紋的牆能被擊碎').cellar('L1.sec', s + 4, 8); b.add('chest', 'L1.secC', s + 13, -5, { loot: 'm1', crystals: 40, parts: 2, secret: true }).add('terminal', 'L1.secT', s + 10, -5, { log: 'L1.s' });
   s = b.g(34); b.talk('L1.power', s + 2).p(s + 5, 2, 4).e('crawler', s + 16); b.p(s + 10, 4, 4); b.p(s + 15, 6, 5); b.add('battery', 'L1.batt', s + 17, 6, { flag: 'L1.power' }).e('flyer', s + 21); b.p(s + 21, 8, 4).add('chest', 'L1.ch1', s + 23, 8, { crystals: 35, parts: 2, loot: 'a1', optional: true });
@@ -52,7 +56,7 @@ function level3() {
   let s = b.g(24); b.startAt = { x: s + 3, y: 18 }; b.talk('L3.in', s + 5).add('terminal', 'L3.t1', s + 9, 0, { log: 'L3.a' }).e('parasite', s + 17);
   s = b.g(28); b.add('deco', 'L3.v1', s + 5, 0, { deco: 'tank' }).add('deco', 'L3.v2', s + 9, 0, { deco: 'tank' }).add('deco', 'L3.v3', s + 13, 0, { deco: 'tankBroken' }).e('flyer', s + 14).e('parasite', s + 22).p(s + 16, 3, 4).p(s + 21, 5, 4).add('chest', 'L3.ch1', s + 23, 5, { crystals: 45, parts: 2, loot: 'w3', optional: true });
   b.pit(3); s = b.g(20); b.add('checkpoint', 'L3.cp1', s + 2).add('console', 'L3.pow', s + 10, 0, { puzzle: { type: 'power', title: '實驗室緊急供電', brief: '備用電池容量有限。選擇要啟動的設備，使所有條件成立後閉合斷路器。', capacity: 14, devices: [{ id: 'gate', name: '隔離門控制', cost: 4 }, { id: 'filter', name: '空氣過濾', cost: 3 }, { id: 'tank', name: '培養槽維生', cost: 5 }, { id: 'light', name: '走道照明', cost: 2 }, { id: 'pump', name: '冷卻泵', cost: 3 }, { id: 'burn', name: '樣本焚化爐', cost: 6 }], rules: [{ k: 'need', id: 'gate' }, { k: 'requires', a: 'gate', b: 'pump' }, { k: 'atLeast', ids: ['tank', 'burn'], n: 1 }, { k: 'exclude', a: 'tank', b: 'burn' }, { k: 'atLeast', ids: ['filter', 'light'], n: 1 }], hints: ['先放入必須供電的項目，再計算剩餘容量。', '隔離門需要冷卻泵，兩者合計 7；剩下 7 單位。', '培養槽維生比焚化爐省 1 單位，正好留給走道照明。'] }, label: '調整實驗室供電' }).goal('L3.pow', '恢復實驗室供電').door('L3.d1', s + 16, ['L3.pow']);
-  s = b.g(34); b.arena('L3.ar1', s + 1, s + 32, [[['parasite', s + 12], ['parasite', s + 24], ['flyer', s + 20]], [['behemoth', s + 25], ['flyer', s + 10]]]).p(s + 9, 3, 4).p(s + 20, 3, 5).goal('L3.ar1', '壓制失控的實驗體');
+  s = b.g(34); b.arena('L3.ar1', s + 1, s + 32, [[['parasite', s + 12], ['bomber', s + 26], ['flyer', s + 20]], [['behemoth', s + 25], ['flyer', s + 10]]]).p(s + 9, 3, 4).p(s + 20, 3, 5).goal('L3.ar1', '壓制失控的實驗體');
   // 研究資料
   s = b.g(16); b.add('checkpoint', 'L3.cp2', s + 2).add('holo', 'L3.crew', s + 8, 0, { log: 'crew.2a' }).e('jelly', s + 12);
   b.up(2); s = b.g(16); b.add('terminal', 'L3.dA', s + 7, 0, { log: 'L3.b', flag: 'L3.dataA', label: '下載研究資料 A' }).e('jelly', s + 12); b.up(2); s = b.g(10); b.e('parasite', s + 6); b.pit(3); s = b.g(20); b.p(s + 3, 3, 4).p(s + 8, 5, 6).add('terminal', 'L3.dB', s + 11, 5, { log: 'L3.c', flag: 'L3.dataB', label: '下載研究資料 B' }).e('flyer', s + 15).attic('L3.sec', s + 14, 5, 7); b.add('chest', 'L3.secC', s + 18, 5, { loot: 'a2', crystals: 60, parts: 3, secret: true }).add('terminal', 'L3.secT', s + 16, 5, { log: 'L3.s' });
@@ -61,7 +65,7 @@ function level3() {
   // 發光植物
   s = b.g(30); b.talk('L3.plant', s + 2).add('deco', 'L3.p1', s + 6, 0, { deco: 'plant4' }).add('deco', 'L3.p2', s + 11, 0, { deco: 'plant2' }).add('deco', 'L3.p3', s + 16, 0, { deco: 'plant1' }).add('deco', 'L3.p4', s + 21, 0, { deco: 'plant0' }).add('terminal', 'L3.t2', s + 13, 0, { log: 'L3.d' }).e('parasite', s + 18);
   b.add('console', 'L3.seq', s + 24, 0, { puzzle: { type: 'sequence', title: '孢子抑制序列', brief: '依照植物發光的順序觸發抑制器。', answer: [4, 2, 1, 0], hints: ['研究員的筆記記載了植物發光的規律。', '走廊上的植物由入口向內排列，正是發光的順序。', '依序為：★ 紫星、■ 翠方塊、● 蒼圓、▲ 赤三角。'] }, label: '輸入抑制序列' }).goal('L3.seq', '以植物發光順序解除孢子封鎖').door('L3.d3', s + 28, ['L3.seq']);
-  s = b.g(24); b.add('checkpoint', 'L3.cp3', s + 2).e('behemoth', s + 14).e('jelly', s + 19).add('supply', 'L3.sup1', s + 6, 0, { loot: 'shield' });
+  s = b.g(24); b.add('checkpoint', 'L3.cp3', s + 2).e('behemoth', s + 14).e('bomber', s + 18).e('jelly', s + 21).add('supply', 'L3.sup1', s + 6, 0, { loot: 'shield' });
   finale(b, 'L3', 'b3', 38, (a) => b.p(a + 8, 3, 4).p(a + 17, 3, 4).p(a + 26, 3, 4)); return b.build();
 }
 
@@ -93,7 +97,7 @@ function level5() {
   let s = b.g(24); b.startAt = { x: s + 3, y: 18 }; b.talk('L5.in', s + 5).add('terminal', 'L5.t1', s + 10, 0, { log: 'L5.a' }).e('lmech', s + 19);
   s = b.g(34); b.e('lmech', s + 10).e('hmech', s + 16).e('sniper', s + 30, 0).block(s + 21, 2, 2).p(s + 5, 3, 4);
   s = b.g(8); b.add('checkpoint', 'L5.cp1', s + 3).add('supply', 'L5.sup1', s + 6, 0, { loot: 'heal' });
-  s = b.g(36); b.talk('L5.hack', s).arena('L5.ar1', s + 1, s + 34, [[['lmech', s + 22], ['lmech', s + 27]], [['hmech', s + 26], ['sniper', s + 31]], [['stealth', s + 10], ['lmech', s + 25]]]).add('hackturret', 'L5.ht1', s + 13).add('hackturret', 'L5.ht2', s + 22).block(s + 17, 2, 2).goal('L5.ar1', '突破第一封鎖區');
+  s = b.g(36); b.talk('L5.hack', s).arena('L5.ar1', s + 1, s + 34, [[['lmech', s + 22], ['lmech', s + 27]], [['hmech', s + 24], ['lmech', s + 28], ['medic', s + 31]], [['stealth', s + 10], ['lmech', s + 25]]]).add('hackturret', 'L5.ht1', s + 13).add('hackturret', 'L5.ht2', s + 22).block(s + 17, 2, 2).goal('L5.ar1', '突破第一封鎖區');
   // 輸送帶
   s = b.g(10); b.add('checkpoint', 'L5.cp2', s + 3).add('holo', 'L5.crew', s + 7, 0, { log: 'crew.3a' });
   s = b.g(16); for (let i = 2; i < 14; i++) b.set(s + i, b.gy, T.CONV_L); b.laser(s + 6, 0, 14, 0.9, 1.6, 0).laser(s + 11, 0, 14, 0.9, 1.6, 1.1);
@@ -103,7 +107,7 @@ function level5() {
   s = b.g(14); b.add('checkpoint', 'L5.cp3', s + 2).add('console', 'L5.belt', s + 9, 0, { puzzle: { type: 'sequence', title: '輸送帶排程', brief: '依零件組裝順序啟動輸送帶：先骨架，再動力，後裝甲，最後武裝。', answer: [2, 0, 1, 3], hints: ['第三份紀錄的末段記有零件代號。', '骨架是 ■，動力是 ▲。', '依序為 ■、▲、●、◆。'] }, label: '控制兵工廠輸送帶' }).goal('L5.belt', '啟動兵工廠輸送帶');
   s = b.pit(14, 6); b.groups.push({ flag: 'L5.belt', tiles: [...Array(5)].map((_, i) => ({ x: s + 1 + i, y: b.gy, t: T.CONV_R })).concat([...Array(5)].map((_, i) => ({ x: s + 8 + i, y: b.gy - 1, t: T.CONV_R }))) });
   s = b.g(14); b.cellar('L5.sec', s + 1, 8); b.add('card', 'L5.card', s + 7, -5, { label: '取得軍械庫通行卡', secret: true }).add('terminal', 'L5.secT', s + 10, -5, { log: 'L5.s' });
-  s = b.g(34); b.arena('L5.ar2', s + 1, s + 32, [[['hmech', s + 24], ['lmech', s + 12]], [['stealth', s + 8], ['stealth', s + 24], ['sniper', s + 29]], [['elite', s + 22]]]).add('hackturret', 'L5.ht3', s + 16).p(s + 7, 3, 4).p(s + 21, 3, 4).goal('L5.ar2', '擊退巡邏小隊');
+  s = b.g(34); b.arena('L5.ar2', s + 1, s + 32, [[['hmech', s + 24], ['lmech', s + 12], ['medic', s + 29]], [['stealth', s + 8], ['stealth', s + 24], ['sniper', s + 29]], [['elite', s + 22]]]).add('hackturret', 'L5.ht3', s + 16).p(s + 7, 3, 4).p(s + 21, 3, 4).goal('L5.ar2', '擊退巡邏小隊');
   s = b.g(22); b.add('checkpoint', 'L5.cp4', s + 2).add('switch', 'L5.reinf', s + 8, 0, { label: '關閉增援設備', dialogue: 'L5.reinf' }).goal('L5.reinf', '關閉敵人增援設備').add('chest', 'L5.vault', s + 14, 0, { loot: 'w4', crystals: 80, parts: 5, needs: ['L5.card'], label: '軍械庫保險櫃（需通行卡）', optional: true });
   s = b.g(16); b.add('console', 'L5.grid', s + 8, 0, { needs: ['L5.reinf'], puzzle: { type: 'power', title: '升降機供電', brief: '大型升降機需要大量電力。關閉增援後釋出的容量必須精準分配。', capacity: 20, devices: [{ id: 'lift', name: '大型升降機', cost: 9 }, { id: 'brake', name: '磁力煞車', cost: 4 }, { id: 'crane', name: '天車', cost: 5 }, { id: 'lamp', name: '警示系統', cost: 2 }, { id: 'forge', name: '鍛造爐', cost: 7 }, { id: 'cool', name: '冷卻迴路', cost: 5 }, { id: 'guard', name: '防護欄', cost: 3 }], rules: [{ k: 'need', id: 'lift' }, { k: 'requires', a: 'lift', b: 'brake' }, { k: 'atLeast', ids: ['crane', 'forge', 'cool'], n: 1 }, { k: 'exclude', a: 'crane', b: 'guard' }, { k: 'requires', a: 'cool', b: 'guard' }, { k: 'need', id: 'lamp' }], hints: ['升降機、磁力煞車與警示系統缺一不可，合計 15。', '剩餘 5 單位：鍛造爐裝不下，冷卻迴路又會牽動防護欄。', '選擇天車，並保持防護欄關閉。'] }, label: '分配升降機電力' }).goal('L5.grid', '為大型基地升降機供電');
   lift(b, 'L5.lift', 9, 'L5.grid'); s = b.g(20); b.e('elite', s + 13); b.down(5); s = b.g(10);
@@ -125,7 +129,7 @@ function level6() {
   s = b.g(24); b.add('deco', 'L6.prism', s + 6, 0, { deco: 'prism' }).add('console', 'L6.beam', s + 13, 0, { puzzle: { type: 'laser', title: '雙重光束', brief: '▲ 與 ● 兩道光束必須各自命中相同符號的接收器。', w: 7, h: 6, seed: 67, targets: 1, turns: 3, emitters: 2 }, label: '校準能源光束' }).goal('L6.beam', '連接兩道能源光束').door('L6.d1', s + 21, ['L6.beam']);
   // 重力反轉長廊
   s = b.g(10); b.add('checkpoint', 'L6.cp3', s + 3).add('holo', 'L6.e2', s + 7, 0, { log: 'crew.2b' }); const f = b.x; b.ceil = 8; s = b.g(7); b.add('gravity', 'L6.g1', s + 3, 0, { tall: 520 }); b.pit(11, 6); s = b.g(6); b.add('gravity', 'L6.g2', s + 3, 0, { tall: 520 }); const h = b.g(5); for (let i = 1; i < 4; i++) b.set(h + i, 7, T.HAZARD); s = b.g(6); b.add('gravity', 'L6.g3', s + 3, 0, { tall: 520 }); b.pit(9, 6); s = b.g(8); b.add('gravity', 'L6.g4', s + 4, 0, { tall: 520 }).zone('flip', f, b.x); b.ceil = 0;
-  s = b.g(30); b.add('checkpoint', 'L6.cp4', s + 2).arena('L6.ar1', s + 5, s + 28, [[['stealth', s + 12], ['stealth', s + 23]], [['elite', s + 20], ['jelly', s + 14]]]).p(s + 13, 3, 6).goal('L6.ar1', '擊退折疊的回聲');
+  s = b.g(30); b.add('checkpoint', 'L6.cp4', s + 2).arena('L6.ar1', s + 5, s + 28, [[['stealth', s + 12], ['stealth', s + 23]], [['elite', s + 20], ['warden', s + 24]]]).p(s + 13, 3, 6).goal('L6.ar1', '擊退折疊的回聲');
   // 相位攀登
   s = b.g(26); b.add('phase', 'L6.p3', s + 3, 0, { tall: 700 }); const rows = [[7, 2, T.PHASE_A], [11, 5, T.PHASE_A], [16, 7, T.ONEWAY]] as const; for (const [x, hh, t] of rows) for (let i = 0; i < 4; i++) b.set(s + x + i, b.gy - hh, t); b.add('phase', 'L6.p4', s + 18, 7, { tall: 200 }); for (let i = 0; i < 4; i++) { b.set(s + 21 + i, b.gy - 9, T.PHASE_B); }
   b.solid(s + 25, 1, 1, 10); b.attic('L6.sec', s + 6, 9, 7); b.set(s + 6, b.gy - 9, T.SOLID); b.p(s + 3, 9, 3); b.p(s + 1, 6, 2); for (let i = 0; i < 3; i++) b.set(s + 1 + i, b.gy - 3, T.PHASE_B); b.add('chest', 'L6.secC', s + 10, 9, { loot: 's2', crystals: 90, parts: 5, secret: true, skin: 'gold' }).add('terminal', 'L6.secT', s + 8, 9, { log: 'L6.s' });
@@ -144,7 +148,7 @@ function level7() {
   b.up(2); s = b.g(8); b.up(2); s = b.g(22); b.add('terminal', 'L7.i3', s + 5, 0, { log: 'L7.i3', label: '查看銘文・參' }).e('elite', s + 15).p(s + 6, 3, 3).p(s + 10, 5, 4).attic('L7.sec', s + 14, 5, 7); b.add('chest', 'L7.secC', s + 18, 5, { loot: 'c4', crystals: 100, parts: 6, secret: true }).add('terminal', 'L7.secT', s + 16, 5, { log: 'L7.s' });
   // 第二封印：符號排列
   s = b.g(18); b.add('console', 'L7.s2c', s + 9, 0, { puzzle: { type: 'sequence', title: '第二重封印・符號排列', brief: '以三段銘文的順序，喚醒六個符號。', answer: [5, 1, 0, 4, 2, 3], hints: ['神殿中有三段銘文，各藏有兩個符號。', '銘文以壹、貳、參的順序相接。', '依序為 ✚、●、▲、★、■、◆。'] }, label: '第二重封印' }).goal('L7.s2c', '解除第二重封印：遠古符號').door('L7.d2', s + 15, ['L7.s2c']); b.down(4);
-  s = b.g(34); b.add('checkpoint', 'L7.cp3', s + 1).arena('L7.ar1', s + 4, s + 32, [[['elite', s + 22], ['sniper', s + 29]], [['hmech', s + 12], ['hmech', s + 24]], [['elite', s + 14], ['stealth', s + 25]]]).p(s + 10, 3, 4).p(s + 22, 3, 4).goal('L7.ar1', '通過證人的試煉');
+  s = b.g(34); b.add('checkpoint', 'L7.cp3', s + 1).arena('L7.ar1', s + 4, s + 32, [[['elite', s + 22], ['medic', s + 29]], [['hmech', s + 12], ['hmech', s + 24], ['warden', s + 18]], [['elite', s + 14], ['stealth', s + 25]]]).p(s + 10, 3, 4).p(s + 22, 3, 4).goal('L7.ar1', '通過證人的試煉');
   // 第三封印：三座裝置同步
   s = b.g(48); b.talk('L7.seal3', s + 2).add('timer', 'L7.y1', s + 8, 0, { flag: 'L7.yf1', time: 22, label: '啟動防禦裝置・日' }); b.p(s + 12, 3, 4).p(s + 17, 5, 4).p(s + 22, 7, 6).add('timer', 'L7.y2', s + 25, 7, { flag: 'L7.yf2', time: 22, label: '啟動防禦裝置・月' }).p(s + 30, 4, 4).add('timer', 'L7.y3', s + 40, 0, { flag: 'L7.yf3', time: 22, label: '啟動防禦裝置・星' }).add('supply', 'L7.sup1', s + 4, 0, { loot: 'shield' }).add('chest', 'L7.ch1', s + 32, 4, { crystals: 90, parts: 5, loot: 's3', optional: true });
   b.syncs.push({ flags: ['L7.yf1', 'L7.yf2', 'L7.yf3'], done: 'L7.sync' }); b.goal('L7.sync', '解除第三重封印：22 秒內啟動日、月、星三座裝置').door('L7.d3', s + 45, ['L7.sync', 'L7.s1c', 'L7.s2c']);
@@ -161,7 +165,7 @@ function level8() {
   s = b.g(22); b.add('core', 'L8.core', s + 12, 0, { needs: ['L8.boss'] }).goal('L8.core', '接觸永恆星核'); return b.build();
 }
 const makers = [level1, level2, level3, level4, level5, level6, level7, level8]; const cache: LevelDef[] = [];
-export const getLevel = (id: number): LevelDef => (cache[id] ??= makers[id - 1]());
+export const getLevel = (id: number): LevelDef => (cache[id] ??= addExtras(makers[id - 1]()));
 export const LEVEL_COUNT = 8;
 export const LEVEL_NAMES = ['破碎的降落區', '鋼鐵防禦走廊', '失控的生物研究中心', '零重力能源區', '機甲武士軍團要塞', '神秘的異次元空間', '遠古文明核心', '最終守護者之殿'];
 /** 全遊戲可收集總數（完成度統計用） */

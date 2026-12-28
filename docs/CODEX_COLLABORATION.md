@@ -13,7 +13,7 @@
 | 連線 api.openai.com、auth.openai.com、chatgpt.com | 被容器網路政策擋下（403） |
 | 使用者電腦上已安裝的 Codex | 該電腦目前沒有可供雲端工作階段使用的資料夾，無法連線 |
 
-受影響資源：`ASSET_MANIFEST.md` 全部 393 項。
+受影響資源：`ASSET_MANIFEST.md` 全部 414 項。
 
 ## 已備妥的流程
 

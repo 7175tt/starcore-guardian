@@ -1,4 +1,6 @@
 import { CHARACTERS, CHAR_IDS, type CharId } from '../characters';
+import { EXTRA_LOGS } from './extras';
+import { STORY } from './story';
 import { BOSSES } from '../enemies/bosses';
 export type Who = 'hero' | 'sys' | 'hq' | 'boss' | 'echo' | 'narr';
 export interface Line { who: Who; name?: string; text: string | Partial<Record<CharId, string>> }
@@ -86,6 +88,7 @@ export const LOGS: Record<string, Log> = {
   'crew.1a': { title: '全息訊標・其一', author: '@0', body: crew(0, 'a') }, 'crew.2a': { title: '全息訊標・其二', author: '@1', body: crew(1, 'a') }, 'crew.3a': { title: '全息訊標・其三', author: '@2', body: crew(2, 'a') },
   'crew.1b': { title: '折疊的回聲・其一', author: '@0', body: crew(0, 'b') }, 'crew.2b': { title: '折疊的回聲・其二', author: '@1', body: crew(1, 'b') }, 'crew.3b': { title: '折疊的回聲・其三', author: '@2', body: crew(2, 'b') },
 };
+Object.assign(LOGS, EXTRA_LOGS); Object.assign(DIALOGUES, STORY);
 export const logAuthor = (l: Log, c: CharId) => (l.author[0] === '@' ? `隊員 ${heroName(mates(c)[+l.author[1]])}` : l.author);
 export const logBody = (l: Log, c: CharId) => (typeof l.body === 'function' ? l.body(c) : l.body);
 export const lineText = (l: Line, c: CharId) => (typeof l.text === 'string' ? l.text : l.text[c] ?? '');

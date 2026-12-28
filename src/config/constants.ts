@@ -7,8 +7,22 @@ export const JUMP_V = 920;
 export const MAX_FALL = 980;
 export const LEVEL_ROWS = 26;
 export const COYOTE = 0.1;
+/** 跳躍、閃避、技能的輸入緩衝 */
 export const BUFFER = 0.14;
+/** 普通攻擊緩衝較長，涵蓋上一段收招，讓連段不需精準節奏 */
+export const ATTACK_BUFFER = 0.28;
+export const HEAVY_BUFFER = 0.2;
+/** 收招後仍可接續下一段的時間 */
+export const COMBO_WINDOW = 0.45;
+/** 起跳時頭頂擦到平台角落的水平修正距離（像素） */
+export const CORNER = 12;
+/** 反向移動時的加速倍率 */
+export const TURN = 1.35;
+/** 水平加速度。空中設有下限：跳躍距離關係到關卡能否通過，重量感只反映在地面 */
+export const moveAccel = (accel: number, ground: boolean, turning: boolean) => (ground ? accel : Math.max(2100, accel * 0.66)) * (turning ? TURN : 1);
 export const PERFECT_WINDOW = 0.17;
+/** 生命低於此比例時提醒 */
+export const LOW_HP = 0.28;
 export const MAX_LEVEL = 20;
 export const SAVE_VERSION = 2;
 

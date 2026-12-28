@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { Session } from '../../src/core/Session';
+import { noInput } from '../../src/core/types';
+import { getLevel } from '../../src/data/levels';
+import { REGIONS } from '../../src/data/levels/regions';
+import { CHAR_IDS } from '../../src/data/characters';
+import { LOGS, logBody } from '../../src/data/dialogue';
+import { hiddenAt, mapTile, MARK_MAX, pins, regionAt, regionsOf, seenAt, tally, toggleMark } from '../../src/systems/atlas';
+import { decode, encode } from '../../src/systems/save';
+import { T, TILE } from '../../src/config/constants';
+const at = (lv: number) => { const s = Session.start('rayne', 'adventure'); s.profile.unlocked = lv; s.goto(lv); return { s, w: s.world, p: s.profile }; };
+const L = [1, 2, 3, 4, 5, 6, 7, 8];
+describe('區域與地圖', () => {
+  it.each(L)('第 %i 關：區域名對應實際檢查點，連續且覆蓋全關', (id) => { const d = getLevel(id), r = regionsOf(d); expect(r.length).toBe(Object.keys(REGIONS[id]).length); expect(new Set(r.map((q) => q.name)).size).toBe(r.length); expect(r[0].x0).toBe(0); expect(r[r.length - 1].x1).toBe(d.w); for (let i = 1; i < r.length; i++) expect(r[i].x0).toBe(r[i - 1].x1); for (let x = 0; x < d.w; x += 7) expect(regionAt(r, x)).not.toBeNull(); });
+  it.each(L)('第 %i 關：密室發現前，地形、寶箱與裂牆都不會出現在地圖上', (id) => { const { w } = at(id); w.explored.fill(1); const s = w.def.secrets[0], tx = Math.floor((s.x + s.w / 2) / TILE), ty = Math.floor((s.y + s.h / 2) / TILE); expect(w.tileAt(tx, ty)).toBe(T.EMPTY); expect(mapTile(w, tx, ty)).toBe(T.SOLID); for (let x = 0; x < w.def.w; x++) for (let y = 0; y < w.def.h; y++) expect(mapTile(w, x, y)).not.toBe(T.BREAK); const inside = (q: { x: number; y: number }) => q.x * TILE > s.x && q.x * TILE < s.x + s.w && q.y * TILE > s.y && q.y * TILE < s.y + s.h; expect(pins(w).some(inside)).toBe(false); w.setFlag(s.id); expect(mapTile(w, tx, ty)).toBe(T.EMPTY); expect(pins(w).some(inside)).toBe(true); expect(hiddenAt(w, tx, ty)).toBe(false); });
+  it('未探索的標示不顯示；探索進度隨存檔保存並於重試後保留', () => { const { s, w, p } = at(1); expect(pins(w).some((q) => q.k === 'boss')).toBe(false); w.modal = null; w.player.b.x = 60 * TILE; w.update(noInput()); expect(seenAt(w, 60)).toBe(true); const r = decode(encode(p)); expect(r.ok && r.profile.map[1]).toBe(p.map[1]); const n = s.retry(); expect(seenAt(n, 60)).toBe(true); expect(seenAt(n, 200)).toBe(false); });
+  it('自訂標記：新增、點同處移除、每關上限；損壞的標記讀檔時剔除', () => { const { p } = at(1); expect(toggleMark(p, 1, 10, 5, 0)).toBe('add'); expect(toggleMark(p, 1, 10.5, 5, 2)).toBe('remove'); for (let i = 0; i < MARK_MAX; i++) toggleMark(p, 1, i * 6, 5, 1); expect(toggleMark(p, 1, 200, 5, 1)).toBe('full'); expect(toggleMark(p, 2, 200, 5, 1)).toBe('add'); (p.marks as any).push({ l: 1, x: 'x', y: 0, k: 9 }); p.map[3] = 'bad'; const r = decode(encode(p)); expect(r.ok && r.profile.marks.length).toBe(MARK_MAX + 1); expect(r.ok && r.profile.map[3]).toBeUndefined(); });
+  it('舊存檔沒有地圖欄位也能讀取', () => { const { p } = at(2), o: any = { ...p }; delete o.map; delete o.marks; const r = decode(encode(o)); expect(r.ok && r.profile.map).toEqual({}); expect(r.ok && r.profile.marks).toEqual([]); });
+  it('完成度統計由 0 起算，全部達成為 100%', () => { const { w, p } = at(1); expect(tally(w).pct).toBe(0); for (const o of w.def.objectives) w.setFlag(o.target); for (const q of w.def.props) { w.setFlag(q.flag ?? q.id); w.setFlag(q.id); if (q.log) p.logs.push(q.log); } for (const q of w.def.secrets) w.setFlag(q.id); expect(tally(w).pct).toBe(100); });
+});
+describe('可選內容', () => {
+  it.each(L)('第 %i 關：地標與訊標站在地面、不與其他物件重疊、不在封鎖區內', (id) => { const { w } = at(id), d = w.def; for (const q of d.props.filter((e) => /\.(view|beacon)$/.test(e.id))) { const tx = Math.floor(q.x / TILE), ty = Math.round(q.y / TILE); expect(w.solidAt(tx, ty), q.id).toBe(true); expect(w.solidAt(tx, ty - 1), q.id).toBe(false); for (const o of d.props) if (o !== q && o.kind !== 'deco' && Math.abs(o.y - q.y) < 90) expect(Math.abs(o.x - q.x), `${q.id}/${o.id}`).toBeGreaterThanOrEqual(90); for (const a of d.arenas) expect(tx > a.x0 && tx < a.x1, q.id).toBe(false); } });
+  it('每個地標四名角色感想不同', () => { for (const i of L) expect(new Set(CHAR_IDS.map((c) => logBody(LOGS['view.' + i], c))).size).toBe(4); });
+  it.each([1, 2, 3, 4, 5, 6, 7])('第 %i 關訊標：引來敵人→擊敗後給予材料與紀錄，且只能完成一次', (id) => { const { w, p } = at(id); w.def = { ...w.def, triggers: [] }; w.enemies.length = 0; w.modal = null; w.queue.length = 0; const q = w.def.props.find((e) => e.kind === 'beacon')!; w.player.b.x = q.x; w.player.b.y = q.y; w.update(noInput()); expect(w.near?.def.id).toBe(q.id); w.update({ ...noInput(), interact: true }); const f = w.event!.foes; expect(f.length).toBe(q.foes!.length); for (const e of f) expect(w.solidAt(Math.floor(e.b.x / TILE), Math.floor((e.cy) / TILE)), e.def.name).toBe(false); const c = p.crystals; for (const e of f) e.kill(); for (let i = 0; i < 12; i++) w.update(noInput()); expect(p.crystals).toBeGreaterThan(c); expect(p.logs).toContain('ev.' + id); expect(w.flags.has(q.id)).toBe(true); w.closeModal(); w.update(noInput()); expect(w.near?.def.id).not.toBe(q.id); });
+});

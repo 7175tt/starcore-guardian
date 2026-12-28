@@ -2,9 +2,9 @@
 
 ## 一句話現況
 
-遊戲可由主選單完整玩到結局，測試通過；**唯一的正式交付阻礙是 393 項正式美術尚未由 Codex 產製**，因此版本停在 0.9.0-rc.1，不標為 1.0.0。
+遊戲可由主選單完整玩到結局，測試通過；品質提升 P0～P5 的程式部分已完成（見 `DEVELOPMENT_PLAN.md`）。**正式交付阻礙是美術只完成 74／414**（產圖由使用者暫停中），因此版本停在 0.9.0-rc.1，不標為 1.0.0。
 
-## 接手第一步：產製美術
+## 續畫美術
 
 在已安裝並登入 Codex CLI 的電腦上：
 
@@ -14,13 +14,12 @@ cd starcore-guardian
 git checkout claude/funny-mendel-59d01l
 npm install
 npm run art -- status
-npm run art -- gen --group 2 --limit 1   # 先試一張
-npm run art -- gen --group 2             # 滿意後產製整組，可中斷續跑
+npm run art -- gen --group 3             # 續畫諾瓦，可中斷續跑；順序見 docs/CODEX_ART_REQUESTS.md
 npm run dev                              # 看實際效果
-npm run art -- accept 'portrait_.*'
+npm run art -- accept 'nova_.*'
 ```
 
-圖檔產出後請 commit `assets/`、`src/art/fit.json`（大小與腳底校正，`gen` 會自動更新）、`docs/art/codex-log.jsonl` 與 `ASSET_MANIFEST.md`。393 張圖會消耗 Codex 額度，建議逐組進行。
+圖檔產出後請 commit `assets/`、`src/art/fit.json`（大小與腳底校正，`gen` 會自動更新）、`docs/art/codex-log.jsonl` 與 `ASSET_MANIFEST.md`。414 張圖會消耗 Codex 額度，建議逐組進行。
 
 若要改由雲端工作階段產製，需開放網路至 api.openai.com 並在環境中設定 OpenAI 金鑰（勿寫進儲存庫）。
 
@@ -33,6 +32,22 @@ npm run art -- accept 'portrait_.*'
 | `src/core/World.ts` | 遊戲核心 |
 | `tests/bot.ts` | 只用玩家輸入的測試機器人 |
 | `scripts/e2e.mjs` | 瀏覽器測試 |
+
+## 品質提升的關鍵設計
+
+- **戰鬥回饋**：數值全在 `src/data/feedback.ts`，由 `World.feel()` 與 `hurtEnemy()` 套用。停頓屬於模擬；震動、閃光、推近只影響畫面。停頓有冷卻，多段攻擊不會卡住。
+- **輸入**：停頓中新按下的鍵會保留到恢復的第一步。調整緩衝請改 `src/config/constants.ts`。
+- **加速度**：`moveAccel()` 由遊戲與測試機器人共用。空中下限 2100 不可調低，否則第 6 關會有跳不出來的位置；`tests/reach/` 會以四名角色各自驗證八關。
+- **攝影機**：`src/systems/camera.ts` 只讀世界狀態，參數在 `src/data/camera.ts`。`h` 是可見高度，越小角色越大；有警戒中的敵人時不得低於 720，否則會看不到遠程攻擊。
+- **教學**：`src/data/tutorial.ts` 為文字、`src/systems/tutorial.ts` 判斷完成；進度以 `tut.*` 記在 `profile.seen`。只觀察、不阻擋。
+- **敵人協調**：數值在 `src/data/tactics.ts`；`FAIR` 是預備時間下限，任何難度與挑戰都不可低於它。
+- **關卡附加內容**：地標、訊標、通訊由 `src/data/levels/extras.ts` 加上，不改原本的地形。
+- **詞條**：`src/data/items/affixes.ts` 為資料、`src/systems/procs.ts` 為觸發；觸發型必須有冷卻、層數或時限。
+- **角色核心機制**：`src/data/characters/core.ts` 與 `Player.gainCore／onHit`。
+- **存檔**：槽 1 沿用 `starcore.save`，槽 2、3 加數字；`starcore.meta` 存成就、挑戰成績與已讀。讀不出來的原檔在覆寫前會另存為 `.broken`。
+- **挑戰模式**：`src/core/Trial.ts`，使用獨立角色資料；`App.write()` 在挑戰中不寫檔。
+- **新周目**：`src/systems/ngplus.ts`；一周目時 `diffOf()` 與 `remix()` 原樣回傳，不影響平衡。
+- **`src/art/fit.json`**：`k` 大小、`f` 腳底、`x` 身體中線、`c` 命中影格，由 `npm run art -- fit` 產生，勿手改。
 
 ## 其他待辦
 
