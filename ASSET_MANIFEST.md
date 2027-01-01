@@ -2,9 +2,7 @@
 
 由 `npm run art -- manifest` 自 `src/art/catalog.ts` 與 `docs/art/codex-log.jsonl` 產生，請勿手動編輯。
 
-**總數 414｜已有正式圖檔 379｜驗收完成 351｜未製作 35**
-
-> ⚠ 正式交付阻礙：未製作的資源在遊戲中以程式繪製的佔位圖呈現，不屬於正式美術。
+**總數 414｜已有正式圖檔 414｜驗收完成 386｜未製作 0**
 
 音樂與音效為 WebAudio 即時合成，不使用音檔，因此 `assets/audio/` 不含檔案。
 
@@ -114,7 +112,7 @@
 | nova_win | 諾瓦 勝利 | sheet | 全關卡 | assets/characters/nova/win.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | nova_die | 諾瓦 倒下 | sheet | 全關卡 | assets/characters/nova/die.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 
-## 4. 一般敵人（84/105）
+## 4. 一般敵人（105/105）
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -202,27 +200,27 @@
 | elite_recover | 精英星際守衛 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/elite/recover.png | 224×224×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | elite_hurt | 精英星際守衛 受擊 | sheet | 一般敵人 | assets/enemies/elite/hurt.png | 224×224×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | elite_die | 精英星際守衛 被擊敗 | sheet | 一般敵人 | assets/enemies/elite/die.png | 224×224×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：一格混入兩個動作（原始圖實際排列與指定不同） |
-| medic_idle | 修復無人機 待機 | sheet | 一般敵人 | assets/enemies/medic/idle.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| medic_move | 修復無人機 移動 | sheet | 一般敵人 | assets/enemies/medic/move.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| medic_windup | 修復無人機 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/medic/windup.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| medic_attack | 修復無人機 攻擊 | sheet | 一般敵人 | assets/enemies/medic/attack.png | 128×128×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| medic_recover | 修復無人機 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/medic/recover.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| medic_hurt | 修復無人機 受擊 | sheet | 一般敵人 | assets/enemies/medic/hurt.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| medic_die | 修復無人機 被擊敗 | sheet | 一般敵人 | assets/enemies/medic/die.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bomber_idle | 爆裂孢蟲 待機 | sheet | 一般敵人 | assets/enemies/bomber/idle.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bomber_move | 爆裂孢蟲 移動 | sheet | 一般敵人 | assets/enemies/bomber/move.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bomber_windup | 爆裂孢蟲 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/bomber/windup.png | 128×128×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bomber_attack | 爆裂孢蟲 攻擊 | sheet | 一般敵人 | assets/enemies/bomber/attack.png | 128×128×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bomber_recover | 爆裂孢蟲 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/bomber/recover.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bomber_hurt | 爆裂孢蟲 受擊 | sheet | 一般敵人 | assets/enemies/bomber/hurt.png | 128×128×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| bomber_die | 爆裂孢蟲 被擊敗 | sheet | 一般敵人 | assets/enemies/bomber/die.png | 128×128×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| warden_idle | 力場節點 待機 | sheet | 一般敵人 | assets/enemies/warden/idle.png | 160×160×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| warden_move | 力場節點 移動 | sheet | 一般敵人 | assets/enemies/warden/move.png | 160×160×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| warden_windup | 力場節點 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/warden/windup.png | 160×160×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| warden_attack | 力場節點 攻擊 | sheet | 一般敵人 | assets/enemies/warden/attack.png | 160×160×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| warden_recover | 力場節點 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/warden/recover.png | 160×160×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| warden_hurt | 力場節點 受擊 | sheet | 一般敵人 | assets/enemies/warden/hurt.png | 160×160×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| warden_die | 力場節點 被擊敗 | sheet | 一般敵人 | assets/enemies/warden/die.png | 160×160×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| medic_idle | 修復無人機 待機 | sheet | 一般敵人 | assets/enemies/medic/idle.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| medic_move | 修復無人機 移動 | sheet | 一般敵人 | assets/enemies/medic/move.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| medic_windup | 修復無人機 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/medic/windup.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| medic_attack | 修復無人機 攻擊 | sheet | 一般敵人 | assets/enemies/medic/attack.png | 128×128×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| medic_recover | 修復無人機 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/medic/recover.png | 128×128×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| medic_hurt | 修復無人機 受擊 | sheet | 一般敵人 | assets/enemies/medic/hurt.png | 128×128×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| medic_die | 修復無人機 被擊敗 | sheet | 一般敵人 | assets/enemies/medic/die.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bomber_idle | 爆裂孢蟲 待機 | sheet | 一般敵人 | assets/enemies/bomber/idle.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bomber_move | 爆裂孢蟲 移動 | sheet | 一般敵人 | assets/enemies/bomber/move.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bomber_windup | 爆裂孢蟲 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/bomber/windup.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bomber_attack | 爆裂孢蟲 攻擊 | sheet | 一般敵人 | assets/enemies/bomber/attack.png | 128×128×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bomber_recover | 爆裂孢蟲 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/bomber/recover.png | 128×128×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bomber_hurt | 爆裂孢蟲 受擊 | sheet | 一般敵人 | assets/enemies/bomber/hurt.png | 128×128×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| bomber_die | 爆裂孢蟲 被擊敗 | sheet | 一般敵人 | assets/enemies/bomber/die.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| warden_idle | 力場節點 待機 | sheet | 一般敵人 | assets/enemies/warden/idle.png | 160×160×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| warden_move | 力場節點 移動 | sheet | 一般敵人 | assets/enemies/warden/move.png | 160×160×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| warden_windup | 力場節點 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/warden/windup.png | 160×160×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| warden_attack | 力場節點 攻擊 | sheet | 一般敵人 | assets/enemies/warden/attack.png | 160×160×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| warden_recover | 力場節點 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/warden/recover.png | 160×160×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| warden_hurt | 力場節點 受擊 | sheet | 一般敵人 | assets/enemies/warden/hurt.png | 160×160×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| warden_die | 力場節點 被擊敗 | sheet | 一般敵人 | assets/enemies/warden/die.png | 160×160×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 
 ## 5. 關卡守衛（49/49）
 
@@ -448,21 +446,21 @@
 | omega3_stun | 終焉守護者・奧米伽 星核型態 暈眩、核心外露 | sheet | 第 8 關 | assets/bosses/omega/phase3/stun.png | 512×512×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | omega3_phase | 終焉守護者・奧米伽 星核型態 階段轉換：裝甲解除、能量爆發 | sheet | 第 8 關 | assets/bosses/omega/phase3/phase.png | 512×512×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 
-## 10. Logo、封面、過場與結局（0/14）
+## 10. Logo、封面、過場與結局（14/14）
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| logo | 遊戲 Logo | image | 主選單 | assets/branding/logo.png | 1200×420 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| cover | 遊戲封面 | image | 主選單背景、README | assets/branding/cover.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scene_op1 | 劇情插圖 op1 | image | 過場動畫 | assets/cutscenes/op1.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scene_op2 | 劇情插圖 op2 | image | 過場動畫 | assets/cutscenes/op2.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scene_op3 | 劇情插圖 op3 | image | 過場動畫 | assets/cutscenes/op3.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scene_op4 | 劇情插圖 op4 | image | 過場動畫 | assets/cutscenes/op4.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scene_op5 | 劇情插圖 op5 | image | 過場動畫 | assets/cutscenes/op5.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scene_mid1 | 劇情插圖 mid1 | image | 過場動畫 | assets/cutscenes/mid1.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scene_mid2 | 劇情插圖 mid2 | image | 過場動畫 | assets/cutscenes/mid2.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scene_end1 | 劇情插圖 end1 | image | 結局 | assets/ending/end1.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scene_end2 | 劇情插圖 end2 | image | 結局 | assets/ending/end2.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scene_end3 | 劇情插圖 end3 | image | 結局 | assets/ending/end3.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scene_end4 | 劇情插圖 end4 | image | 結局 | assets/ending/end4.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| scene_end5 | 劇情插圖 end5 | image | 結局 | assets/ending/end5.png | 1920×1080 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| logo | 遊戲 Logo | image | 主選單 | assets/branding/logo.png | 1200×420 | PNG | 完成 | 無 | 通過 | 是 |  |
+| cover | 遊戲封面 | image | 主選單背景、README | assets/branding/cover.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scene_op1 | 劇情插圖 op1 | image | 過場動畫 | assets/cutscenes/op1.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scene_op2 | 劇情插圖 op2 | image | 過場動畫 | assets/cutscenes/op2.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scene_op3 | 劇情插圖 op3 | image | 過場動畫 | assets/cutscenes/op3.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scene_op4 | 劇情插圖 op4 | image | 過場動畫 | assets/cutscenes/op4.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scene_op5 | 劇情插圖 op5 | image | 過場動畫 | assets/cutscenes/op5.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scene_mid1 | 劇情插圖 mid1 | image | 過場動畫 | assets/cutscenes/mid1.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scene_mid2 | 劇情插圖 mid2 | image | 過場動畫 | assets/cutscenes/mid2.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scene_end1 | 劇情插圖 end1 | image | 結局 | assets/ending/end1.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scene_end2 | 劇情插圖 end2 | image | 結局 | assets/ending/end2.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scene_end3 | 劇情插圖 end3 | image | 結局 | assets/ending/end3.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scene_end4 | 劇情插圖 end4 | image | 結局 | assets/ending/end4.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+| scene_end5 | 劇情插圖 end5 | image | 結局 | assets/ending/end5.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
