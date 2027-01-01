@@ -2,7 +2,7 @@
 
 由 `npm run art -- manifest` 自 `src/art/catalog.ts` 與 `docs/art/codex-log.jsonl` 產生，請勿手動編輯。
 
-**總數 414｜已有正式圖檔 305｜驗收完成 305｜未製作 109**
+**總數 414｜已有正式圖檔 379｜驗收完成 379｜未製作 35**
 
 > ⚠ 正式交付阻礙：未製作的資源在遊戲中以程式繪製的佔位圖呈現，不屬於正式美術。
 
@@ -315,7 +315,7 @@
 | bg_sanctum_2 | 最終神殿 前景 | bg | 第 8 關 | assets/environments/level08/near.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
 | tiles_sanctum | 最終神殿 地形圖塊 | tiles | 第 8 關 | assets/tilesets/sanctum.png | 96×96×16 | PNG | 完成 | 無 | 通過 | 是 |  |
 
-## 7. 機關、道具與特效（44/52）
+## 7. 機關、道具與特效（52/52）
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -363,90 +363,90 @@
 | fx_rail | 磁軌彈 | image | 戰鬥特效 | assets/effects/rail.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_orb | 追蹤能源彈 | image | 戰鬥特效 | assets/effects/orb.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_pulse | 脈衝彈 | image | 戰鬥特效 | assets/effects/pulse.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
-| fx_pulsewave | 寬幅脈衝波 | image | 戰鬥特效 | assets/effects/pulsewave.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| fx_slashwave | 劍氣波 | image | 戰鬥特效 | assets/effects/slashwave.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| fx_plasma | 敵方電漿彈 | image | 戰鬥特效 | assets/effects/plasma.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| fx_acid | 腐蝕液彈 | image | 戰鬥特效 | assets/effects/acid.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| fx_missile | 追蹤飛彈 | image | 戰鬥特效 | assets/effects/missile.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| fx_void | 虛空能球 | image | 戰鬥特效 | assets/effects/void.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| fx_glyph | 銘文彈 | image | 戰鬥特效 | assets/effects/glyph.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| fx_wave | 地面震波 | image | 戰鬥特效 | assets/effects/wave.png | 96×64 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_pulsewave | 寬幅脈衝波 | image | 戰鬥特效 | assets/effects/pulsewave.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_slashwave | 劍氣波 | image | 戰鬥特效 | assets/effects/slashwave.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_plasma | 敵方電漿彈 | image | 戰鬥特效 | assets/effects/plasma.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_acid | 腐蝕液彈 | image | 戰鬥特效 | assets/effects/acid.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_missile | 追蹤飛彈 | image | 戰鬥特效 | assets/effects/missile.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_void | 虛空能球 | image | 戰鬥特效 | assets/effects/void.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_glyph | 銘文彈 | image | 戰鬥特效 | assets/effects/glyph.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_wave | 地面震波 | image | 戰鬥特效 | assets/effects/wave.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
 
-## 8. 技能與裝備圖示（0/41）
-
-| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| icon_rayne_s1 | 技能圖示 重劍斬擊 | image | HUD、角色選擇 | assets/icons/rayne_s1.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_rayne_s2 | 技能圖示 旋風斬 | image | HUD、角色選擇 | assets/icons/rayne_s2.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_rayne_s3 | 技能圖示 能量護盾 | image | HUD、角色選擇 | assets/icons/rayne_s3.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_rayne_s4 | 技能圖示 地面震擊 | image | HUD、角色選擇 | assets/icons/rayne_s4.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_aria_s1 | 技能圖示 雙刃連擊 | image | HUD、角色選擇 | assets/icons/aria_s1.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_aria_s2 | 技能圖示 瞬間突進 | image | HUD、角色選擇 | assets/icons/aria_s2.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_aria_s3 | 技能圖示 空中斬擊 | image | HUD、角色選擇 | assets/icons/aria_s3.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_aria_s4 | 技能圖示 殘影攻擊 | image | HUD、角色選擇 | assets/icons/aria_s4.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_kairo_s1 | 技能圖示 電漿射擊 | image | HUD、角色選擇 | assets/icons/kairo_s1.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_kairo_s2 | 技能圖示 蓄力射擊 | image | HUD、角色選擇 | assets/icons/kairo_s2.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_kairo_s3 | 技能圖示 追蹤能源彈 | image | HUD、角色選擇 | assets/icons/kairo_s3.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_kairo_s4 | 技能圖示 電磁陷阱 | image | HUD、角色選擇 | assets/icons/kairo_s4.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_nova_s1 | 技能圖示 脈衝射擊 | image | HUD、角色選擇 | assets/icons/nova_s1.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_nova_s2 | 技能圖示 部署戰鬥無人機 | image | HUD、角色選擇 | assets/icons/nova_s2.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_nova_s3 | 技能圖示 電磁干擾 | image | HUD、角色選擇 | assets/icons/nova_s3.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| icon_nova_s4 | 技能圖示 緊急能量屏障 | image | HUD、角色選擇 | assets/icons/nova_s4.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_weapon_0 | 普通主要武器 | image | 背包、裝備 | assets/equipment/weapon_0.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_weapon_1 | 進階主要武器 | image | 背包、裝備 | assets/equipment/weapon_1.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_weapon_2 | 稀有主要武器 | image | 背包、裝備 | assets/equipment/weapon_2.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_weapon_3 | 史詩主要武器 | image | 背包、裝備 | assets/equipment/weapon_3.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_weapon_4 | 傳說主要武器 | image | 背包、裝備 | assets/equipment/weapon_4.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_core_0 | 普通能量核心 | image | 背包、裝備 | assets/equipment/core_0.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_core_1 | 進階能量核心 | image | 背包、裝備 | assets/equipment/core_1.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_core_2 | 稀有能量核心 | image | 背包、裝備 | assets/equipment/core_2.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_core_3 | 史詩能量核心 | image | 背包、裝備 | assets/equipment/core_3.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_core_4 | 傳說能量核心 | image | 背包、裝備 | assets/equipment/core_4.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_armor_0 | 普通防禦裝甲 | image | 背包、裝備 | assets/equipment/armor_0.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_armor_1 | 進階防禦裝甲 | image | 背包、裝備 | assets/equipment/armor_1.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_armor_2 | 稀有防禦裝甲 | image | 背包、裝備 | assets/equipment/armor_2.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_armor_3 | 史詩防禦裝甲 | image | 背包、裝備 | assets/equipment/armor_3.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_armor_4 | 傳說防禦裝甲 | image | 背包、裝備 | assets/equipment/armor_4.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_mobility_0 | 普通移動模組 | image | 背包、裝備 | assets/equipment/mobility_0.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_mobility_1 | 進階移動模組 | image | 背包、裝備 | assets/equipment/mobility_1.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_mobility_2 | 稀有移動模組 | image | 背包、裝備 | assets/equipment/mobility_2.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_mobility_3 | 史詩移動模組 | image | 背包、裝備 | assets/equipment/mobility_3.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_mobility_4 | 傳說移動模組 | image | 背包、裝備 | assets/equipment/mobility_4.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_skill_0 | 普通技能模組 | image | 背包、裝備 | assets/equipment/skill_0.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_skill_1 | 進階技能模組 | image | 背包、裝備 | assets/equipment/skill_1.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_skill_2 | 稀有技能模組 | image | 背包、裝備 | assets/equipment/skill_2.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_skill_3 | 史詩技能模組 | image | 背包、裝備 | assets/equipment/skill_3.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| item_skill_4 | 傳說技能模組 | image | 背包、裝備 | assets/equipment/skill_4.png | 128×128 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-
-## 9. 最終魔王奧米伽（0/25）
+## 8. 技能與裝備圖示（41/41）
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| omega_idle | 終焉守護者・奧米伽 待機 | sheet | 第 8 關 | assets/bosses/omega/phase1/idle.png | 512×512×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega_move | 終焉守護者・奧米伽 移動 | sheet | 第 8 關 | assets/bosses/omega/phase1/move.png | 512×512×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega_windup | 終焉守護者・奧米伽 攻擊預備（明確預警） | sheet | 第 8 關 | assets/bosses/omega/phase1/windup.png | 512×512×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega_attack | 終焉守護者・奧米伽 攻擊 | sheet | 第 8 關 | assets/bosses/omega/phase1/attack.png | 512×512×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega_recover | 終焉守護者・奧米伽 攻擊後破綻 | sheet | 第 8 關 | assets/bosses/omega/phase1/recover.png | 512×512×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega_die | 終焉守護者・奧米伽 單膝跪下、紅光轉金 | sheet | 第 8 關 | assets/bosses/omega/phase1/die.png | 512×512×8 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega_stun | 終焉守護者・奧米伽 暈眩、核心外露 | sheet | 第 8 關 | assets/bosses/omega/phase1/stun.png | 512×512×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega_intro | 終焉守護者・奧米伽 自跪姿甦醒登場 | sheet | 第 8 關 | assets/bosses/omega/phase1/intro.png | 512×512×8 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega_phase | 終焉守護者・奧米伽 階段轉換：裝甲解除、能量爆發 | sheet | 第 8 關 | assets/bosses/omega/phase1/phase.png | 512×512×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega2_idle | 終焉守護者・奧米伽 高速型態 待機 | sheet | 第 8 關 | assets/bosses/omega/phase2/idle.png | 512×512×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega2_move | 終焉守護者・奧米伽 高速型態 移動 | sheet | 第 8 關 | assets/bosses/omega/phase2/move.png | 512×512×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega2_windup | 終焉守護者・奧米伽 高速型態 攻擊預備（明確預警） | sheet | 第 8 關 | assets/bosses/omega/phase2/windup.png | 512×512×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega2_attack | 終焉守護者・奧米伽 高速型態 攻擊 | sheet | 第 8 關 | assets/bosses/omega/phase2/attack.png | 512×512×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega2_recover | 終焉守護者・奧米伽 高速型態 攻擊後破綻 | sheet | 第 8 關 | assets/bosses/omega/phase2/recover.png | 512×512×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega2_die | 終焉守護者・奧米伽 高速型態 單膝跪下、紅光轉金 | sheet | 第 8 關 | assets/bosses/omega/phase2/die.png | 512×512×8 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega2_stun | 終焉守護者・奧米伽 高速型態 暈眩、核心外露 | sheet | 第 8 關 | assets/bosses/omega/phase2/stun.png | 512×512×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega2_phase | 終焉守護者・奧米伽 高速型態 階段轉換：裝甲解除、能量爆發 | sheet | 第 8 關 | assets/bosses/omega/phase2/phase.png | 512×512×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega3_idle | 終焉守護者・奧米伽 星核型態 待機 | sheet | 第 8 關 | assets/bosses/omega/phase3/idle.png | 512×512×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega3_move | 終焉守護者・奧米伽 星核型態 移動 | sheet | 第 8 關 | assets/bosses/omega/phase3/move.png | 512×512×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega3_windup | 終焉守護者・奧米伽 星核型態 攻擊預備（明確預警） | sheet | 第 8 關 | assets/bosses/omega/phase3/windup.png | 512×512×4 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega3_attack | 終焉守護者・奧米伽 星核型態 攻擊 | sheet | 第 8 關 | assets/bosses/omega/phase3/attack.png | 512×512×5 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega3_recover | 終焉守護者・奧米伽 星核型態 攻擊後破綻 | sheet | 第 8 關 | assets/bosses/omega/phase3/recover.png | 512×512×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega3_die | 終焉守護者・奧米伽 星核型態 單膝跪下、紅光轉金 | sheet | 第 8 關 | assets/bosses/omega/phase3/die.png | 512×512×8 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega3_stun | 終焉守護者・奧米伽 星核型態 暈眩、核心外露 | sheet | 第 8 關 | assets/bosses/omega/phase3/stun.png | 512×512×2 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
-| omega3_phase | 終焉守護者・奧米伽 星核型態 階段轉換：裝甲解除、能量爆發 | sheet | 第 8 關 | assets/bosses/omega/phase3/phase.png | 512×512×6 | PNG | 未製作（執行期佔位圖） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| icon_rayne_s1 | 技能圖示 重劍斬擊 | image | HUD、角色選擇 | assets/icons/rayne_s1.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_rayne_s2 | 技能圖示 旋風斬 | image | HUD、角色選擇 | assets/icons/rayne_s2.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_rayne_s3 | 技能圖示 能量護盾 | image | HUD、角色選擇 | assets/icons/rayne_s3.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_rayne_s4 | 技能圖示 地面震擊 | image | HUD、角色選擇 | assets/icons/rayne_s4.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_aria_s1 | 技能圖示 雙刃連擊 | image | HUD、角色選擇 | assets/icons/aria_s1.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_aria_s2 | 技能圖示 瞬間突進 | image | HUD、角色選擇 | assets/icons/aria_s2.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_aria_s3 | 技能圖示 空中斬擊 | image | HUD、角色選擇 | assets/icons/aria_s3.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_aria_s4 | 技能圖示 殘影攻擊 | image | HUD、角色選擇 | assets/icons/aria_s4.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_kairo_s1 | 技能圖示 電漿射擊 | image | HUD、角色選擇 | assets/icons/kairo_s1.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_kairo_s2 | 技能圖示 蓄力射擊 | image | HUD、角色選擇 | assets/icons/kairo_s2.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_kairo_s3 | 技能圖示 追蹤能源彈 | image | HUD、角色選擇 | assets/icons/kairo_s3.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_kairo_s4 | 技能圖示 電磁陷阱 | image | HUD、角色選擇 | assets/icons/kairo_s4.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_nova_s1 | 技能圖示 脈衝射擊 | image | HUD、角色選擇 | assets/icons/nova_s1.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_nova_s2 | 技能圖示 部署戰鬥無人機 | image | HUD、角色選擇 | assets/icons/nova_s2.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_nova_s3 | 技能圖示 電磁干擾 | image | HUD、角色選擇 | assets/icons/nova_s3.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| icon_nova_s4 | 技能圖示 緊急能量屏障 | image | HUD、角色選擇 | assets/icons/nova_s4.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_weapon_0 | 普通主要武器 | image | 背包、裝備 | assets/equipment/weapon_0.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_weapon_1 | 進階主要武器 | image | 背包、裝備 | assets/equipment/weapon_1.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_weapon_2 | 稀有主要武器 | image | 背包、裝備 | assets/equipment/weapon_2.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_weapon_3 | 史詩主要武器 | image | 背包、裝備 | assets/equipment/weapon_3.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_weapon_4 | 傳說主要武器 | image | 背包、裝備 | assets/equipment/weapon_4.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_core_0 | 普通能量核心 | image | 背包、裝備 | assets/equipment/core_0.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_core_1 | 進階能量核心 | image | 背包、裝備 | assets/equipment/core_1.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_core_2 | 稀有能量核心 | image | 背包、裝備 | assets/equipment/core_2.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_core_3 | 史詩能量核心 | image | 背包、裝備 | assets/equipment/core_3.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_core_4 | 傳說能量核心 | image | 背包、裝備 | assets/equipment/core_4.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_armor_0 | 普通防禦裝甲 | image | 背包、裝備 | assets/equipment/armor_0.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_armor_1 | 進階防禦裝甲 | image | 背包、裝備 | assets/equipment/armor_1.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_armor_2 | 稀有防禦裝甲 | image | 背包、裝備 | assets/equipment/armor_2.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_armor_3 | 史詩防禦裝甲 | image | 背包、裝備 | assets/equipment/armor_3.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_armor_4 | 傳說防禦裝甲 | image | 背包、裝備 | assets/equipment/armor_4.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_mobility_0 | 普通移動模組 | image | 背包、裝備 | assets/equipment/mobility_0.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_mobility_1 | 進階移動模組 | image | 背包、裝備 | assets/equipment/mobility_1.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_mobility_2 | 稀有移動模組 | image | 背包、裝備 | assets/equipment/mobility_2.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_mobility_3 | 史詩移動模組 | image | 背包、裝備 | assets/equipment/mobility_3.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_mobility_4 | 傳說移動模組 | image | 背包、裝備 | assets/equipment/mobility_4.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_skill_0 | 普通技能模組 | image | 背包、裝備 | assets/equipment/skill_0.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_skill_1 | 進階技能模組 | image | 背包、裝備 | assets/equipment/skill_1.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_skill_2 | 稀有技能模組 | image | 背包、裝備 | assets/equipment/skill_2.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_skill_3 | 史詩技能模組 | image | 背包、裝備 | assets/equipment/skill_3.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+| item_skill_4 | 傳說技能模組 | image | 背包、裝備 | assets/equipment/skill_4.png | 128×128 | PNG | 完成 | 無 | 通過 | 是 |  |
+
+## 9. 最終魔王奧米伽（25/25）
+
+| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| omega_idle | 終焉守護者・奧米伽 待機 | sheet | 第 8 關 | assets/bosses/omega/phase1/idle.png | 512×512×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega_move | 終焉守護者・奧米伽 移動 | sheet | 第 8 關 | assets/bosses/omega/phase1/move.png | 512×512×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega_windup | 終焉守護者・奧米伽 攻擊預備（明確預警） | sheet | 第 8 關 | assets/bosses/omega/phase1/windup.png | 512×512×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega_attack | 終焉守護者・奧米伽 攻擊 | sheet | 第 8 關 | assets/bosses/omega/phase1/attack.png | 512×512×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega_recover | 終焉守護者・奧米伽 攻擊後破綻 | sheet | 第 8 關 | assets/bosses/omega/phase1/recover.png | 512×512×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega_die | 終焉守護者・奧米伽 單膝跪下、紅光轉金 | sheet | 第 8 關 | assets/bosses/omega/phase1/die.png | 512×512×8 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega_stun | 終焉守護者・奧米伽 暈眩、核心外露 | sheet | 第 8 關 | assets/bosses/omega/phase1/stun.png | 512×512×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega_intro | 終焉守護者・奧米伽 自跪姿甦醒登場 | sheet | 第 8 關 | assets/bosses/omega/phase1/intro.png | 512×512×8 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega_phase | 終焉守護者・奧米伽 階段轉換：裝甲解除、能量爆發 | sheet | 第 8 關 | assets/bosses/omega/phase1/phase.png | 512×512×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega2_idle | 終焉守護者・奧米伽 高速型態 待機 | sheet | 第 8 關 | assets/bosses/omega/phase2/idle.png | 512×512×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega2_move | 終焉守護者・奧米伽 高速型態 移動 | sheet | 第 8 關 | assets/bosses/omega/phase2/move.png | 512×512×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega2_windup | 終焉守護者・奧米伽 高速型態 攻擊預備（明確預警） | sheet | 第 8 關 | assets/bosses/omega/phase2/windup.png | 512×512×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega2_attack | 終焉守護者・奧米伽 高速型態 攻擊 | sheet | 第 8 關 | assets/bosses/omega/phase2/attack.png | 512×512×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega2_recover | 終焉守護者・奧米伽 高速型態 攻擊後破綻 | sheet | 第 8 關 | assets/bosses/omega/phase2/recover.png | 512×512×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega2_die | 終焉守護者・奧米伽 高速型態 單膝跪下、紅光轉金 | sheet | 第 8 關 | assets/bosses/omega/phase2/die.png | 512×512×8 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega2_stun | 終焉守護者・奧米伽 高速型態 暈眩、核心外露 | sheet | 第 8 關 | assets/bosses/omega/phase2/stun.png | 512×512×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega2_phase | 終焉守護者・奧米伽 高速型態 階段轉換：裝甲解除、能量爆發 | sheet | 第 8 關 | assets/bosses/omega/phase2/phase.png | 512×512×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega3_idle | 終焉守護者・奧米伽 星核型態 待機 | sheet | 第 8 關 | assets/bosses/omega/phase3/idle.png | 512×512×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega3_move | 終焉守護者・奧米伽 星核型態 移動 | sheet | 第 8 關 | assets/bosses/omega/phase3/move.png | 512×512×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega3_windup | 終焉守護者・奧米伽 星核型態 攻擊預備（明確預警） | sheet | 第 8 關 | assets/bosses/omega/phase3/windup.png | 512×512×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega3_attack | 終焉守護者・奧米伽 星核型態 攻擊 | sheet | 第 8 關 | assets/bosses/omega/phase3/attack.png | 512×512×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega3_recover | 終焉守護者・奧米伽 星核型態 攻擊後破綻 | sheet | 第 8 關 | assets/bosses/omega/phase3/recover.png | 512×512×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega3_die | 終焉守護者・奧米伽 星核型態 單膝跪下、紅光轉金 | sheet | 第 8 關 | assets/bosses/omega/phase3/die.png | 512×512×8 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega3_stun | 終焉守護者・奧米伽 星核型態 暈眩、核心外露 | sheet | 第 8 關 | assets/bosses/omega/phase3/stun.png | 512×512×2 | PNG | 完成 | 無 | 通過 | 是 |  |
+| omega3_phase | 終焉守護者・奧米伽 星核型態 階段轉換：裝甲解除、能量爆發 | sheet | 第 8 關 | assets/bosses/omega/phase3/phase.png | 512×512×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 
 ## 10. Logo、封面、過場與結局（0/14）
 
