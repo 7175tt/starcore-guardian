@@ -1,9 +1,9 @@
 # Codex 美術需求
 
-所有正式圖像由 Codex CLI 產製。本檔分兩部分：**A** 為目錄（`src/art/catalog.ts`）已有、尚未產製的資源；**B** 為品質提升階段新提出、尚未加入目錄的需求。
+所有正式圖像由 Codex CLI 產製。本檔分兩部分：**A** 為目錄（`src/art/catalog.ts`）已有、尚未產製的資源；**B** 為第二階段（商業品質提升）的需求，已加入目錄。
 
 - A 的尺寸、格數、朝向與路徑一律以 `ASSET_MANIFEST.md` 為準，不在此重複，以免兩處不一致。
-- B 在動工前才會加入目錄；在那之前 `npm run art` 不會畫它們，總數維持 414。
+- 第一階段 414 張已全部驗收；第二階段另計。
 
 ## 共同規格（精靈圖）
 
@@ -22,46 +22,260 @@
 
 ## A. 目錄內尚未產製（依建議順序）
 
-目錄 414 張已全部完成並通過驗收，目前沒有待產製項目。
+第一階段 414 張已全部完成並通過驗收，目前沒有待產製項目。
 
 
-## B. 新需求（未加入目錄）
+## B. 第二階段美術（戰鬥特效、場景、劇情）
 
-目前這些效果由引擎的粒子與圖形即時產生，功能完整；換成手繪特效可提升打擊感。皆為單列橫排、透明背景、朝右、不需腳底基準，參考素材為對應角色的 `attack1.png`。
+原 B 區的七項特效、前景剪影、失聯訊標、後日談與真相插圖都已併入下方，並去除重複。全部已加入目錄，`npm run art -- gen` 會直接產製；未完成前遊戲使用程式備援，**備援不屬於正式美術**。
 
-| 資源 ID | 名稱 | 用途 | 所屬 | 單格尺寸 | 格數 | 播放速度 | 循環 | 優先 | 驗收重點 | 狀態 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `fx_slash_rayne` | 巨劍揮砍光弧 | 普攻、重擊 | 雷恩 | 256×256 | 5 | 30 | 否 | 高 | 橙色、厚重；弧線開口朝左 | 提案 |
-| `fx_slash_aria` | 雙刃揮砍光弧 | 普攻、重擊 | 艾莉亞 | 256×256 | 5 | 36 | 否 | 高 | 洋紅、細長雙弧 | 提案 |
-| `fx_impact` | 命中火花 | 所有命中 | 全角色 | 128×128 | 5 | 30 | 否 | 高 | 白金色，中心最亮，可染色 | 提案 |
-| `fx_impact_heavy` | 重擊衝擊 | 重擊、蓄力 | 全角色 | 256×256 | 6 | 30 | 否 | 中 | 有放射碎片，可染色 | 提案 |
-| `fx_guardbreak` | 破防碎裂 | 敵人架勢崩潰 | 全關卡 | 256×256 | 7 | 24 | 否 | 中 | 盾形裂片向外飛散 | 提案 |
-| `fx_parry` | 完美防禦 | 完美防禦成功 | 全角色 | 256×256 | 6 | 30 | 否 | 中 | 金白色環狀火花 | 提案 |
-| `fx_muzzle` | 槍口火光 | 射擊 | 凱洛、諾瓦 | 128×128 | 4 | 36 | 否 | 低 | 左緣中央為槍口，可染色 | 提案 |
+### 產製方式
 
-### 前景層（P2-4）
+```
+git pull
+npm install
+npm run art -- gen --group 12        # 一組一組畫；11–18 見下方標題
+npm run art -- gen --pri P0          # 或先畫所有最優先項目
+```
 
-目前最靠近鏡頭的一層暫時沿用各關 `near.png` 放大壓暗，因此會與近景重複。專用圖可讓景深更自然。
+可中斷續跑。畫完執行 `git add -A && git commit && git push`。
 
-| 資源 ID | 名稱 | 尺寸 | 規格 | 優先 | 狀態 |
-|---|---|---|---|---|---|
-| `bg_{主題}_3`（8 張） | 各關前景剪影 | 1920×800 | 透明背景、近黑色剪影、只占上緣 20% 與下緣 15%、中央留空、左右可無縫循環 | 低 | 提案 |
+### 特效圖集規格（類型 `vfx`）
 
-### 新敵人與機關（P3）
+| 項目 | 規格 |
+|---|---|
+| 內容 | 只有特效本身，不含人物、武器、地面 |
+| 透明 | 真正透明；工具無法輸出透明時，發光體用純黑底、煙塵碎片用純綠底，後製自動去背 |
+| 原點 | 每格固定在表列比例位置；**不做腳底定位、身高校正或自動縮放** |
+| 最亮格 | 非循環特效有指定的最亮格，會對齊傷害判定 |
+| 排列 | 後製輸出為多列圖集，寬度不超過 2048，行動裝置可載入 |
+| 染色 | 註明「可染色」者以白色為主，由程式依敵人配色上色 |
+| 禁止 | 黑底、白底、棋盤格、文字、浮水印、邊框、裁切、雜訊、單純同心圓 |
 
-修復無人機、爆裂孢蟲、力場節點已列入目錄第 4 組（共 21 張），每種 7 張全數完成後會自動取代染色圖。下表為尚未加入目錄者。
+驗收時用 `npm run lab` 開啟戰鬥演練場，可逐格、慢動作並顯示掛點與判定時間軸。
 
-| 資源 | 名稱 | 暫用 | 外觀重點 | 優先 | 狀態 |
-|---|---|---|---|---|---|
-| `prop_beacon` | 失聯訊標 | 全息投影 | 傾斜的軍用信標、紅色警示燈 | 低 | 提案 |
+<!-- 第二階段開始 -->
 
-### 角色專屬過場（建議）
+由 `npm run art -- manifest` 自目錄產生，請勿手改。共 180 項，已有圖檔 0 項，pending 180 項。
 
-`scene_op5`、`scene_end2` 目前只有雷恩版。建議補艾莉亞、凱洛、諾瓦各 2 張，共 6 張，構圖比照現有圖，人物依各自 `portrait.png`。狀態：提案。
+### 11. 特效：共用
 
-### 結局插圖（P4，每張 1920×1080，不含文字）
+| ID | 名稱 | 路徑 | 單格 | 格數 | fps | 循環 | 透明 | 朝向 | 原點 | 角色／對象 | 使用招式或場合 | 參考素材 | 色彩與材質 | 動態 | 優先 | 驗收標準 | 程式使用位置 | 狀態 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `fx_impact` | 命中火花 | `assets/vfx/common/impact.png` | 192×192 | 5 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 一般命中（ImpactEffects.impact） | 無 | 白金色命中星芒，中心最亮，主要尖刺朝右 | 第 1 格即最亮；之後尖刺拉長、斷裂、消散 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/CharacterEffects.ts`、`src/vfx/EnvironmentEffects.ts`、`src/vfx/ImpactEffects.ts` | pending |
+| `fx_impact_heavy` | 重擊衝擊 | `assets/vfx/common/impact_heavy.png` | 256×256 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 重擊、蓄力命中 | 無 | 厚重的白橙衝擊，帶放射碎片與一道不完整的壓縮波 | 第 1 格最亮最緊密；向外爆開後中心變空 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/rayne.ts`、`src/vfx/ImpactEffects.ts` | pending |
+| `fx_impact_critical` | 暴擊命中 | `assets/vfx/common/impact_critical.png` | 256×256 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 暴擊 | 無 | 金黃色十字長芒加細碎光屑，與一般命中輪廓明顯不同 | 第 1 格長芒最長；隨後收細並散成光屑 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/ImpactEffects.ts` | pending |
+| `fx_impact_weakpoint` | 弱點命中 | `assets/vfx/common/impact_weakpoint.png` | 192×192 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 命中弱點、核心外露 | 無 | 金色瞄準環破裂、中心亮點穿透 | 環由小張開並裂成四段弧 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/ImpactEffects.ts` | pending |
+| `fx_impact_metal` | 金屬命中 | `assets/vfx/common/impact_metal.png` | 192×192 | 5 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 命中機械敵人 | 無 | 白黃色金屬火花呈扇形朝右噴濺，帶少量鐵屑 | 火花細長、快速熄滅 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/ImpactEffects.ts` | pending |
+| `fx_impact_organic` | 生物命中 | `assets/vfx/common/impact_organic.png` | 192×192 | 5 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 命中外星生物 | 無 | 紫色發光體液濺射與甲殼碎片，朝右；不可血腥 | 液滴向右拋出並變小 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/ImpactEffects.ts` | pending |
+| `fx_impact_shield` | 能量盾命中 | `assets/vfx/common/impact_shield.png` | 192×192 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 命中力場、格擋 | 無 | 淺藍色六角格漣漪，由接觸點向外傳遞 | 接觸點最亮，六角格逐圈亮起後熄滅 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/CharacterEffects.ts`、`src/vfx/ImpactEffects.ts` | pending |
+| `fx_guardbreak` | 破防碎裂 | `assets/vfx/common/guardbreak.png` | 384×384 | 8（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 敵人架勢崩潰、護盾破裂 | 無 | 大片藍白能量裝甲板向外炸裂，金色裂紋 | 第 1 格裂紋成形並全亮，之後大片碎板旋轉飛散 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`、`src/vfx/CharacterEffects.ts` | pending |
+| `fx_parry` | 完美防禦 | `assets/vfx/common/parry.png` | 256×256 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 完美防禦成功 | 無 | 金白色銳利火花與一道短促的弧形反衝光，朝右 | 瞬間全亮，兩格內收縮 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/CharacterEffects.ts` | pending |
+| `fx_perfect_dodge` | 完美閃避 | `assets/vfx/common/perfect_dodge.png` | 256×256 | 7 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 完美閃避 | 無 | 淡金色時間漣漪：斷續細環與拉長的殘光 | 環緩慢擴張並斷裂 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/CharacterEffects.ts` | pending |
+| `fx_block` | 格擋火花 | `assets/vfx/common/block.png` | 128×128 | 4 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 一般防禦 | 無 | 冷白色短火花，朝右 | 快速噴出後熄滅 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/CharacterEffects.ts` | pending |
+| `fx_spark_sheet` | 火花粒子組 | `assets/vfx/common/spark_sheet.png` | 64×64 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 粒子：火花（VfxRenderer.particles） | 無 | 8 種不同形狀的細小白黃火花，每格一種 | 各格為獨立變體，不是動畫 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_energy_fragments` | 能量碎片粒子組 | `assets/vfx/common/energy_fragments.png` | 64×64 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 粒子：能量碎片 | 無 | 8 種不同形狀的白色半透明能量碎片，可染色 | 各格為獨立變體 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_metal_debris` | 金屬碎片粒子組 | `assets/vfx/common/metal_debris.png` | 64×64 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 粒子：裝甲碎片 | 無 | 8 種不同形狀的深灰裝甲碎片，邊緣有高光 | 各格為獨立變體 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_dust_land` | 落地揚塵 | `assets/vfx/common/dust_land.png` | 256×128 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.88 | 共用 | 落地、重擊落點 | 無 | 灰褐色塵土貼地向左右兩側捲開，中央較低 | 由中央往兩側推開並變淡 | P1 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/aria.ts`、`src/data/vfx/enemies.ts`、`src/data/vfx/rayne.ts` | pending |
+| `fx_dust_run` | 奔跑揚塵 | `assets/vfx/common/dust_run.png` | 96×64 | 5 | 24 | 否 | 是 | 朝右 | 0.5,0.88 | 共用 | 奔跑腳步 | 無 | 小團灰塵，往左後方飄 | 小團揚起後散開 | P2 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_smoke` | 煙霧 | `assets/vfx/common/smoke.png` | 128×128 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 粒子：煙霧、槍口餘煙 | 無 | 中灰色柔軟煙團，邊緣細碎，可染色 | 膨脹、翻捲、變稀薄 | P1 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_explosion_small` | 小型爆炸 | `assets/vfx/common/explosion_small.png` | 256×256 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 一般敵人擊破 | 無 | 緊湊的橙白火球與黑煙、少量碎片 | 第 2 格火球最亮，之後轉為黑煙 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`、`src/vfx/ImpactEffects.ts` | pending |
+| `fx_explosion_large` | 大型爆炸 | `assets/vfx/common/explosion_large.png` | 512×512 | 10（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 大型敵人、守衛瓦解 | 無 | 多團火球疊加、濃煙與裝甲碎片，輪廓不規則 | 連續二次引爆，第 3 格最亮 | P1 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_shockwave` | 衝擊波 | `assets/vfx/common/shockwave.png` | 384×384 | 6（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 落地、重擊、能量釋放 | 無 | 白色薄衝擊波前緣，粗細不均、局部斷開，可染色；不是完美圓圈 | 快速擴張並變薄 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts`、`src/data/vfx/enemies.ts`、`src/data/vfx/kairo.ts`、`src/data/vfx/nova.ts`、`src/data/vfx/rayne.ts`、`src/vfx/EnvironmentEffects.ts` | pending |
+| `fx_charge_common` | 共用蓄力 | `assets/vfx/common/charge_common.png` | 192×192 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 敵人攻擊前搖 | 無 | 白色能量絲由外向中心匯聚，中心亮點逐漸變大，可染色 | 越後面匯聚越快、中心越亮 | P1 | 透明、不越格、第 7 格最亮、縮小仍可辨識 | `src/data/vfx/enemies.ts` | pending |
+| `fx_heal` | 恢復 | `assets/vfx/common/heal.png` | 256×256 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.88 | 共用 | 生命恢復 | 無 | 柔和綠色光帶自腳下盤旋上升，帶十字光點 | 由下往上升起後淡出 | P1 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/enemies.ts`、`src/vfx/CharacterEffects.ts` | pending |
+| `fx_levelup` | 等級提升 | `assets/vfx/common/levelup.png` | 384×384 | 10（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.88 | 共用 | 升級、稀有獎勵 | 無 | 金色光柱與向上飛散的幾何光片 | 光柱升起、展開、散成光片 | P1 | 透明、不越格、第 4 格最亮、縮小仍可辨識 | `src/vfx/CharacterEffects.ts` | pending |
+| `fx_energy_absorb` | 能量吸收 | `assets/vfx/common/energy_absorb.png` | 128×128 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 拾取道具、謎題完成 | 無 | 青白色光點由外向中心收攏 | 收攏後中心閃一下 | P2 | 透明、不越格、第 5 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts` | pending |
 
-| 資源 | 內容 | 暫用 | 優先 | 狀態 |
-|---|---|---|---|---|
-| `scene_ep_{角色}`（4 張） | 四名角色的後日談：城牆、簽名、石碑前的子彈、工作檯 | `end4` | 低 | 提案 |
-| `scene_truth` | 奧米伽打開的胸甲與摺過的城市設計圖 | `mid2` | 低 | 提案 |
+### 12. 特效：雷恩
+
+| ID | 名稱 | 路徑 | 單格 | 格數 | fps | 循環 | 透明 | 朝向 | 原點 | 角色／對象 | 使用招式或場合 | 參考素材 | 色彩與材質 | 動態 | 優先 | 驗收標準 | 程式使用位置 | 狀態 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `fx_slash_rayne` | 巨劍斬擊・下劈 | `assets/vfx/rayne/slash_rayne.png` | 384×384 | 6（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | rayne | 普攻第一段、空中攻擊 | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 寬厚的熔金劍弧，由左上方經頭頂劈到右前方，弧心在畫面中央。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 第 3 格完整成形且最亮，之後由起點開始冷卻成暗紅碎片 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/rayne.ts` | pending |
+| `fx_rayne_slash_reverse` | 巨劍斬擊・反撩 | `assets/vfx/rayne/rayne_slash_reverse.png` | 384×384 | 6（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | rayne | 普攻第二段 | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 由右下往右上撩起的寬厚劍弧，弧度比第一段更彎。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 第 3 格最亮，尾端拖出向上飛的火星 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/rayne.ts` | pending |
+| `fx_rayne_finisher` | 連擊終結斬 | `assets/vfx/rayne/rayne_finisher.png` | 384×384 | 7（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | rayne | 普攻第三段 | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 比前兩段寬一倍的重劈，末端砸向右下並濺出熔金。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 第 3 格最亮，末端爆出碎片後留下餘燼 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/rayne.ts`、`src/vfx/CharacterEffects.ts` | pending |
+| `fx_rayne_heavy` | 重斬 | `assets/vfx/rayne/rayne_heavy.png` | 384×384 | 7（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | rayne | 重攻擊 | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 極厚的熔岩色劍弧，邊緣撕裂、內側有裂紋。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 第 3 格最亮，之後碎成火塊 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/rayne.ts` | pending |
+| `fx_rayne_charge` | 巨劍蓄力 | `assets/vfx/rayne/rayne_charge.png` | 192×192 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | rayne | 重擊與技能前搖、蓄力 | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 橙紅能量絲吸向劍尖，核心轉為白熱。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 逐格匯聚變亮 | P0 | 透明、不越格、第 5 格最亮、縮小仍可辨識 | `src/data/vfx/rayne.ts` | pending |
+| `fx_rayne_charged_release` | 白熱斬 | `assets/vfx/rayne/rayne_charged_release.png` | 512×512 | 8（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | rayne | 蓄力攻擊 | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 白熱巨大劍弧，外緣金橙、帶噴發狀火舌，佔滿畫面。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 第 3 格白熱最亮，之後迅速降溫成橙紅碎片 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/rayne.ts` | pending |
+| `fx_rayne_skill1` | 重劍斬擊 | `assets/vfx/rayne/rayne_skill1.png` | 512×512 | 8（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | rayne | 技能一 重劍斬擊 | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 熔金巨弧與突進氣流融合，前緣有壓縮波。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 第 3 格最亮，熔金滴落 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/rayne.ts` | pending |
+| `fx_rayne_spin_front` | 旋風斬・前層 | `assets/vfx/rayne/rayne_spin_front.png` | 512×256 | 8（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | rayne | 技能二 旋風斬（角色前方） | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 水平旋轉劍弧的前半圈：扁橢圓的下緣，由右側繞到左側，帶塵霧。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 弧光沿前緣掃過；第 5 格完整 | P0 | 透明、不越格、第 5 格最亮、縮小仍可辨識 | `src/data/vfx/rayne.ts` | pending |
+| `fx_rayne_spin_back` | 旋風斬・後層 | `assets/vfx/rayne/rayne_spin_back.png` | 512×256 | 8（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | rayne | 技能二 旋風斬（角色後方） | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 同一圈的後半圈：扁橢圓的上緣，較暗較薄，與前層首尾相接。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 與前層同步 | P0 | 透明、不越格、第 5 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_rayne_shield` | 守衛護盾 | `assets/vfx/rayne/rayne_shield.png` | 256×256 | 8 | 10 | 是 | 是 | 朝右 | 0.5,0.5 | rayne | 技能三 能量護盾（持續） | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 六片厚重的橙色六角能量裝甲板環繞，中央留空可看見角色。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 裝甲板緩慢呼吸明滅 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/rayne.ts`、`src/vfx/VfxRenderer.ts` | pending |
+| `fx_rayne_shield_break` | 護盾破碎 | `assets/vfx/rayne/rayne_shield_break.png` | 384×384 | 8（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | rayne | 護盾耗盡 | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 六片橙色裝甲板炸裂飛散。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 第 1 格裂紋全亮，之後飛散 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_rayne_quake` | 地面震擊 | `assets/vfx/rayne/rayne_quake.png` | 512×256 | 10（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.88 | rayne | 技能四 地面震擊 | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 地面裂開，熔岩光由裂縫竄升，碎石拋起，向兩側推進。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 第 3 格能量竄到最高，之後碎石落下、裂縫冷卻 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/rayne.ts` | pending |
+| `fx_rayne_ground_crack` | 地裂殘留 | `assets/vfx/rayne/rayne_ground_crack.png` | 512×128 | 6（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.88 | rayne | 重擊、震擊後的地面 | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 不規則放射狀地裂，縫中殘留橙色餘溫。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 由亮橙逐漸冷卻變暗 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/rayne.ts` | pending |
+| `fx_rayne_embers` | 熔金餘燼 | `assets/vfx/rayne/rayne_embers.png` | 192×192 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | rayne | 重擊收尾 | `assets/characters/rayne/portrait.png`、`assets/characters/rayne/attack1.png` | 少量熔金火星向上飄散。色彩與材質：雷恩的熔岩橙與琥珀色，核心白熱；厚重、邊緣不規則、帶熔金碎片與高溫火星，不要霓虹感 | 上升並熄滅 | P2 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/rayne.ts` | pending |
+
+### 13. 特效：艾莉亞
+
+| ID | 名稱 | 路徑 | 單格 | 格數 | fps | 循環 | 透明 | 朝向 | 原點 | 角色／對象 | 使用招式或場合 | 參考素材 | 色彩與材質 | 動態 | 優先 | 驗收標準 | 程式使用位置 | 狀態 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `fx_slash_aria` | 雙刃斬・右刀 | `assets/vfx/aria/slash_aria.png` | 256×256 | 5 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | aria | 普攻第一、三段、空中攻擊 | `assets/characters/aria/portrait.png`、`assets/characters/aria/attack1.png` | 極薄的洋紅新月刀光，由右上斜下，尾端成絲。色彩與材質：艾莉亞的洋紅與粉白；極薄、極銳利、尾端收成細絲，乾淨快速，不要煙霧與火焰 | 第 2 格最亮，兩格內消散 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/aria.ts` | pending |
+| `fx_aria_slash_reverse` | 雙刃斬・左刀反挑 | `assets/vfx/aria/aria_slash_reverse.png` | 256×256 | 5 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | aria | 普攻第二段 | `assets/characters/aria/portrait.png`、`assets/characters/aria/attack1.png` | 由右下向上反挑的細長刀光，弧度與右刀不同。色彩與材質：艾莉亞的洋紅與粉白；極薄、極銳利、尾端收成細絲，乾淨快速，不要煙霧與火焰 | 第 2 格最亮 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/aria.ts` | pending |
+| `fx_aria_cross` | 交叉終結斬 | `assets/vfx/aria/aria_cross.png` | 384×384 | 7（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | aria | 普攻終結、六連終結、蓄力 | `assets/characters/aria/portrait.png`、`assets/characters/aria/attack1.png` | 兩道刀光在右前方交叉成 X，交點白亮。色彩與材質：艾莉亞的洋紅與粉白；極薄、極銳利、尾端收成細絲，乾淨快速，不要煙霧與火焰 | 第 3 格交點最亮，之後沿兩條刀痕裂開 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/aria.ts` | pending |
+| `fx_aria_heavy` | 雙刃重擊 | `assets/vfx/aria/aria_heavy.png` | 384×384 | 6（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | aria | 重攻擊 | `assets/characters/aria/portrait.png`、`assets/characters/aria/attack1.png` | 兩道平行略張開的刀光同時橫掃。色彩與材質：艾莉亞的洋紅與粉白；極薄、極銳利、尾端收成細絲，乾淨快速，不要煙霧與火焰 | 第 2 格最亮 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/aria.ts` | pending |
+| `fx_aria_charge` | 雙刃蓄力 | `assets/vfx/aria/aria_charge.png` | 128×128 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | aria | 重擊前搖、蓄力 | `assets/characters/aria/portrait.png`、`assets/characters/aria/attack1.png` | 粉白細絲收向刀刃。色彩與材質：艾莉亞的洋紅與粉白；極薄、極銳利、尾端收成細絲，乾淨快速，不要煙霧與火焰 | 逐格收緊 | P1 | 透明、不越格、第 5 格最亮、縮小仍可辨識 | `src/data/vfx/aria.ts` | pending |
+| `fx_aria_flurry` | 六連斬刀光 | `assets/vfx/aria/aria_flurry.png` | 256×256 | 5 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | aria | 技能一 雙刃連擊（程式逐刀旋轉與縮放） | `assets/characters/aria/portrait.png`、`assets/characters/aria/attack1.png` | 單一道極快的細刀光，中段最亮。色彩與材質：艾莉亞的洋紅與粉白；極薄、極銳利、尾端收成細絲，乾淨快速，不要煙霧與火焰 | 第 2 格最亮 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/aria.ts` | pending |
+| `fx_aria_blink_start` | 閃現起點 | `assets/vfx/aria/aria_blink_start.png` | 192×192 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | aria | 技能二 高速突進起點 | `assets/characters/aria/portrait.png`、`assets/characters/aria/attack1.png` | 人形輪廓崩解成洋紅光片向右抽離。色彩與材質：艾莉亞的洋紅與粉白；極薄、極銳利、尾端收成細絲，乾淨快速，不要煙霧與火焰 | 向右被抽走 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/vfx/CharacterEffects.ts` | pending |
+| `fx_aria_blink_trail` | 閃現路徑 | `assets/vfx/aria/aria_blink_trail.png` | 512×128 | 6（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | aria | 技能二 高速突進路徑（依實際距離拉伸） | `assets/characters/aria/portrait.png`、`assets/characters/aria/attack1.png` | 多道平行的細速度線，長短不一，左右兩端漸淡。色彩與材質：艾莉亞的洋紅與粉白；極薄、極銳利、尾端收成細絲，乾淨快速，不要煙霧與火焰 | 由左往右消失 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/aria.ts`、`src/vfx/CharacterEffects.ts` | pending |
+| `fx_aria_blink_end` | 閃現終點 | `assets/vfx/aria/aria_blink_end.png` | 192×192 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | aria | 技能二 高速突進終點 | `assets/characters/aria/portrait.png`、`assets/characters/aria/attack1.png` | 光片聚合後向外一震，帶小型斬痕。色彩與材質：艾莉亞的洋紅與粉白；極薄、極銳利、尾端收成細絲，乾淨快速，不要煙霧與火焰 | 第 1 格最亮 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/CharacterEffects.ts` | pending |
+| `fx_aria_rise` | 螺旋升空斬 | `assets/vfx/aria/aria_rise.png` | 384×384 | 8（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | aria | 技能三 空中斬擊 | `assets/characters/aria/portrait.png`、`assets/characters/aria/attack1.png` | 環繞身體的洋紅螺旋刀光，向上旋升。色彩與材質：艾莉亞的洋紅與粉白；極薄、極銳利、尾端收成細絲，乾淨快速，不要煙霧與火焰 | 螺旋由下往上推進，第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/aria.ts` | pending |
+| `fx_aria_echo` | 殘影啟動 | `assets/vfx/aria/aria_echo.png` | 256×256 | 7 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | aria | 技能四 殘影模式 | `assets/characters/aria/portrait.png`、`assets/characters/aria/attack1.png` | 紫紅數位殘影向兩側錯開，中央留空。色彩與材質：艾莉亞的洋紅與粉白；極薄、極銳利、尾端收成細絲，乾淨快速，不要煙霧與火焰 | 錯開後抖動消散 | P1 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/aria.ts` | pending |
+| `fx_aria_echo_hit` | 殘影追斬 | `assets/vfx/aria/aria_echo_hit.png` | 256×96 | 5 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | aria | 殘影追加傷害、雙刃命中痕 | `assets/characters/aria/portrait.png`、`assets/characters/aria/attack1.png` | 一道水平的紫紅細斬痕，中央白亮。色彩與材質：艾莉亞的洋紅與粉白；極薄、極銳利、尾端收成細絲，乾淨快速，不要煙霧與火焰 | 第 1 格最亮後變細 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/CharacterEffects.ts`、`src/vfx/ImpactEffects.ts` | pending |
+
+### 14. 特效：凱洛
+
+| ID | 名稱 | 路徑 | 單格 | 格數 | fps | 循環 | 透明 | 朝向 | 原點 | 角色／對象 | 使用招式或場合 | 參考素材 | 色彩與材質 | 動態 | 優先 | 驗收標準 | 程式使用位置 | 狀態 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `fx_muzzle` | 電漿槍口火光 | `assets/vfx/kairo/muzzle.png` | 192×128 | 4 | 24 | 否 | 是 | 朝右 | 0.08,0.5 | kairo | 普攻、技能一 電漿射擊 | `assets/characters/kairo/portrait.png`、`assets/characters/kairo/attack1.png` | 貼著左緣槍口的冰藍不規則火光，主舌向右。色彩與材質：凱洛的冰藍電漿，核心白；筆直、精準、帶細電弧與電離絲，不要火焰 | 第 1 格最長最亮 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/kairo.ts` | pending |
+| `fx_kairo_muzzle_heavy` | 重型槍口火光 | `assets/vfx/kairo/kairo_muzzle_heavy.png` | 256×192 | 5 | 24 | 否 | 是 | 朝右 | 0.08,0.5 | kairo | 重攻擊 | `assets/characters/kairo/portrait.png`、`assets/characters/kairo/attack1.png` | 較大的三叉火光與環狀衝擊。色彩與材質：凱洛的冰藍電漿，核心白；筆直、精準、帶細電弧與電離絲，不要火焰 | 第 1 格最亮 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/kairo.ts` | pending |
+| `fx_kairo_tracer` | 曳光彈 | `assets/vfx/kairo/kairo_tracer.png` | 128×64 | 4 | 30 | 是 | 是 | 朝右 | 0.72,0.5 | kairo | 普攻與技能一的子彈 | `assets/characters/kairo/portrait.png`、`assets/characters/kairo/attack1.png` | 細長冰藍電漿彈，彈頭白亮、尾端拖絲，朝右。色彩與材質：凱洛的冰藍電漿，核心白；筆直、精準、帶細電弧與電離絲，不要火焰 | 尾絲閃動 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/VfxRenderer.ts` | pending |
+| `fx_kairo_charge` | 磁軌充能 | `assets/vfx/kairo/kairo_charge.png` | 192×192 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | kairo | 技能二前搖、重擊、蓄力 | `assets/characters/kairo/portrait.png`、`assets/characters/kairo/attack1.png` | 冰藍電弧與光絲吸入中心。色彩與材質：凱洛的冰藍電漿，核心白；筆直、精準、帶細電弧與電離絲，不要火焰 | 逐格收縮，最後一格前最亮 | P0 | 透明、不越格、第 7 格最亮、縮小仍可辨識 | `src/data/vfx/kairo.ts` | pending |
+| `fx_kairo_rail_release` | 磁軌釋放 | `assets/vfx/kairo/kairo_rail_release.png` | 384×256 | 7（每列 5） | 24 | 否 | 是 | 朝右 | 0.08,0.5 | kairo | 技能二 蓄力射擊、蓄力攻擊 | `assets/characters/kairo/portrait.png`、`assets/characters/kairo/attack1.png` | 槍口前巨大的藍白噴流與垂直衝擊環。色彩與材質：凱洛的冰藍電漿，核心白；筆直、精準、帶細電弧與電離絲，不要火焰 | 第 1 格最亮 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/kairo.ts` | pending |
+| `fx_kairo_rail_trail` | 電離尾跡 | `assets/vfx/kairo/kairo_rail_trail.png` | 512×96 | 6（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | kairo | 磁軌彈殘留軌跡（依長度拉伸） | `assets/characters/kairo/portrait.png`、`assets/characters/kairo/attack1.png` | 筆直的藍白光軌，沿線有細電弧分岔。色彩與材質：凱洛的冰藍電漿，核心白；筆直、精準、帶細電弧與電離絲，不要火焰 | 光軌變細、電弧斷裂 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_kairo_rail_impact` | 磁軌貫穿 | `assets/vfx/kairo/kairo_rail_impact.png` | 384×192 | 6（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | kairo | 槍擊命中 | `assets/characters/kairo/portrait.png`、`assets/characters/kairo/attack1.png` | 向右貫穿的錐形衝擊與電弧。色彩與材質：凱洛的冰藍電漿，核心白；筆直、精準、帶細電弧與電離絲，不要火焰 | 第 1 格最亮 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/ImpactEffects.ts` | pending |
+| `fx_kairo_orb_trail` | 追蹤彈尾跡 | `assets/vfx/kairo/kairo_orb_trail.png` | 128×64 | 4 | 24 | 是 | 是 | 朝右 | 0.9,0.5 | kairo | 技能三 追蹤能源彈尾跡 | `assets/characters/kairo/portrait.png`、`assets/characters/kairo/attack1.png` | 冰藍柔軟尾焰，朝右，左端漸淡。色彩與材質：凱洛的冰藍電漿，核心白；筆直、精準、帶細電弧與電離絲，不要火焰 | 流動 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_kairo_orb_explosion` | 能源彈爆裂 | `assets/vfx/kairo/kairo_orb_explosion.png` | 256×256 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | kairo | 技能三 命中 | `assets/characters/kairo/portrait.png`、`assets/characters/kairo/attack1.png` | 先向內縮成一點，再爆成藍色電弧球。色彩與材質：凱洛的冰藍電漿，核心白；筆直、精準、帶細電弧與電離絲，不要火焰 | 前 3 格內縮，第 4 格爆開最亮 | P0 | 透明、不越格、第 4 格最亮、縮小仍可辨識 | `src/vfx/ImpactEffects.ts` | pending |
+| `fx_kairo_trap_activate` | 陷阱觸發 | `assets/vfx/kairo/kairo_trap_activate.png` | 256×128 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.88 | kairo | 技能四 電磁陷阱 | `assets/characters/kairo/portrait.png`、`assets/characters/kairo/attack1.png` | 貼地的藍色掃描圈與彈起的電極。色彩與材質：凱洛的冰藍電漿，核心白；筆直、精準、帶細電弧與電離絲，不要火焰 | 掃描圈張開 | P1 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/kairo.ts`、`src/vfx/CharacterEffects.ts` | pending |
+| `fx_kairo_trap_arc` | 電磁電弧 | `assets/vfx/kairo/kairo_trap_arc.png` | 384×384 | 8（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | kairo | 技能四 觸發、電弧 | `assets/characters/kairo/portrait.png`、`assets/characters/kairo/attack1.png` | 多道向四周跳躍的藍白電弧，沒有圓圈。色彩與材質：凱洛的冰藍電漿，核心白；筆直、精準、帶細電弧與電離絲，不要火焰 | 每格電弧形狀不同 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts`、`src/data/vfx/enemies.ts`、`src/data/vfx/kairo.ts`、`src/vfx/CharacterEffects.ts` | pending |
+
+### 15. 特效：諾瓦
+
+| ID | 名稱 | 路徑 | 單格 | 格數 | fps | 循環 | 透明 | 朝向 | 原點 | 角色／對象 | 使用招式或場合 | 參考素材 | 色彩與材質 | 動態 | 優先 | 驗收標準 | 程式使用位置 | 狀態 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `fx_nova_muzzle` | 脈衝槍口 | `assets/vfx/nova/nova_muzzle.png` | 192×128 | 5 | 24 | 否 | 是 | 朝右 | 0.08,0.5 | nova | 普攻、重攻擊 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 方格與節點組成的薄荷綠脈衝，由左緣向右展開。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 第 1 格最亮 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/nova.ts` | pending |
+| `fx_nova_pulse_trail` | 脈衝尾跡 | `assets/vfx/nova/nova_pulse_trail.png` | 128×64 | 4 | 24 | 是 | 是 | 朝右 | 0.9,0.5 | nova | 脈衝彈尾跡 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 一串變小的方形訊號節點，朝右。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 節點明滅 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_nova_charge` | 電路充能 | `assets/vfx/nova/nova_charge.png` | 192×192 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | nova | 蓄力、技能前搖 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 電路線由外向內接通，中心節點變亮。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 逐段接通 | P1 | 透明、不越格、第 7 格最亮、縮小仍可辨識 | `src/data/vfx/nova.ts` | pending |
+| `fx_nova_orb` | 蓄力脈衝球 | `assets/vfx/nova/nova_orb.png` | 192×192 | 6 | 16 | 是 | 是 | 朝右 | 0.5,0.5 | nova | 蓄力攻擊的投射物 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 由旋轉方格殼包裹的綠色能量球。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 外殼旋轉 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_nova_wave` | 脈衝波 | `assets/vfx/nova/nova_wave.png` | 384×384 | 7（每列 5） | 24 | 否 | 是 | 朝右 | 0.3,0.5 | nova | 技能一 脈衝射擊 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 朝右推進的厚實分段弧形波，帶方格碎裂邊緣。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 第 2 格最亮，向右推進變寬 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/nova.ts` | pending |
+| `fx_nova_drone_deploy` | 無人機展開 | `assets/vfx/nova/nova_drone_deploy.png` | 192×192 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | nova | 技能二 維修無人機 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 綠色線框由點展開成機體輪廓。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 線框逐步組成 | P1 | 透明、不越格、第 4 格最亮、縮小仍可辨識 | `src/data/vfx/nova.ts` | pending |
+| `fx_nova_drone_fire` | 無人機射擊 | `assets/vfx/nova/nova_drone_fire.png` | 96×64 | 4 | 24 | 否 | 是 | 朝右 | 0.08,0.5 | nova | 無人機攻擊 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 小型綠色方形火光，朝右。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 第 1 格最亮 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/CharacterEffects.ts` | pending |
+| `fx_nova_emp` | 電磁脈衝場 | `assets/vfx/nova/nova_emp.png` | 640×420 | 8（每列 3） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | nova | 技能三 電磁干擾（判定為 640×420 矩形） | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 矩形的綠色電磁場：四邊明亮、內部為稀疏方格與掃描線；必須是矩形，不可畫成圓。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 由中央矩形擴張到全框後崩解 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/nova.ts` | pending |
+| `fx_nova_emp_arc` | 訊號電弧 | `assets/vfx/nova/nova_emp_arc.png` | 384×384 | 7（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | nova | 技能三、蓄力 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 直角轉折的綠色電路電弧。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 每格走線不同 | P1 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/nova.ts` | pending |
+| `fx_nova_barrier` | 防禦屏障 | `assets/vfx/nova/nova_barrier.png` | 256×256 | 8 | 10 | 是 | 是 | 朝右 | 0.5,0.5 | nova | 技能四 防禦屏障（持續） | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 細網格與等距分段組成的綠色球形屏障，中央透空；與雷恩厚重裝甲板明顯不同。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 網格明滅、掃描線移動 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/nova.ts`、`src/vfx/VfxRenderer.ts` | pending |
+| `fx_nova_barrier_break` | 屏障崩解 | `assets/vfx/nova/nova_barrier_break.png` | 384×384 | 8（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | nova | 屏障耗盡 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 網格碎成方塊像素向外散去。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 第 1 格全亮後崩解 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_nova_glitch` | 訊號故障 | `assets/vfx/nova/nova_glitch.png` | 192×192 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | nova | 脈衝命中 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 錯位的方形殘塊與掃描線。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 抖動後消失 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/ImpactEffects.ts` | pending |
+
+### 16. 特效：敵人與守衛共用
+
+| ID | 名稱 | 路徑 | 單格 | 格數 | fps | 循環 | 透明 | 朝向 | 原點 | 角色／對象 | 使用招式或場合 | 參考素材 | 色彩與材質 | 動態 | 優先 | 驗收標準 | 程式使用位置 | 狀態 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `fx_enemy_claw` | 敵方爪擊 | `assets/vfx/enemies/enemy_claw.png` | 256×256 | 5 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 生物近戰 | 無 | 三道平行爪痕，由左上到右下，可染色 | 第 2 格最亮 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/enemies.ts` | pending |
+| `fx_enemy_slash` | 敵方斬擊 | `assets/vfx/enemies/enemy_slash.png` | 256×256 | 5 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 機甲近戰 | 無 | 冷硬的機械斬弧，邊緣有鋸齒，可染色；不可與玩家刀光相似 | 第 2 格最亮 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/enemies.ts` | pending |
+| `fx_enemy_charge` | 衝撞氣流 | `assets/vfx/enemies/enemy_charge.png` | 384×192 | 6（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 衝鋒 | 無 | 向右的錐形壓縮氣流與塵土，可染色 | 持續噴發後消散 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts`、`src/data/vfx/enemies.ts` | pending |
+| `fx_enemy_muzzle` | 敵方槍口 | `assets/vfx/enemies/enemy_muzzle.png` | 192×128 | 4 | 24 | 否 | 是 | 朝右 | 0.08,0.5 | 共用 | 敵方射擊 | 無 | 紅橙色銳利火光，朝右 | 第 1 格最亮 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts`、`src/data/vfx/enemies.ts` | pending |
+| `fx_enemy_missile_smoke` | 飛彈煙跡 | `assets/vfx/enemies/enemy_missile_smoke.png` | 128×128 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 飛彈 | 無 | 灰色煙團 | 膨脹變淡 | P2 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_enemy_acid_impact` | 酸液濺射 | `assets/vfx/enemies/enemy_acid_impact.png` | 192×192 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.88 | 共用 | 腐蝕液落點 | 無 | 黃綠酸液濺開與氣泡 | 濺開後滴落 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_enemy_void_impact` | 虛空爆裂 | `assets/vfx/enemies/enemy_void_impact.png` | 192×192 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 虛空能球命中 | 無 | 紫黑色內縮裂口，邊緣亮紫 | 先內縮再外爆 | P1 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_enemy_laser_start` | 雷射發射端 | `assets/vfx/enemies/enemy_laser_start.png` | 192×192 | 4 | 20 | 是 | 是 | 朝右 | 0.08,0.5 | 共用 | 光束起點 | 無 | 紅白能量聚焦點，光芒向右 | 閃動 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/enemies.ts` | pending |
+| `fx_enemy_laser_body` | 雷射主體 | `assets/vfx/enemies/enemy_laser_body.png` | 256×64 | 4 | 20 | 是 | 是 | 朝右 | 0.5,0.5 | 共用 | 光束（左右可無縫拼接、依寬度縮放） | 無 | 水平紅白光束，左右邊緣必須能無縫相接，上下漸淡 | 內部能量向右流動 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_enemy_laser_end` | 雷射落點 | `assets/vfx/enemies/enemy_laser_end.png` | 192×192 | 5 | 18 | 是 | 是 | 朝右 | 0.5,0.5 | 共用 | 光束落點 | 無 | 紅白熔融濺射 | 噴濺循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_enemy_column` | 能量柱 | `assets/vfx/enemies/enemy_column.png` | 192×512 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.97 | 共用 | 落雷、能量柱 | 無 | 垂直的紅白能量柱，底部擴散，頂端延伸出畫面 | 第 2 格最亮後變細 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts`、`src/data/vfx/enemies.ts`、`src/vfx/BossEffects.ts`、`src/vfx/EnvironmentEffects.ts` | pending |
+| `fx_enemy_teleport` | 瞬移 | `assets/vfx/enemies/enemy_teleport.png` | 256×256 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 瞬移、召喚 | 無 | 紫色空間裂縫張開又合起，可染色 | 張開、停頓、合起 | P1 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts`、`src/data/vfx/enemies.ts`、`src/vfx/EnvironmentEffects.ts` | pending |
+| `fx_enemy_cloak` | 隱形 | `assets/vfx/enemies/enemy_cloak.png` | 256×256 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 隱匿機甲進入隱形 | 無 | 淺色光學扭曲格狀碎片 | 由下往上消失 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/enemies.ts` | pending |
+| `fx_enemy_reveal` | 現形 | `assets/vfx/enemies/enemy_reveal.png` | 256×256 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 隱匿機甲現形 | 無 | 光學碎片重新拼合，帶電弧 | 由碎片聚合 | P2 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_enemy_explosion` | 敵方自爆 | `assets/vfx/enemies/enemy_explosion.png` | 384×384 | 8（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 爆裂、自爆攻擊 | 無 | 帶孢子與火焰的混合爆炸，可染色 | 第 2 格最亮 | P1 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/enemies.ts` | pending |
+| `fx_enemy_shield` | 敵方力場 | `assets/vfx/enemies/enemy_shield.png` | 256×256 | 8 | 10 | 是 | 是 | 朝右 | 0.5,0.5 | 共用 | 力場節點、護盾 | 無 | 半透明六角力場球殼，可染色 | 明滅 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts`、`src/data/vfx/enemies.ts`、`src/vfx/EnvironmentEffects.ts` | pending |
+| `fx_enemy_stun` | 暈眩短路 | `assets/vfx/enemies/enemy_stun.png` | 192×192 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 暈眩、裝甲失效 | 無 | 不規則短路電弧與火花 | 每格不同 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts` | pending |
+| `fx_boss_core_break` | 核心破裂 | `assets/vfx/enemies/boss_core_break.png` | 384×384 | 10（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 守衛弱點擊破 | 無 | 金白核心出現裂痕並爆出光束 | 裂開、爆光、碎裂 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts` | pending |
+| `fx_boss_phase` | 階段轉換 | `assets/vfx/enemies/boss_phase.png` | 512×512 | 10（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 守衛階段轉換（無專屬圖時使用） | 無 | 裝甲縫隙噴出能量並震開碎片，可染色 | 內縮一格後猛烈外放 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts` | pending |
+| `fx_boss_death` | 守衛瓦解 | `assets/vfx/enemies/boss_death.png` | 512×512 | 12（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 守衛死亡（無專屬圖時使用） | 無 | 連環引爆後核心塌縮再釋放的白光與碎片 | 第 5 格最亮，之後留下煙與餘燼 | P0 | 透明、不越格、第 5 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts` | pending |
+
+### 17. 特效：各守衛專屬
+
+| ID | 名稱 | 路徑 | 單格 | 格數 | fps | 循環 | 透明 | 朝向 | 原點 | 角色／對象 | 使用招式或場合 | 參考素材 | 色彩與材質 | 動態 | 優先 | 驗收標準 | 程式使用位置 | 狀態 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `fx_b1_ram` | 巨型爬行獸・熔殼衝撞 | `assets/vfx/bosses/b1_ram.png` | 384×256 | 7（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b1 | 巨型爬行獸招式（data/vfx/bosses.ts sig） | `assets/bosses/b1/idle.png` | 燃燒的弧形衝擊前緣，拖著火焰與殼片。色調：燒紅的甲殼、熔融燃料與血橙色火焰 | 向右推進；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_b1_spit` | 巨型爬行獸・燃料噴吐 | `assets/vfx/bosses/b1_spit.png` | 256×256 | 7 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b1 | 巨型爬行獸招式（data/vfx/bosses.ts sig） | `assets/bosses/b1/idle.png` | 黏稠燃燒燃料由左向右噴出。色調：燒紅的甲殼、熔融燃料與血橙色火焰 | 噴出後滴落；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_b1_weak` | 巨型爬行獸・弱點外露 | `assets/vfx/bosses/b1_weak.png` | 192×192 | 6 | 10 | 是 | 是 | 朝右 | 0.5,0.5 | b1 | 巨型爬行獸核心外露（VfxRenderer.boss） | `assets/bosses/b1/idle.png` | 裂殼中露出的赤紅核心搏動，外圍有可辨識的金色提示光。色調：燒紅的甲殼、熔融燃料與血橙色火焰 | 搏動循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b1_phase` | 巨型爬行獸・階段轉換 | `assets/vfx/bosses/b1_phase.png` | 512×512 | 10（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b1 | 巨型爬行獸階段轉換 | `assets/bosses/b1/idle.png` | 甲殼炸裂後火焰由裂縫噴出。色調：燒紅的甲殼、熔融燃料與血橙色火焰 | 第 4 格最亮 | P0 | 透明、不越格、第 4 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b1_death` | 巨型爬行獸・瓦解 | `assets/vfx/bosses/b1_death.png` | 512×512 | 12（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b1 | 巨型爬行獸死亡演出 | `assets/bosses/b1/idle.png` | 外殼燒成焦黑後逐片剝落、火焰熄滅成灰。色調：燒紅的甲殼、熔融燃料與血橙色火焰 | 第 6 格最亮，之後留下殘骸與餘燼 | P0 | 透明、不越格、第 6 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b2_thrust` | 鋼鐵機甲隊長・突刺 | `assets/vfx/bosses/b2_thrust.png` | 512×128 | 7（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b2 | 鋼鐵機甲隊長招式（data/vfx/bosses.ts sig） | `assets/bosses/b2/idle.png` | 筆直的藍白長槍狀突刺光。色調：鋼藍色、筆直銳利、軍事紀律感 | 瞬間貫穿；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_b2_crush` | 鋼鐵機甲隊長・盾擊 | `assets/vfx/bosses/b2_crush.png` | 384×256 | 7（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b2 | 鋼鐵機甲隊長招式（data/vfx/bosses.ts sig） | `assets/bosses/b2/idle.png` | 方形光盾砸地的藍色衝擊與網格裂紋。色調：鋼藍色、筆直銳利、軍事紀律感 | 落地後向兩側擴散；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_b2_weak` | 鋼鐵機甲隊長・弱點外露 | `assets/vfx/bosses/b2_weak.png` | 192×192 | 6 | 10 | 是 | 是 | 朝右 | 0.5,0.5 | b2 | 鋼鐵機甲隊長核心外露（VfxRenderer.boss） | `assets/bosses/b2/idle.png` | 胸口裝甲打開的藍色核心，外圍有可辨識的金色提示光。色調：鋼藍色、筆直銳利、軍事紀律感 | 搏動循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b2_phase` | 鋼鐵機甲隊長・階段轉換 | `assets/vfx/bosses/b2_phase.png` | 512×512 | 10（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b2 | 鋼鐵機甲隊長階段轉換 | `assets/bosses/b2/idle.png` | 光盾解體，碎片重組成戰鬥姿態的輪廓。色調：鋼藍色、筆直銳利、軍事紀律感 | 第 4 格最亮 | P0 | 透明、不越格、第 4 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b2_death` | 鋼鐵機甲隊長・瓦解 | `assets/vfx/bosses/b2_death.png` | 512×512 | 12（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b2 | 鋼鐵機甲隊長死亡演出 | `assets/bosses/b2/idle.png` | 短路火花、裝甲板一塊塊卸落、單眼熄滅。色調：鋼藍色、筆直銳利、軍事紀律感 | 第 6 格最亮，之後留下殘骸與餘燼 | P0 | 透明、不越格、第 6 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b3_slam` | 變異裝甲巨獸・巨臂重砸 | `assets/vfx/bosses/b3_slam.png` | 512×256 | 7（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.88 | b3 | 變異裝甲巨獸招式（data/vfx/bosses.ts sig） | `assets/bosses/b3/idle.png` | 地面隆起，綠色膿液與紫色孢子噴出。色調：酸綠與紫色孢子 | 向兩側隆起推進；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_b3_spore` | 變異裝甲巨獸・孢子爆散 | `assets/vfx/bosses/b3_spore.png` | 384×384 | 7（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b3 | 變異裝甲巨獸招式（data/vfx/bosses.ts sig） | `assets/bosses/b3/idle.png` | 孢子囊破裂，紫色孢子雲向外擴散。色調：酸綠與紫色孢子 | 囊破、噴散、飄浮；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_b3_weak` | 變異裝甲巨獸・弱點外露 | `assets/vfx/bosses/b3_weak.png` | 192×192 | 6 | 10 | 是 | 是 | 朝右 | 0.5,0.5 | b3 | 變異裝甲巨獸核心外露（VfxRenderer.boss） | `assets/bosses/b3/idle.png` | 腹部半透明囊中的黃綠核心，外圍有可辨識的金色提示光。色調：酸綠與紫色孢子 | 搏動循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b3_phase` | 變異裝甲巨獸・階段轉換 | `assets/vfx/bosses/b3_phase.png` | 512×512 | 10（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b3 | 變異裝甲巨獸階段轉換 | `assets/bosses/b3/idle.png` | 孢子囊全部脹大並破裂。色調：酸綠與紫色孢子 | 第 4 格最亮 | P0 | 透明、不越格、第 4 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b3_death` | 變異裝甲巨獸・瓦解 | `assets/vfx/bosses/b3_death.png` | 512×512 | 12（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b3 | 變異裝甲巨獸死亡演出 | `assets/bosses/b3/idle.png` | 身體枯萎、長出發光菌絲後化為孢子飄散。色調：酸綠與紫色孢子 | 第 6 格最亮，之後留下殘骸與餘燼 | P0 | 透明、不越格、第 6 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b4_dive` | 零重力戰鬥機甲・離子俯衝 | `assets/vfx/bosses/b4_dive.png` | 384×384 | 7（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b4 | 零重力戰鬥機甲招式（data/vfx/bosses.ts sig） | `assets/bosses/b4/idle.png` | 斜向下的離子尾焰與環狀衝擊。色調：青白離子焰與環形推進 | 俯衝軌跡後環形擴散；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_b4_burst` | 零重力戰鬥機甲・反應爐脈衝 | `assets/vfx/bosses/b4_burst.png` | 512×512 | 8（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b4 | 零重力戰鬥機甲招式（data/vfx/bosses.ts sig） | `assets/bosses/b4/idle.png` | 多層不連續的青白離子環與電弧。色調：青白離子焰與環形推進 | 內縮後外放；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_b4_weak` | 零重力戰鬥機甲・弱點外露 | `assets/vfx/bosses/b4_weak.png` | 192×192 | 6 | 10 | 是 | 是 | 朝右 | 0.5,0.5 | b4 | 零重力戰鬥機甲核心外露（VfxRenderer.boss） | `assets/bosses/b4/idle.png` | 中央反應核心全開，外圍有可辨識的金色提示光。色調：青白離子焰與環形推進 | 搏動循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b4_phase` | 零重力戰鬥機甲・階段轉換 | `assets/vfx/bosses/b4_phase.png` | 512×512 | 10（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b4 | 零重力戰鬥機甲階段轉換 | `assets/bosses/b4/idle.png` | 推進環脫離並重新排列。色調：青白離子焰與環形推進 | 第 4 格最亮 | P0 | 透明、不越格、第 4 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b4_death` | 零重力戰鬥機甲・瓦解 | `assets/vfx/bosses/b4_death.png` | 512×512 | 12（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b4 | 零重力戰鬥機甲死亡演出 | `assets/bosses/b4/idle.png` | 推進環失速墜落、反應爐熄滅。色調：青白離子焰與環形推進 | 第 6 格最亮，之後留下殘骸與餘燼 | P0 | 透明、不越格、第 6 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b5_rush` | 雙核機甲將軍・重甲突進 | `assets/vfx/bosses/b5_rush.png` | 512×256 | 7（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.88 | b5 | 雙核機甲將軍招式（data/vfx/bosses.ts sig） | `assets/bosses/b5/idle.png` | 火星與煤煙構成的寬厚衝擊。色調：黑鐵、熾橙與對比的冰藍 | 向右推進；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_b5_quake` | 雙核機甲將軍・熔爐震擊 | `assets/vfx/bosses/b5_quake.png` | 512×256 | 7（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.88 | b5 | 雙核機甲將軍招式（data/vfx/bosses.ts sig） | `assets/bosses/b5/idle.png` | 地面裂開噴出熔鐵與黑煙。色調：黑鐵、熾橙與對比的冰藍 | 噴發後冷卻；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_b5_weak` | 雙核機甲將軍・弱點外露 | `assets/vfx/bosses/b5_weak.png` | 192×192 | 6 | 10 | 是 | 是 | 朝右 | 0.5,0.5 | b5 | 雙核機甲將軍核心外露（VfxRenderer.boss） | `assets/bosses/b5/idle.png` | 一赤一藍兩顆核心並列，外圍有可辨識的金色提示光。色調：黑鐵、熾橙與對比的冰藍 | 搏動循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b5_phase` | 雙核機甲將軍・階段轉換 | `assets/vfx/bosses/b5_phase.png` | 512×512 | 10（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b5 | 雙核機甲將軍階段轉換 | `assets/bosses/b5/idle.png` | 雙核交錯過載，橙藍兩色能量互相撕裂。色調：黑鐵、熾橙與對比的冰藍 | 第 4 格最亮 | P0 | 透明、不越格、第 4 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b5_death` | 雙核機甲將軍・瓦解 | `assets/vfx/bosses/b5_death.png` | 512×512 | 12（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b5 | 雙核機甲將軍死亡演出 | `assets/bosses/b5/idle.png` | 赤核先爆、蒼核再爆，裝甲崩落。色調：黑鐵、熾橙與對比的冰藍 | 第 6 格最亮，之後留下殘骸與餘燼 | P0 | 透明、不越格、第 6 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b6_rift` | 異次元守護者・空間裂縫 | `assets/vfx/bosses/b6_rift.png` | 384×384 | 7（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b6 | 異次元守護者招式（data/vfx/bosses.ts sig） | `assets/bosses/b6/idle.png` | 斜向的紫黑裂縫，邊緣有金色幾何碎片。色調：紫色與金色幾何光片 | 張開又合起；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_b6_collapse` | 異次元守護者・維度坍縮 | `assets/vfx/bosses/b6_collapse.png` | 512×512 | 8（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b6 | 異次元守護者招式（data/vfx/bosses.ts sig） | `assets/bosses/b6/idle.png` | 立方體與線框向內塌縮再反轉外放。色調：紫色與金色幾何光片 | 內縮、停頓、外放；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_b6_weak` | 異次元守護者・弱點外露 | `assets/vfx/bosses/b6_weak.png` | 192×192 | 6 | 10 | 是 | 是 | 朝右 | 0.5,0.5 | b6 | 異次元守護者核心外露（VfxRenderer.boss） | `assets/bosses/b6/idle.png` | 外殼縫隙中的金色正多面體，外圍有可辨識的金色提示光。色調：紫色與金色幾何光片 | 搏動循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b6_phase` | 異次元守護者・階段轉換 | `assets/vfx/bosses/b6_phase.png` | 512×512 | 10（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b6 | 異次元守護者階段轉換 | `assets/bosses/b6/idle.png` | 幾何外殼展開成另一種多面體。色調：紫色與金色幾何光片 | 第 4 格最亮 | P0 | 透明、不越格、第 4 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b6_death` | 異次元守護者・瓦解 | `assets/vfx/bosses/b6_death.png` | 512×512 | 12（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b6 | 異次元守護者死亡演出 | `assets/bosses/b6/idle.png` | 多面體一面一面攤平後化為金線。色調：紫色與金色幾何光片 | 第 6 格最亮，之後留下殘骸與餘燼 | P0 | 透明、不越格、第 6 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b7_slam` | 遠古星核守衛・石拳震地 | `assets/vfx/bosses/b7_slam.png` | 512×256 | 7（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.88 | b7 | 遠古星核守衛招式（data/vfx/bosses.ts sig） | `assets/bosses/b7/idle.png` | 黑色石板掀起，縫隙迸出金光。色調：黑石與金色銘文 | 由中央向兩側掀起；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_b7_glyph` | 遠古星核守衛・銘文展開 | `assets/vfx/bosses/b7_glyph.png` | 384×384 | 7（每列 5） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b7 | 遠古星核守衛招式（data/vfx/bosses.ts sig） | `assets/bosses/b7/idle.png` | 金色環狀古文（自創符號，不可為真實文字）逐段點亮。色調：黑石與金色銘文 | 逐段點亮後飛散；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_b7_weak` | 遠古星核守衛・弱點外露 | `assets/vfx/bosses/b7_weak.png` | 192×192 | 6 | 10 | 是 | 是 | 朝右 | 0.5,0.5 | b7 | 遠古星核守衛核心外露（VfxRenderer.boss） | `assets/bosses/b7/idle.png` | 胸口金色銘文盤打開，外圍有可辨識的金色提示光。色調：黑石與金色銘文 | 搏動循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b7_phase` | 遠古星核守衛・階段轉換 | `assets/vfx/bosses/b7_phase.png` | 512×512 | 10（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b7 | 遠古星核守衛階段轉換 | `assets/bosses/b7/idle.png` | 石甲崩落露出金色內層。色調：黑石與金色銘文 | 第 4 格最亮 | P0 | 透明、不越格、第 4 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_b7_death` | 遠古星核守衛・瓦解 | `assets/vfx/bosses/b7_death.png` | 512×512 | 12（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | b7 | 遠古星核守衛死亡演出 | `assets/bosses/b7/idle.png` | 石塊由上而下崩塌成沙，銘文最後熄滅。色調：黑石與金色銘文 | 第 6 格最亮，之後留下殘骸與餘燼 | P0 | 透明、不越格、第 6 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_omega_slash` | 最終守護者奧米伽・終焉斬 | `assets/vfx/bosses/omega_slash.png` | 512×512 | 8（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | omega | 最終守護者奧米伽招式（data/vfx/bosses.ts sig） | `assets/bosses/omega/phase1/idle.png` | 巨大的銀紫劍弧，內含星空般的碎光。色調：銀白與深紫，星核白光 | 第 3 格最亮；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_omega_quake` | 最終守護者奧米伽・神殿震擊 | `assets/vfx/bosses/omega_quake.png` | 512×256 | 7（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.88 | omega | 最終守護者奧米伽招式（data/vfx/bosses.ts sig） | `assets/bosses/omega/phase1/idle.png` | 銀色地板裂開，紫色能源柱竄升。色調：銀白與深紫，星核白光 | 向兩側推進；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_omega_rush` | 最終守護者奧米伽・星軌突進 | `assets/vfx/bosses/omega_rush.png` | 512×256 | 7（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.88 | omega | 最終守護者奧米伽招式（data/vfx/bosses.ts sig） | `assets/bosses/omega/phase1/idle.png` | 拉長的紫白光軌與殘影碎片。色調：銀白與深紫，星核白光 | 向右貫穿；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/data/vfx/bosses.ts` | pending |
+| `fx_omega_rift` | 最終守護者奧米伽・星核失控 | `assets/vfx/bosses/omega_rift.png` | 512×512 | 8（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | omega | 最終守護者奧米伽招式（data/vfx/bosses.ts sig） | `assets/bosses/omega/phase1/idle.png` | 白紫色裂解能量向外洩漏，形狀破碎不穩定。色調：銀白與深紫，星核白光 | 不規則爆發；第 3 格最亮 | P0 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_omega_weak` | 最終守護者奧米伽・弱點外露 | `assets/vfx/bosses/omega_weak.png` | 192×192 | 6 | 10 | 是 | 是 | 朝右 | 0.5,0.5 | omega | 最終守護者奧米伽核心外露（VfxRenderer.boss） | `assets/bosses/omega/phase1/idle.png` | 胸口外露的白色星核，外圍有可辨識的金色提示光。色調：銀白與深紫，星核白光 | 搏動循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_omega_phase` | 最終守護者奧米伽・階段轉換 | `assets/vfx/bosses/omega_phase.png` | 512×512 | 10（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | omega | 最終守護者奧米伽階段轉換 | `assets/bosses/omega/phase1/idle.png` | 裝甲解除，紫色能量由縫隙失控外洩。色調：銀白與深紫，星核白光 | 第 4 格最亮 | P0 | 透明、不越格、第 4 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+| `fx_omega_death` | 最終守護者奧米伽・瓦解 | `assets/vfx/bosses/omega_death.png` | 512×512 | 12（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | omega | 最終守護者奧米伽死亡演出 | `assets/bosses/omega/phase1/idle.png` | 紅光轉為柔和金光，裝甲化為光粒上升。色調：銀白與深紫，星核白光 | 第 6 格最亮，之後留下殘骸與餘燼 | P0 | 透明、不越格、第 6 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`（依守衛組出鍵值） | pending |
+
+### 18. 場景、劇情與介面補充（第二階段）
+
+| ID | 名稱 | 路徑 | 單格 | 格數 | fps | 循環 | 透明 | 朝向 | 原點 | 角色／對象 | 使用招式或場合 | 參考素材 | 色彩與材質 | 動態 | 優先 | 驗收標準 | 程式使用位置 | 狀態 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `fx_env_fire` | 場景餘火 | `assets/vfx/env/env_fire.png` | 128×192 | 8 | 12 | 是 | 是 | 朝右 | 0.5,0.88 | landing,armory | 第 1、5 關場景火焰 | 無 | 貼地燃燒的小型火焰與火星 | 火焰搖曳循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts`（依發射器種類組出鍵值） | pending |
+| `fx_env_steam` | 管線蒸氣 | `assets/vfx/env/env_steam.png` | 128×256 | 8 | 12 | 是 | 是 | 朝右 | 0.5,0.88 | corridor,armory | 第 2、5 關 | 無 | 由下往上噴出的白灰蒸氣 | 噴發循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts`（依發射器種類組出鍵值） | pending |
+| `fx_env_cable` | 斷裂電纜 | `assets/vfx/env/env_cable.png` | 128×128 | 6 | 14 | 是 | 是 | 朝右 | 0.5,0.88 | corridor,reactor,sanctum | 第 2、4、8 關 | 無 | 垂落電纜末端的藍白短路火花 | 不規則閃爍 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts`（依發射器種類組出鍵值） | pending |
+| `fx_env_spore` | 孢子群 | `assets/vfx/env/env_spore.png` | 192×192 | 8 | 8 | 是 | 是 | 朝右 | 0.5,0.88 | biolab | 第 3 關 | 無 | 紫綠色發光孢子自地面菌傘升起 | 飄升循環 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts`（依發射器種類組出鍵值） | pending |
+| `fx_env_mist` | 低溫霧 | `assets/vfx/env/env_mist.png` | 256×128 | 8 | 6 | 是 | 是 | 朝右 | 0.5,0.88 | biolab,reactor | 第 3、4 關 | 無 | 貼地流動的淡藍薄霧 | 緩慢流動 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts`（依發射器種類組出鍵值） | pending |
+| `fx_env_weld` | 焊接火花 | `assets/vfx/env/env_weld.png` | 192×192 | 6 | 14 | 是 | 是 | 朝右 | 0.5,0.88 | armory | 第 5 關 | 無 | 工業焊接的黃白火花噴泉 | 噴濺循環 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts`（依發射器種類組出鍵值） | pending |
+| `fx_env_glyph` | 漂浮銘文 | `assets/vfx/env/env_glyph.png` | 128×192 | 8 | 8 | 是 | 是 | 朝右 | 0.5,0.88 | dimension,temple | 第 6、7 關 | 無 | 金色自創幾何符號緩慢上升（不可為真實文字） | 上升明滅 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts`（依發射器種類組出鍵值） | pending |
+| `fx_contact_shadow` | 接地陰影 | `assets/vfx/env/contact_shadow.png` | 256×64 | 1 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 角色與敵人腳下 | 無 | 純黑柔邊橢圓陰影，中央較深、邊緣完全透明 | 靜止 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `scene_op5_aria` | 劇情插圖 墜落甦醒（艾莉亞） | `assets/cutscenes/op5_aria.png` | 1920×1080 | 1 | — | 否 | 否 | — | — | 共用 | 過場動畫：選用艾莉亞時的開場第五幕 | `assets/characters/aria/portrait.png` | 墜毀現場的殘骸與餘火中，只有艾莉亞一人醒來，撐起身體望向巨大堡壘；畫面中不得出現其他隊員。人物：銀白高馬尾、黑紫輕裝甲、洋紅雙短刃的女特務 | 靜態 | P0 | 人物與立繪一致、畫面與文字相符、無文字 | `src/data/dialogue/index.ts`、`src/ui/App.ts` | pending |
+| `scene_end2_aria` | 劇情插圖 星核共鳴（艾莉亞） | `assets/ending/end2_aria.png` | 1920×1080 | 1 | — | 否 | 否 | — | — | 共用 | 結局：選用艾莉亞時的第二幕 | `assets/characters/aria/portrait.png` | 最終神殿中央，艾莉亞向懸浮的發光星核伸出手，武器與裝甲能量線同時共鳴發亮；畫面中只有這一人。人物：銀白高馬尾、黑紫輕裝甲、洋紅雙短刃的女特務 | 靜態 | P0 | 人物與立繪一致、畫面與文字相符、無文字 | `src/data/dialogue/index.ts`、`src/ui/App.ts` | pending |
+| `scene_op5_kairo` | 劇情插圖 墜落甦醒（凱洛） | `assets/cutscenes/op5_kairo.png` | 1920×1080 | 1 | — | 否 | 否 | — | — | 共用 | 過場動畫：選用凱洛時的開場第五幕 | `assets/characters/kairo/portrait.png` | 墜毀現場的殘骸與餘火中，只有凱洛一人醒來，撐起身體望向巨大堡壘；畫面中不得出現其他隊員。人物：墨藍短髮、左眼藍色單片瞄準鏡、深藍長外套、電漿步槍的男狙擊手 | 靜態 | P0 | 人物與立繪一致、畫面與文字相符、無文字 | `src/data/dialogue/index.ts`、`src/ui/App.ts` | pending |
+| `scene_end2_kairo` | 劇情插圖 星核共鳴（凱洛） | `assets/ending/end2_kairo.png` | 1920×1080 | 1 | — | 否 | 否 | — | — | 共用 | 結局：選用凱洛時的第二幕 | `assets/characters/kairo/portrait.png` | 最終神殿中央，凱洛向懸浮的發光星核伸出手，武器與裝甲能量線同時共鳴發亮；畫面中只有這一人。人物：墨藍短髮、左眼藍色單片瞄準鏡、深藍長外套、電漿步槍的男狙擊手 | 靜態 | P0 | 人物與立繪一致、畫面與文字相符、無文字 | `src/data/dialogue/index.ts`、`src/ui/App.ts` | pending |
+| `scene_op5_nova` | 劇情插圖 墜落甦醒（諾瓦） | `assets/cutscenes/op5_nova.png` | 1920×1080 | 1 | — | 否 | 否 | — | — | 共用 | 過場動畫：選用諾瓦時的開場第五幕 | `assets/characters/nova/portrait.png` | 墜毀現場的殘骸與餘火中，只有諾瓦一人醒來，撐起身體望向巨大堡壘；畫面中不得出現其他隊員。人物：薄荷綠鮑伯短髮、額上護目鏡、白綠工程裝甲的嬌小女工程師 | 靜態 | P0 | 人物與立繪一致、畫面與文字相符、無文字 | `src/data/dialogue/index.ts`、`src/ui/App.ts` | pending |
+| `scene_end2_nova` | 劇情插圖 星核共鳴（諾瓦） | `assets/ending/end2_nova.png` | 1920×1080 | 1 | — | 否 | 否 | — | — | 共用 | 結局：選用諾瓦時的第二幕 | `assets/characters/nova/portrait.png` | 最終神殿中央，諾瓦向懸浮的發光星核伸出手，武器與裝甲能量線同時共鳴發亮；畫面中只有這一人。人物：薄荷綠鮑伯短髮、額上護目鏡、白綠工程裝甲的嬌小女工程師 | 靜態 | P0 | 人物與立繪一致、畫面與文字相符、無文字 | `src/data/dialogue/index.ts`、`src/ui/App.ts` | pending |
+| `scene_ep_rayne` | 後日談插圖（雷恩） | `assets/ending/ep_rayne.png` | 1920×1080 | 1 | — | 否 | 否 | — | — | 共用 | 結局：雷恩的後日談 | `assets/characters/rayne/portrait.png` | 雷恩卸下肩甲，在重建的城牆上把巨劍插在一旁，陪年輕士兵看日出。人物：深褐短髮灰鬢角、深灰焦橙重裝甲、能量巨劍的壯碩隊長 | 靜態 | P1 | 人物與立繪一致、畫面與文字相符、無文字 | `src/data/dialogue/index.ts`、`src/ui/App.ts` | pending |
+| `scene_ep_aria` | 後日談插圖（艾莉亞） | `assets/ending/ep_aria.png` | 1920×1080 | 1 | — | 否 | 否 | — | — | 共用 | 結局：艾莉亞的後日談 | `assets/characters/aria/portrait.png` | 艾莉亞在陣亡者名錄前，用本名簽下自己的名字，陽光照在她手上。人物：銀白高馬尾、黑紫輕裝甲、洋紅雙短刃的女特務 | 靜態 | P1 | 人物與立繪一致、畫面與文字相符、無文字 | `src/data/dialogue/index.ts`、`src/ui/App.ts` | pending |
+| `scene_ep_kairo` | 後日談插圖（凱洛） | `assets/ending/ep_kairo.png` | 1920×1080 | 1 | — | 否 | 否 | — | — | 共用 | 結局：凱洛的後日談 | `assets/characters/kairo/portrait.png` | 凱洛站在石碑前，放下一顆沒有擊發的子彈，遠方是恢復燈火的城市。人物：墨藍短髮、左眼藍色單片瞄準鏡、深藍長外套、電漿步槍的男狙擊手 | 靜態 | P1 | 人物與立繪一致、畫面與文字相符、無文字 | `src/data/dialogue/index.ts`、`src/ui/App.ts` | pending |
+| `scene_ep_nova` | 後日談插圖（諾瓦） | `assets/ending/ep_nova.png` | 1920×1080 | 1 | — | 否 | 否 | — | — | 共用 | 結局：諾瓦的後日談 | `assets/characters/nova/portrait.png` | 諾瓦在堆滿零件的工作檯前，修好的小無人機第一次飛起來，她抬頭笑著。人物：薄荷綠鮑伯短髮、額上護目鏡、白綠工程裝甲的嬌小女工程師 | 靜態 | P1 | 人物與立繪一致、畫面與文字相符、無文字 | `src/data/dialogue/index.ts`、`src/ui/App.ts` | pending |
+| `scene_truth` | 劇情插圖 守護者的真相 | `assets/cutscenes/truth.png` | 1920×1080 | 1 | — | 否 | 否 | — | — | 共用 | 真結局線：奧米伽的胸甲 | `assets/bosses/omega/phase1/idle.png` | 奧米伽打開的胸甲內側，夾著一張反覆摺過、邊緣磨損的城市設計圖；柔和金光，情感沉靜；圖上不得有可讀文字 | 靜態 | P1 | 人物與立繪一致、畫面與文字相符、無文字 | `src/data/dialogue/index.ts`、`src/ui/App.ts` | pending |
+| `bg_landing_3` | 破碎的降落區 前景剪影 | `assets/environments/level01/fore.png` | 1920×1080 | 1 | — | 否 | 是 | — | — | 共用 | 第 1 關最前景（戰鬥時自動淡出） | 無 | 近黑色的失焦前景剪影：前景岩塊與斷裂管線。只占畫面上緣 20% 與下緣 12%，中央完全留空；主要色彩：深藍、灰、橘紅。左右無縫銜接 | 靜態 | P1 | 中央留空、左右無縫 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `tilesx_landing` | 破碎的降落區 地形變體 | `assets/tilesets/landing_x.png` | 96×96 | 16 | — | 否 | 是 | — | — | 共用 | 第 1 關地形（GameScene.paint） | `assets/tilesets/landing.png` | 16 格，材質必須與附圖的既有圖塊完全一致且能相鄰拼接：0–3 內部填充的四種變化、4–5 破損的內部填充、6–7 深處的內部填充（更暗、細節更少）、8–11 頂面的四種變化（頂緣高度與既有頂面一致）、12–13 破損的頂面、14 左緣變化、15 右緣變化。主要色彩：深藍、灰、橘紅 | 靜態 | P1 | 與既有圖塊無縫相接 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `bg_corridor_3` | 鋼鐵防禦走廊 前景剪影 | `assets/environments/level02/fore.png` | 1920×1080 | 1 | — | 否 | 是 | — | — | 共用 | 第 2 關最前景（戰鬥時自動淡出） | 無 | 近黑色的失焦前景剪影：橫樑與電纜。只占畫面上緣 20% 與下緣 12%，中央完全留空；主要色彩：金屬灰、青藍、紅。左右無縫銜接 | 靜態 | P1 | 中央留空、左右無縫 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `tilesx_corridor` | 鋼鐵防禦走廊 地形變體 | `assets/tilesets/corridor_x.png` | 96×96 | 16 | — | 否 | 是 | — | — | 共用 | 第 2 關地形（GameScene.paint） | `assets/tilesets/corridor.png` | 16 格，材質必須與附圖的既有圖塊完全一致且能相鄰拼接：0–3 內部填充的四種變化、4–5 破損的內部填充、6–7 深處的內部填充（更暗、細節更少）、8–11 頂面的四種變化（頂緣高度與既有頂面一致）、12–13 破損的頂面、14 左緣變化、15 右緣變化。主要色彩：金屬灰、青藍、紅 | 靜態 | P1 | 與既有圖塊無縫相接 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `bg_biolab_3` | 失控的生物研究中心 前景剪影 | `assets/environments/level03/fore.png` | 1920×1080 | 1 | — | 否 | 是 | — | — | 共用 | 第 3 關最前景（戰鬥時自動淡出） | 無 | 近黑色的失焦前景剪影：發光菌絲與懸垂根系。只占畫面上緣 20% 與下緣 12%，中央完全留空；主要色彩：綠、紫。左右無縫銜接 | 靜態 | P1 | 中央留空、左右無縫 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `tilesx_biolab` | 失控的生物研究中心 地形變體 | `assets/tilesets/biolab_x.png` | 96×96 | 16 | — | 否 | 是 | — | — | 共用 | 第 3 關地形（GameScene.paint） | `assets/tilesets/biolab.png` | 16 格，材質必須與附圖的既有圖塊完全一致且能相鄰拼接：0–3 內部填充的四種變化、4–5 破損的內部填充、6–7 深處的內部填充（更暗、細節更少）、8–11 頂面的四種變化（頂緣高度與既有頂面一致）、12–13 破損的頂面、14 左緣變化、15 右緣變化。主要色彩：綠、紫 | 靜態 | P1 | 與既有圖塊無縫相接 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `bg_reactor_3` | 零重力能源區 前景剪影 | `assets/environments/level04/fore.png` | 1920×1080 | 1 | — | 否 | 是 | — | — | 共用 | 第 4 關最前景（戰鬥時自動淡出） | 無 | 近黑色的失焦前景剪影：漂浮碎片。只占畫面上緣 20% 與下緣 12%，中央完全留空；主要色彩：藍白、青。左右無縫銜接 | 靜態 | P1 | 中央留空、左右無縫 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `tilesx_reactor` | 零重力能源區 地形變體 | `assets/tilesets/reactor_x.png` | 96×96 | 16 | — | 否 | 是 | — | — | 共用 | 第 4 關地形（GameScene.paint） | `assets/tilesets/reactor.png` | 16 格，材質必須與附圖的既有圖塊完全一致且能相鄰拼接：0–3 內部填充的四種變化、4–5 破損的內部填充、6–7 深處的內部填充（更暗、細節更少）、8–11 頂面的四種變化（頂緣高度與既有頂面一致）、12–13 破損的頂面、14 左緣變化、15 右緣變化。主要色彩：藍白、青 | 靜態 | P1 | 與既有圖塊無縫相接 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `bg_armory_3` | 機甲軍團要塞 前景剪影 | `assets/environments/level05/fore.png` | 1920×1080 | 1 | — | 否 | 是 | — | — | 共用 | 第 5 關最前景（戰鬥時自動淡出） | 無 | 近黑色的失焦前景剪影：鎖鏈與吊鉤。只占畫面上緣 20% 與下緣 12%，中央完全留空；主要色彩：深灰、橘、紅。左右無縫銜接 | 靜態 | P1 | 中央留空、左右無縫 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `tilesx_armory` | 機甲軍團要塞 地形變體 | `assets/tilesets/armory_x.png` | 96×96 | 16 | — | 否 | 是 | — | — | 共用 | 第 5 關地形（GameScene.paint） | `assets/tilesets/armory.png` | 16 格，材質必須與附圖的既有圖塊完全一致且能相鄰拼接：0–3 內部填充的四種變化、4–5 破損的內部填充、6–7 深處的內部填充（更暗、細節更少）、8–11 頂面的四種變化（頂緣高度與既有頂面一致）、12–13 破損的頂面、14 左緣變化、15 右緣變化。主要色彩：深灰、橘、紅 | 靜態 | P1 | 與既有圖塊無縫相接 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `bg_dimension_3` | 異次元空間 前景剪影 | `assets/environments/level06/fore.png` | 1920×1080 | 1 | — | 否 | 是 | — | — | 共用 | 第 6 關最前景（戰鬥時自動淡出） | 無 | 近黑色的失焦前景剪影：發光線框碎片。只占畫面上緣 20% 與下緣 12%，中央完全留空；主要色彩：紫、靛藍、金。左右無縫銜接 | 靜態 | P1 | 中央留空、左右無縫 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `tilesx_dimension` | 異次元空間 地形變體 | `assets/tilesets/dimension_x.png` | 96×96 | 16 | — | 否 | 是 | — | — | 共用 | 第 6 關地形（GameScene.paint） | `assets/tilesets/dimension.png` | 16 格，材質必須與附圖的既有圖塊完全一致且能相鄰拼接：0–3 內部填充的四種變化、4–5 破損的內部填充、6–7 深處的內部填充（更暗、細節更少）、8–11 頂面的四種變化（頂緣高度與既有頂面一致）、12–13 破損的頂面、14 左緣變化、15 右緣變化。主要色彩：紫、靛藍、金 | 靜態 | P1 | 與既有圖塊無縫相接 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `bg_temple_3` | 遠古文明核心 前景剪影 | `assets/environments/level07/fore.png` | 1920×1080 | 1 | — | 否 | 是 | — | — | 共用 | 第 7 關最前景（戰鬥時自動淡出） | 無 | 近黑色的失焦前景剪影：金色銘文碎片。只占畫面上緣 20% 與下緣 12%，中央完全留空；主要色彩：黑、金、深藍。左右無縫銜接 | 靜態 | P1 | 中央留空、左右無縫 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `tilesx_temple` | 遠古文明核心 地形變體 | `assets/tilesets/temple_x.png` | 96×96 | 16 | — | 否 | 是 | — | — | 共用 | 第 7 關地形（GameScene.paint） | `assets/tilesets/temple.png` | 16 格，材質必須與附圖的既有圖塊完全一致且能相鄰拼接：0–3 內部填充的四種變化、4–5 破損的內部填充、6–7 深處的內部填充（更暗、細節更少）、8–11 頂面的四種變化（頂緣高度與既有頂面一致）、12–13 破損的頂面、14 左緣變化、15 右緣變化。主要色彩：黑、金、深藍 | 靜態 | P1 | 與既有圖塊無縫相接 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `bg_sanctum_3` | 最終神殿 前景剪影 | `assets/environments/level08/fore.png` | 1920×1080 | 1 | — | 否 | 是 | — | — | 共用 | 第 8 關最前景（戰鬥時自動淡出） | 無 | 近黑色的失焦前景剪影：破碎的環。只占畫面上緣 20% 與下緣 12%，中央完全留空；主要色彩：黑、銀、深紫。左右無縫銜接 | 靜態 | P1 | 中央留空、左右無縫 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `tilesx_sanctum` | 最終神殿 地形變體 | `assets/tilesets/sanctum_x.png` | 96×96 | 16 | — | 否 | 是 | — | — | 共用 | 第 8 關地形（GameScene.paint） | `assets/tilesets/sanctum.png` | 16 格，材質必須與附圖的既有圖塊完全一致且能相鄰拼接：0–3 內部填充的四種變化、4–5 破損的內部填充、6–7 深處的內部填充（更暗、細節更少）、8–11 頂面的四種變化（頂緣高度與既有頂面一致）、12–13 破損的頂面、14 左緣變化、15 右緣變化。主要色彩：黑、銀、深紫 | 靜態 | P1 | 與既有圖塊無縫相接 | `src/scenes/GameScene.ts`（依主題組出鍵值） | pending |
+| `prop_beacon` | 失聯訊標 | `assets/puzzles/beacon.png` | 96×128 | 1 | — | 否 | 是 | — | — | 共用 | 機關與設備 | 無 | 傾斜插在地面的軍用求救信標，天線歪斜、紅色警示燈仍亮著。底部對齊畫面下緣 | 靜態 | P2 | 與既有風格一致、縮小仍可辨識 | `src/scenes/GameScene.ts` | pending |
+| `ui_pin_cp` | 地圖圖示・檢查點 | `assets/ui/pin_cp.png` | 64×64 | 1 | — | 否 | 是 | — | — | 共用 | 小地圖與全地圖 | 無 | 單色白的扁平圖示，能量柱，線條粗、縮到 16 像素仍可辨識，由程式染色 | 靜態 | P2 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+| `ui_pin_station` | 地圖圖示・強化站 | `assets/ui/pin_station.png` | 64×64 | 1 | — | 否 | 是 | — | — | 共用 | 小地圖與全地圖 | 無 | 單色白的扁平圖示，扳手與齒輪，線條粗、縮到 16 像素仍可辨識，由程式染色 | 靜態 | P2 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+| `ui_pin_chest` | 地圖圖示・寶箱 | `assets/ui/pin_chest.png` | 64×64 | 1 | — | 否 | 是 | — | — | 共用 | 小地圖與全地圖 | 無 | 單色白的扁平圖示，科技箱，線條粗、縮到 16 像素仍可辨識，由程式染色 | 靜態 | P2 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+| `ui_pin_puzzle` | 地圖圖示・謎題 | `assets/ui/pin_puzzle.png` | 64×64 | 1 | — | 否 | 是 | — | — | 共用 | 小地圖與全地圖 | 無 | 單色白的扁平圖示，電路節點，線條粗、縮到 16 像素仍可辨識，由程式染色 | 靜態 | P2 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+| `ui_pin_exit` | 地圖圖示・出口 | `assets/ui/pin_exit.png` | 64×64 | 1 | — | 否 | 是 | — | — | 共用 | 小地圖與全地圖 | 無 | 單色白的扁平圖示，閘門與箭頭，線條粗、縮到 16 像素仍可辨識，由程式染色 | 靜態 | P2 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+| `ui_pin_boss` | 地圖圖示・守衛 | `assets/ui/pin_boss.png` | 64×64 | 1 | — | 否 | 是 | — | — | 共用 | 小地圖與全地圖 | 無 | 單色白的扁平圖示，獸形頭盔正面，線條粗、縮到 16 像素仍可辨識，由程式染色 | 靜態 | P2 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+| `ui_pin_beacon` | 地圖圖示・訊標 | `assets/ui/pin_beacon.png` | 64×64 | 1 | — | 否 | 是 | — | — | 共用 | 小地圖與全地圖 | 無 | 單色白的扁平圖示，發射訊號的天線，線條粗、縮到 16 像素仍可辨識，由程式染色 | 靜態 | P2 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+| `ui_pin_secret` | 地圖圖示・隱藏 | `assets/ui/pin_secret.png` | 64×64 | 1 | — | 否 | 是 | — | — | 共用 | 小地圖與全地圖 | 無 | 單色白的扁平圖示，破開的牆與光，線條粗、縮到 16 像素仍可辨識，由程式染色 | 靜態 | P2 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+| `ui_pin_player` | 地圖圖示・玩家 | `assets/ui/pin_player.png` | 64×64 | 1 | — | 否 | 是 | — | — | 共用 | 小地圖與全地圖 | 無 | 單色白的扁平圖示，朝右的箭形標記，線條粗、縮到 16 像素仍可辨識，由程式染色 | 靜態 | P2 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+
+<!-- 第二階段結束 -->

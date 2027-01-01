@@ -2,7 +2,9 @@
 
 由 `npm run art -- manifest` 自 `src/art/catalog.ts` 與 `docs/art/codex-log.jsonl` 產生，請勿手動編輯。
 
-**總數 414｜已有正式圖檔 414｜驗收完成 414｜未製作 0**
+**總數 594｜已有正式圖檔 414｜驗收完成 414｜未製作 180**
+
+> ⚠ 正式交付阻礙：pending 的資源在遊戲中以程式備援或沿用既有圖，不屬於正式美術。
 
 音樂與音效為 WebAudio 即時合成，不使用音檔，因此 `assets/audio/` 不含檔案。
 
@@ -464,3 +466,223 @@
 | scene_end3 | 劇情插圖 end3 | image | 結局 | assets/ending/end3.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
 | scene_end4 | 劇情插圖 end4 | image | 結局 | assets/ending/end4.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
 | scene_end5 | 劇情插圖 end5 | image | 結局 | assets/ending/end5.png | 1920×1080 | PNG | 完成 | 無 | 通過 | 是 |  |
+
+## 11. 特效：共用（0/24）
+
+| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fx_impact | 命中火花 | vfx | 一般命中（ImpactEffects.impact） | assets/vfx/common/impact.png | 192×192×5 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_impact_heavy | 重擊衝擊 | vfx | 重擊、蓄力命中 | assets/vfx/common/impact_heavy.png | 256×256×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_impact_critical | 暴擊命中 | vfx | 暴擊 | assets/vfx/common/impact_critical.png | 256×256×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_impact_weakpoint | 弱點命中 | vfx | 命中弱點、核心外露 | assets/vfx/common/impact_weakpoint.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_impact_metal | 金屬命中 | vfx | 命中機械敵人 | assets/vfx/common/impact_metal.png | 192×192×5 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_impact_organic | 生物命中 | vfx | 命中外星生物 | assets/vfx/common/impact_organic.png | 192×192×5 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_impact_shield | 能量盾命中 | vfx | 命中力場、格擋 | assets/vfx/common/impact_shield.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_guardbreak | 破防碎裂 | vfx | 敵人架勢崩潰、護盾破裂 | assets/vfx/common/guardbreak.png | 384×384×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_parry | 完美防禦 | vfx | 完美防禦成功 | assets/vfx/common/parry.png | 256×256×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_perfect_dodge | 完美閃避 | vfx | 完美閃避 | assets/vfx/common/perfect_dodge.png | 256×256×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_block | 格擋火花 | vfx | 一般防禦 | assets/vfx/common/block.png | 128×128×4 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_spark_sheet | 火花粒子組 | vfx | 粒子：火花（VfxRenderer.particles） | assets/vfx/common/spark_sheet.png | 64×64×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_energy_fragments | 能量碎片粒子組 | vfx | 粒子：能量碎片 | assets/vfx/common/energy_fragments.png | 64×64×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_metal_debris | 金屬碎片粒子組 | vfx | 粒子：裝甲碎片 | assets/vfx/common/metal_debris.png | 64×64×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_dust_land | 落地揚塵 | vfx | 落地、重擊落點 | assets/vfx/common/dust_land.png | 256×128×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_dust_run | 奔跑揚塵 | vfx | 奔跑腳步 | assets/vfx/common/dust_run.png | 96×64×5 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_smoke | 煙霧 | vfx | 粒子：煙霧、槍口餘煙 | assets/vfx/common/smoke.png | 128×128×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_explosion_small | 小型爆炸 | vfx | 一般敵人擊破 | assets/vfx/common/explosion_small.png | 256×256×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_explosion_large | 大型爆炸 | vfx | 大型敵人、守衛瓦解 | assets/vfx/common/explosion_large.png | 512×512×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_shockwave | 衝擊波 | vfx | 落地、重擊、能量釋放 | assets/vfx/common/shockwave.png | 384×384×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_charge_common | 共用蓄力 | vfx | 敵人攻擊前搖 | assets/vfx/common/charge_common.png | 192×192×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_heal | 恢復 | vfx | 生命恢復 | assets/vfx/common/heal.png | 256×256×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_levelup | 等級提升 | vfx | 升級、稀有獎勵 | assets/vfx/common/levelup.png | 384×384×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_energy_absorb | 能量吸收 | vfx | 拾取道具、謎題完成 | assets/vfx/common/energy_absorb.png | 128×128×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+
+## 12. 特效：雷恩（0/14）
+
+| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fx_slash_rayne | 巨劍斬擊・下劈 | vfx | 普攻第一段、空中攻擊 | assets/vfx/rayne/slash_rayne.png | 384×384×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_rayne_slash_reverse | 巨劍斬擊・反撩 | vfx | 普攻第二段 | assets/vfx/rayne/rayne_slash_reverse.png | 384×384×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_rayne_finisher | 連擊終結斬 | vfx | 普攻第三段 | assets/vfx/rayne/rayne_finisher.png | 384×384×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_rayne_heavy | 重斬 | vfx | 重攻擊 | assets/vfx/rayne/rayne_heavy.png | 384×384×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_rayne_charge | 巨劍蓄力 | vfx | 重擊與技能前搖、蓄力 | assets/vfx/rayne/rayne_charge.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_rayne_charged_release | 白熱斬 | vfx | 蓄力攻擊 | assets/vfx/rayne/rayne_charged_release.png | 512×512×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_rayne_skill1 | 重劍斬擊 | vfx | 技能一 重劍斬擊 | assets/vfx/rayne/rayne_skill1.png | 512×512×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_rayne_spin_front | 旋風斬・前層 | vfx | 技能二 旋風斬（角色前方） | assets/vfx/rayne/rayne_spin_front.png | 512×256×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_rayne_spin_back | 旋風斬・後層 | vfx | 技能二 旋風斬（角色後方） | assets/vfx/rayne/rayne_spin_back.png | 512×256×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_rayne_shield | 守衛護盾 | vfx | 技能三 能量護盾（持續） | assets/vfx/rayne/rayne_shield.png | 256×256×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_rayne_shield_break | 護盾破碎 | vfx | 護盾耗盡 | assets/vfx/rayne/rayne_shield_break.png | 384×384×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_rayne_quake | 地面震擊 | vfx | 技能四 地面震擊 | assets/vfx/rayne/rayne_quake.png | 512×256×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_rayne_ground_crack | 地裂殘留 | vfx | 重擊、震擊後的地面 | assets/vfx/rayne/rayne_ground_crack.png | 512×128×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_rayne_embers | 熔金餘燼 | vfx | 重擊收尾 | assets/vfx/rayne/rayne_embers.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+
+## 13. 特效：艾莉亞（0/12）
+
+| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fx_slash_aria | 雙刃斬・右刀 | vfx | 普攻第一、三段、空中攻擊 | assets/vfx/aria/slash_aria.png | 256×256×5 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_aria_slash_reverse | 雙刃斬・左刀反挑 | vfx | 普攻第二段 | assets/vfx/aria/aria_slash_reverse.png | 256×256×5 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_aria_cross | 交叉終結斬 | vfx | 普攻終結、六連終結、蓄力 | assets/vfx/aria/aria_cross.png | 384×384×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_aria_heavy | 雙刃重擊 | vfx | 重攻擊 | assets/vfx/aria/aria_heavy.png | 384×384×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_aria_charge | 雙刃蓄力 | vfx | 重擊前搖、蓄力 | assets/vfx/aria/aria_charge.png | 128×128×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_aria_flurry | 六連斬刀光 | vfx | 技能一 雙刃連擊（程式逐刀旋轉與縮放） | assets/vfx/aria/aria_flurry.png | 256×256×5 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_aria_blink_start | 閃現起點 | vfx | 技能二 高速突進起點 | assets/vfx/aria/aria_blink_start.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_aria_blink_trail | 閃現路徑 | vfx | 技能二 高速突進路徑（依實際距離拉伸） | assets/vfx/aria/aria_blink_trail.png | 512×128×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_aria_blink_end | 閃現終點 | vfx | 技能二 高速突進終點 | assets/vfx/aria/aria_blink_end.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_aria_rise | 螺旋升空斬 | vfx | 技能三 空中斬擊 | assets/vfx/aria/aria_rise.png | 384×384×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_aria_echo | 殘影啟動 | vfx | 技能四 殘影模式 | assets/vfx/aria/aria_echo.png | 256×256×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_aria_echo_hit | 殘影追斬 | vfx | 殘影追加傷害、雙刃命中痕 | assets/vfx/aria/aria_echo_hit.png | 256×96×5 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+
+## 14. 特效：凱洛（0/11）
+
+| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fx_muzzle | 電漿槍口火光 | vfx | 普攻、技能一 電漿射擊 | assets/vfx/kairo/muzzle.png | 192×128×4 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_kairo_muzzle_heavy | 重型槍口火光 | vfx | 重攻擊 | assets/vfx/kairo/kairo_muzzle_heavy.png | 256×192×5 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_kairo_tracer | 曳光彈 | vfx | 普攻與技能一的子彈 | assets/vfx/kairo/kairo_tracer.png | 128×64×4 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_kairo_charge | 磁軌充能 | vfx | 技能二前搖、重擊、蓄力 | assets/vfx/kairo/kairo_charge.png | 192×192×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_kairo_rail_release | 磁軌釋放 | vfx | 技能二 蓄力射擊、蓄力攻擊 | assets/vfx/kairo/kairo_rail_release.png | 384×256×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_kairo_rail_trail | 電離尾跡 | vfx | 磁軌彈殘留軌跡（依長度拉伸） | assets/vfx/kairo/kairo_rail_trail.png | 512×96×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_kairo_rail_impact | 磁軌貫穿 | vfx | 槍擊命中 | assets/vfx/kairo/kairo_rail_impact.png | 384×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_kairo_orb_trail | 追蹤彈尾跡 | vfx | 技能三 追蹤能源彈尾跡 | assets/vfx/kairo/kairo_orb_trail.png | 128×64×4 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_kairo_orb_explosion | 能源彈爆裂 | vfx | 技能三 命中 | assets/vfx/kairo/kairo_orb_explosion.png | 256×256×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_kairo_trap_activate | 陷阱觸發 | vfx | 技能四 電磁陷阱 | assets/vfx/kairo/kairo_trap_activate.png | 256×128×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_kairo_trap_arc | 電磁電弧 | vfx | 技能四 觸發、電弧 | assets/vfx/kairo/kairo_trap_arc.png | 384×384×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+
+## 15. 特效：諾瓦（0/12）
+
+| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fx_nova_muzzle | 脈衝槍口 | vfx | 普攻、重攻擊 | assets/vfx/nova/nova_muzzle.png | 192×128×5 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_nova_pulse_trail | 脈衝尾跡 | vfx | 脈衝彈尾跡 | assets/vfx/nova/nova_pulse_trail.png | 128×64×4 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_nova_charge | 電路充能 | vfx | 蓄力、技能前搖 | assets/vfx/nova/nova_charge.png | 192×192×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_nova_orb | 蓄力脈衝球 | vfx | 蓄力攻擊的投射物 | assets/vfx/nova/nova_orb.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_nova_wave | 脈衝波 | vfx | 技能一 脈衝射擊 | assets/vfx/nova/nova_wave.png | 384×384×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_nova_drone_deploy | 無人機展開 | vfx | 技能二 維修無人機 | assets/vfx/nova/nova_drone_deploy.png | 192×192×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_nova_drone_fire | 無人機射擊 | vfx | 無人機攻擊 | assets/vfx/nova/nova_drone_fire.png | 96×64×4 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_nova_emp | 電磁脈衝場 | vfx | 技能三 電磁干擾（判定為 640×420 矩形） | assets/vfx/nova/nova_emp.png | 640×420×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_nova_emp_arc | 訊號電弧 | vfx | 技能三、蓄力 | assets/vfx/nova/nova_emp_arc.png | 384×384×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_nova_barrier | 防禦屏障 | vfx | 技能四 防禦屏障（持續） | assets/vfx/nova/nova_barrier.png | 256×256×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_nova_barrier_break | 屏障崩解 | vfx | 屏障耗盡 | assets/vfx/nova/nova_barrier_break.png | 384×384×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_nova_glitch | 訊號故障 | vfx | 脈衝命中 | assets/vfx/nova/nova_glitch.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+
+## 16. 特效：敵人與守衛共用（0/20）
+
+| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fx_enemy_claw | 敵方爪擊 | vfx | 生物近戰 | assets/vfx/enemies/enemy_claw.png | 256×256×5 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_slash | 敵方斬擊 | vfx | 機甲近戰 | assets/vfx/enemies/enemy_slash.png | 256×256×5 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_charge | 衝撞氣流 | vfx | 衝鋒 | assets/vfx/enemies/enemy_charge.png | 384×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_muzzle | 敵方槍口 | vfx | 敵方射擊 | assets/vfx/enemies/enemy_muzzle.png | 192×128×4 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_missile_smoke | 飛彈煙跡 | vfx | 飛彈 | assets/vfx/enemies/enemy_missile_smoke.png | 128×128×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_acid_impact | 酸液濺射 | vfx | 腐蝕液落點 | assets/vfx/enemies/enemy_acid_impact.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_void_impact | 虛空爆裂 | vfx | 虛空能球命中 | assets/vfx/enemies/enemy_void_impact.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_laser_start | 雷射發射端 | vfx | 光束起點 | assets/vfx/enemies/enemy_laser_start.png | 192×192×4 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_laser_body | 雷射主體 | vfx | 光束（左右可無縫拼接、依寬度縮放） | assets/vfx/enemies/enemy_laser_body.png | 256×64×4 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_laser_end | 雷射落點 | vfx | 光束落點 | assets/vfx/enemies/enemy_laser_end.png | 192×192×5 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_column | 能量柱 | vfx | 落雷、能量柱 | assets/vfx/enemies/enemy_column.png | 192×512×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_teleport | 瞬移 | vfx | 瞬移、召喚 | assets/vfx/enemies/enemy_teleport.png | 256×256×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_cloak | 隱形 | vfx | 隱匿機甲進入隱形 | assets/vfx/enemies/enemy_cloak.png | 256×256×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_reveal | 現形 | vfx | 隱匿機甲現形 | assets/vfx/enemies/enemy_reveal.png | 256×256×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_explosion | 敵方自爆 | vfx | 爆裂、自爆攻擊 | assets/vfx/enemies/enemy_explosion.png | 384×384×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_shield | 敵方力場 | vfx | 力場節點、護盾 | assets/vfx/enemies/enemy_shield.png | 256×256×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_enemy_stun | 暈眩短路 | vfx | 暈眩、裝甲失效 | assets/vfx/enemies/enemy_stun.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_boss_core_break | 核心破裂 | vfx | 守衛弱點擊破 | assets/vfx/enemies/boss_core_break.png | 384×384×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_boss_phase | 階段轉換 | vfx | 守衛階段轉換（無專屬圖時使用） | assets/vfx/enemies/boss_phase.png | 512×512×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_boss_death | 守衛瓦解 | vfx | 守衛死亡（無專屬圖時使用） | assets/vfx/enemies/boss_death.png | 512×512×12 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+
+## 17. 特效：各守衛專屬（0/42）
+
+| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fx_b1_ram | 巨型爬行獸・熔殼衝撞 | vfx | 巨型爬行獸招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b1_ram.png | 384×256×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b1_spit | 巨型爬行獸・燃料噴吐 | vfx | 巨型爬行獸招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b1_spit.png | 256×256×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b1_weak | 巨型爬行獸・弱點外露 | vfx | 巨型爬行獸核心外露（VfxRenderer.boss） | assets/vfx/bosses/b1_weak.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b1_phase | 巨型爬行獸・階段轉換 | vfx | 巨型爬行獸階段轉換 | assets/vfx/bosses/b1_phase.png | 512×512×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b1_death | 巨型爬行獸・瓦解 | vfx | 巨型爬行獸死亡演出 | assets/vfx/bosses/b1_death.png | 512×512×12 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b2_thrust | 鋼鐵機甲隊長・突刺 | vfx | 鋼鐵機甲隊長招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b2_thrust.png | 512×128×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b2_crush | 鋼鐵機甲隊長・盾擊 | vfx | 鋼鐵機甲隊長招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b2_crush.png | 384×256×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b2_weak | 鋼鐵機甲隊長・弱點外露 | vfx | 鋼鐵機甲隊長核心外露（VfxRenderer.boss） | assets/vfx/bosses/b2_weak.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b2_phase | 鋼鐵機甲隊長・階段轉換 | vfx | 鋼鐵機甲隊長階段轉換 | assets/vfx/bosses/b2_phase.png | 512×512×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b2_death | 鋼鐵機甲隊長・瓦解 | vfx | 鋼鐵機甲隊長死亡演出 | assets/vfx/bosses/b2_death.png | 512×512×12 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b3_slam | 變異裝甲巨獸・巨臂重砸 | vfx | 變異裝甲巨獸招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b3_slam.png | 512×256×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b3_spore | 變異裝甲巨獸・孢子爆散 | vfx | 變異裝甲巨獸招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b3_spore.png | 384×384×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b3_weak | 變異裝甲巨獸・弱點外露 | vfx | 變異裝甲巨獸核心外露（VfxRenderer.boss） | assets/vfx/bosses/b3_weak.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b3_phase | 變異裝甲巨獸・階段轉換 | vfx | 變異裝甲巨獸階段轉換 | assets/vfx/bosses/b3_phase.png | 512×512×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b3_death | 變異裝甲巨獸・瓦解 | vfx | 變異裝甲巨獸死亡演出 | assets/vfx/bosses/b3_death.png | 512×512×12 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b4_dive | 零重力戰鬥機甲・離子俯衝 | vfx | 零重力戰鬥機甲招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b4_dive.png | 384×384×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b4_burst | 零重力戰鬥機甲・反應爐脈衝 | vfx | 零重力戰鬥機甲招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b4_burst.png | 512×512×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b4_weak | 零重力戰鬥機甲・弱點外露 | vfx | 零重力戰鬥機甲核心外露（VfxRenderer.boss） | assets/vfx/bosses/b4_weak.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b4_phase | 零重力戰鬥機甲・階段轉換 | vfx | 零重力戰鬥機甲階段轉換 | assets/vfx/bosses/b4_phase.png | 512×512×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b4_death | 零重力戰鬥機甲・瓦解 | vfx | 零重力戰鬥機甲死亡演出 | assets/vfx/bosses/b4_death.png | 512×512×12 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b5_rush | 雙核機甲將軍・重甲突進 | vfx | 雙核機甲將軍招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b5_rush.png | 512×256×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b5_quake | 雙核機甲將軍・熔爐震擊 | vfx | 雙核機甲將軍招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b5_quake.png | 512×256×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b5_weak | 雙核機甲將軍・弱點外露 | vfx | 雙核機甲將軍核心外露（VfxRenderer.boss） | assets/vfx/bosses/b5_weak.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b5_phase | 雙核機甲將軍・階段轉換 | vfx | 雙核機甲將軍階段轉換 | assets/vfx/bosses/b5_phase.png | 512×512×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b5_death | 雙核機甲將軍・瓦解 | vfx | 雙核機甲將軍死亡演出 | assets/vfx/bosses/b5_death.png | 512×512×12 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b6_rift | 異次元守護者・空間裂縫 | vfx | 異次元守護者招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b6_rift.png | 384×384×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b6_collapse | 異次元守護者・維度坍縮 | vfx | 異次元守護者招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b6_collapse.png | 512×512×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b6_weak | 異次元守護者・弱點外露 | vfx | 異次元守護者核心外露（VfxRenderer.boss） | assets/vfx/bosses/b6_weak.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b6_phase | 異次元守護者・階段轉換 | vfx | 異次元守護者階段轉換 | assets/vfx/bosses/b6_phase.png | 512×512×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b6_death | 異次元守護者・瓦解 | vfx | 異次元守護者死亡演出 | assets/vfx/bosses/b6_death.png | 512×512×12 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b7_slam | 遠古星核守衛・石拳震地 | vfx | 遠古星核守衛招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b7_slam.png | 512×256×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b7_glyph | 遠古星核守衛・銘文展開 | vfx | 遠古星核守衛招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/b7_glyph.png | 384×384×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b7_weak | 遠古星核守衛・弱點外露 | vfx | 遠古星核守衛核心外露（VfxRenderer.boss） | assets/vfx/bosses/b7_weak.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b7_phase | 遠古星核守衛・階段轉換 | vfx | 遠古星核守衛階段轉換 | assets/vfx/bosses/b7_phase.png | 512×512×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_b7_death | 遠古星核守衛・瓦解 | vfx | 遠古星核守衛死亡演出 | assets/vfx/bosses/b7_death.png | 512×512×12 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_omega_slash | 最終守護者奧米伽・終焉斬 | vfx | 最終守護者奧米伽招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/omega_slash.png | 512×512×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_omega_quake | 最終守護者奧米伽・神殿震擊 | vfx | 最終守護者奧米伽招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/omega_quake.png | 512×256×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_omega_rush | 最終守護者奧米伽・星軌突進 | vfx | 最終守護者奧米伽招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/omega_rush.png | 512×256×7 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_omega_rift | 最終守護者奧米伽・星核失控 | vfx | 最終守護者奧米伽招式（data/vfx/bosses.ts sig） | assets/vfx/bosses/omega_rift.png | 512×512×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_omega_weak | 最終守護者奧米伽・弱點外露 | vfx | 最終守護者奧米伽核心外露（VfxRenderer.boss） | assets/vfx/bosses/omega_weak.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_omega_phase | 最終守護者奧米伽・階段轉換 | vfx | 最終守護者奧米伽階段轉換 | assets/vfx/bosses/omega_phase.png | 512×512×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_omega_death | 最終守護者奧米伽・瓦解 | vfx | 最終守護者奧米伽死亡演出 | assets/vfx/bosses/omega_death.png | 512×512×12 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+
+## 18. 場景、劇情與介面補充（第二階段）（0/45）
+
+| ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fx_env_fire | 場景餘火 | vfx | 第 1、5 關場景火焰 | assets/vfx/env/env_fire.png | 128×192×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_env_steam | 管線蒸氣 | vfx | 第 2、5 關 | assets/vfx/env/env_steam.png | 128×256×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_env_cable | 斷裂電纜 | vfx | 第 2、4、8 關 | assets/vfx/env/env_cable.png | 128×128×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_env_spore | 孢子群 | vfx | 第 3 關 | assets/vfx/env/env_spore.png | 192×192×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_env_mist | 低溫霧 | vfx | 第 3、4 關 | assets/vfx/env/env_mist.png | 256×128×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_env_weld | 焊接火花 | vfx | 第 5 關 | assets/vfx/env/env_weld.png | 192×192×6 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_env_glyph | 漂浮銘文 | vfx | 第 6、7 關 | assets/vfx/env/env_glyph.png | 128×192×8 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| fx_contact_shadow | 接地陰影 | vfx | 角色與敵人腳下 | assets/vfx/env/contact_shadow.png | 256×64×1 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| scene_op5_aria | 劇情插圖 墜落甦醒（艾莉亞） | image | 過場動畫：選用艾莉亞時的開場第五幕 | assets/cutscenes/op5_aria.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| scene_end2_aria | 劇情插圖 星核共鳴（艾莉亞） | image | 結局：選用艾莉亞時的第二幕 | assets/ending/end2_aria.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| scene_op5_kairo | 劇情插圖 墜落甦醒（凱洛） | image | 過場動畫：選用凱洛時的開場第五幕 | assets/cutscenes/op5_kairo.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| scene_end2_kairo | 劇情插圖 星核共鳴（凱洛） | image | 結局：選用凱洛時的第二幕 | assets/ending/end2_kairo.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| scene_op5_nova | 劇情插圖 墜落甦醒（諾瓦） | image | 過場動畫：選用諾瓦時的開場第五幕 | assets/cutscenes/op5_nova.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| scene_end2_nova | 劇情插圖 星核共鳴（諾瓦） | image | 結局：選用諾瓦時的第二幕 | assets/ending/end2_nova.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| scene_ep_rayne | 後日談插圖（雷恩） | image | 結局：雷恩的後日談 | assets/ending/ep_rayne.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| scene_ep_aria | 後日談插圖（艾莉亞） | image | 結局：艾莉亞的後日談 | assets/ending/ep_aria.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| scene_ep_kairo | 後日談插圖（凱洛） | image | 結局：凱洛的後日談 | assets/ending/ep_kairo.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| scene_ep_nova | 後日談插圖（諾瓦） | image | 結局：諾瓦的後日談 | assets/ending/ep_nova.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| scene_truth | 劇情插圖 守護者的真相 | image | 真結局線：奧米伽的胸甲 | assets/cutscenes/truth.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bg_landing_3 | 破碎的降落區 前景剪影 | bg | 第 1 關最前景（戰鬥時自動淡出） | assets/environments/level01/fore.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| tilesx_landing | 破碎的降落區 地形變體 | tiles | 第 1 關地形（GameScene.paint） | assets/tilesets/landing_x.png | 96×96×16 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bg_corridor_3 | 鋼鐵防禦走廊 前景剪影 | bg | 第 2 關最前景（戰鬥時自動淡出） | assets/environments/level02/fore.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| tilesx_corridor | 鋼鐵防禦走廊 地形變體 | tiles | 第 2 關地形（GameScene.paint） | assets/tilesets/corridor_x.png | 96×96×16 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bg_biolab_3 | 失控的生物研究中心 前景剪影 | bg | 第 3 關最前景（戰鬥時自動淡出） | assets/environments/level03/fore.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| tilesx_biolab | 失控的生物研究中心 地形變體 | tiles | 第 3 關地形（GameScene.paint） | assets/tilesets/biolab_x.png | 96×96×16 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bg_reactor_3 | 零重力能源區 前景剪影 | bg | 第 4 關最前景（戰鬥時自動淡出） | assets/environments/level04/fore.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| tilesx_reactor | 零重力能源區 地形變體 | tiles | 第 4 關地形（GameScene.paint） | assets/tilesets/reactor_x.png | 96×96×16 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bg_armory_3 | 機甲軍團要塞 前景剪影 | bg | 第 5 關最前景（戰鬥時自動淡出） | assets/environments/level05/fore.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| tilesx_armory | 機甲軍團要塞 地形變體 | tiles | 第 5 關地形（GameScene.paint） | assets/tilesets/armory_x.png | 96×96×16 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bg_dimension_3 | 異次元空間 前景剪影 | bg | 第 6 關最前景（戰鬥時自動淡出） | assets/environments/level06/fore.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| tilesx_dimension | 異次元空間 地形變體 | tiles | 第 6 關地形（GameScene.paint） | assets/tilesets/dimension_x.png | 96×96×16 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bg_temple_3 | 遠古文明核心 前景剪影 | bg | 第 7 關最前景（戰鬥時自動淡出） | assets/environments/level07/fore.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| tilesx_temple | 遠古文明核心 地形變體 | tiles | 第 7 關地形（GameScene.paint） | assets/tilesets/temple_x.png | 96×96×16 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| bg_sanctum_3 | 最終神殿 前景剪影 | bg | 第 8 關最前景（戰鬥時自動淡出） | assets/environments/level08/fore.png | 1920×1080 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| tilesx_sanctum | 最終神殿 地形變體 | tiles | 第 8 關地形（GameScene.paint） | assets/tilesets/sanctum_x.png | 96×96×16 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| prop_beacon | 失聯訊標 | image | 機關與設備 | assets/puzzles/beacon.png | 96×128 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_pin_cp | 地圖圖示・檢查點 | image | 小地圖與全地圖 | assets/ui/pin_cp.png | 64×64 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_pin_station | 地圖圖示・強化站 | image | 小地圖與全地圖 | assets/ui/pin_station.png | 64×64 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_pin_chest | 地圖圖示・寶箱 | image | 小地圖與全地圖 | assets/ui/pin_chest.png | 64×64 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_pin_puzzle | 地圖圖示・謎題 | image | 小地圖與全地圖 | assets/ui/pin_puzzle.png | 64×64 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_pin_exit | 地圖圖示・出口 | image | 小地圖與全地圖 | assets/ui/pin_exit.png | 64×64 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_pin_boss | 地圖圖示・守衛 | image | 小地圖與全地圖 | assets/ui/pin_boss.png | 64×64 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_pin_beacon | 地圖圖示・訊標 | image | 小地圖與全地圖 | assets/ui/pin_beacon.png | 64×64 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_pin_secret | 地圖圖示・隱藏 | image | 小地圖與全地圖 | assets/ui/pin_secret.png | 64×64 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_pin_player | 地圖圖示・玩家 | image | 小地圖與全地圖 | assets/ui/pin_player.png | 64×64 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
