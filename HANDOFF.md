@@ -2,9 +2,9 @@
 
 ## 一句話現況
 
-遊戲可由主選單完整玩到結局，測試通過；品質提升 P0～P5 的程式部分已完成（見 `DEVELOPMENT_PLAN.md`）。**正式交付阻礙是美術只完成 305／á4**，因此版本停在 0.9.0-rc.1，不標為 1.0.0。
+遊戲可由主選單完整玩到結局，測試通過；品質提升 P0～P5 的程式部分已完成（見 `DEVELOPMENT_PLAN.md`）。正式美術 414／414 已完成；標為 1.0.0 前尚待真人試玩與實機測試。
 
-## 續畫美術
+## 新增或重畫美術（目錄內 414 張已全部完成）
 
 在已安裝並登入 Codex CLI 的電腦上：
 
@@ -14,8 +14,6 @@ cd starcore-guardian
 git checkout claude/funny-mendel-59d01l
 npm install
 npm run art -- status
-npm run art -- recut                      # 先用 art-raw 原始圖重切 26 張，不耗額度；看過再 accept
-npm run art -- gen --group 3             # 重畫諾瓦 land、charge
 npm run dev                              # 看實際效果
 npm run art -- accept 'nova_.*'
 ```
