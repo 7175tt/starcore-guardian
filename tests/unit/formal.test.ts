@@ -14,6 +14,7 @@ import { VfxManager } from '../../src/vfx/VfxManager';
 import { place, zoomScale, type Box } from '../../src/scenes/textLayout';
 import { sanitize } from '../../src/systems/settings';
 import { audit } from '../../scripts/vfx-audit';
+import { budget, LIMIT } from '../../scripts/texture-budget';
 
 describe('每幀物件池', () => {
   const mk = () => new FramePool(() => ({ v: false, k: '' }), (o) => { o.v = false; });
@@ -71,6 +72,7 @@ describe('資源依賴與載入檢查', () => {
   it('尺寸或影格不符時回報原因', () => { const a = { w: 256, h: 256, frames: 8, cols: 4 }; expect(sheetError(a, 1024, 512)).toBeNull(); expect(sheetError(a, 512, 256)).toBeNull(); expect(sheetError(a, 1023, 512)).toContain('無法切成'); expect(sheetError(a, 2048, 512)).toContain('比例不符'); expect(sheetError(a, 0, 0)).toBeTruthy(); });
   it('中低畫質縮小圖集；高畫質維持原尺寸', () => { const a = BY_KEY.get('fx_rayne_heavy')!; expect(vfxScale(a, 'high')).toBe(1); expect(texBytes(a, 'low')).toBe(texBytes(a) / 4); expect(vfxScale({ type: 'sheet', w: 999, h: 999 }, 'low')).toBe(1); });
 });
+describe('記憶體預算', () => { it('599 張全部完成後，每關、每角色、每種畫質都在上限內；單張不超過 4096', () => { for (const t of ['high', 'mid', 'low'] as const) for (let l = 1; l <= 8; l++) for (const c of CHAR_IDS) { const b = budget(l, c, t, true); expect(b.total, `${t} 第 ${l} 關 ${c}`).toBeLessThan(LIMIT[t]); expect(b.big).toBeLessThanOrEqual(4096); } }); });
 describe('浮動文字', () => {
   it('不同目標同時受擊：數字互不重疊', () => { const live: Box[] = []; for (let i = 0; i < 9; i++) { const b = { x: (i % 3) * 14, y: 0, w: 34, h: 18 }, p = place(live, b, i % 2 ? 1 : -1); live.push({ ...b, x: p.x, y: p.y }); } for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) expect(Math.abs(live[i].x - live[j].x) * 2 >= 34 * 1.8 || Math.abs(live[i].y - live[j].y) * 2 >= 18 * 1.75).toBe(true); });
   it('鏡頭拉遠時放大、拉近時縮小，畫面上大小一致', () => { expect(zoomScale(720, 600) / 720).toBeCloseTo(zoomScale(540, 600) / 540); });
