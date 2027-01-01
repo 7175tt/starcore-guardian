@@ -2,7 +2,7 @@
 
 由 `npm run art -- manifest` 自 `src/art/catalog.ts` 與 `docs/art/codex-log.jsonl` 產生，請勿手動編輯。
 
-**總數 414｜已有正式圖檔 414｜驗收完成 386｜未製作 0**
+**總數 414｜已有正式圖檔 414｜驗收完成 414｜未製作 0**
 
 音樂與音效為 WebAudio 即時合成，不使用音檔，因此 `assets/audio/` 不含檔案。
 
@@ -94,14 +94,14 @@
 | nova_run | 諾瓦 奔跑循環 | sheet | 全關卡 | assets/characters/nova/run.png | 256×256×8 | PNG | 完成 | 無 | 通過 | 是 |  |
 | nova_jump | 諾瓦 起跳上升 | sheet | 全關卡 | assets/characters/nova/jump.png | 256×256×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | nova_fall | 諾瓦 下落 | sheet | 全關卡 | assets/characters/nova/fall.png | 256×256×2 | PNG | 完成 | 無 | 通過 | 是 |  |
-| nova_land | 諾瓦 落地緩衝 | sheet | 全關卡 | assets/characters/nova/land.png | 256×256×2 | PNG | 需重畫 | 無 | 未通過 | 是 | 整個人偏紫紅色，與 idle 不一致；衣服應為深藍灰、頭髮為灰綠色 |
+| nova_land | 諾瓦 落地緩衝 | sheet | 全關卡 | assets/characters/nova/land.png | 256×256×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | nova_crouch | 諾瓦 蹲下 | sheet | 全關卡 | assets/characters/nova/crouch.png | 256×256×1 | PNG | 完成 | 無 | 通過 | 是 |  |
 | nova_attack1 | 諾瓦 普通攻擊一 | sheet | 全關卡 | assets/characters/nova/attack1.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | nova_attack2 | 諾瓦 普通攻擊二 | sheet | 全關卡 | assets/characters/nova/attack2.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | nova_attack3 | 諾瓦 連擊終結 | sheet | 全關卡 | assets/characters/nova/attack3.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | nova_heavy | 諾瓦 重攻擊 | sheet | 全關卡 | assets/characters/nova/heavy.png | 256×256×7 | PNG | 完成 | 無 | 通過 | 是 |  |
 | nova_air | 諾瓦 空中攻擊 | sheet | 全關卡 | assets/characters/nova/air.png | 256×256×5 | PNG | 完成 | 無 | 通過 | 是 |  |
-| nova_charge | 諾瓦 蓄力 | sheet | 全關卡 | assets/characters/nova/charge.png | 256×256×4 | PNG | 需重畫 | 無 | 未通過 | 是 | 整個人偏紫紅色，與 idle 不一致；衣服應為深藍灰、頭髮為灰綠色 |
+| nova_charge | 諾瓦 蓄力 | sheet | 全關卡 | assets/characters/nova/charge.png | 256×256×4 | PNG | 完成 | 無 | 通過 | 是 |  |
 | nova_skill1 | 諾瓦 技能一 | sheet | 全關卡 | assets/characters/nova/skill1.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | nova_skill2 | 諾瓦 技能二 | sheet | 全關卡 | assets/characters/nova/skill2.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | nova_skill3 | 諾瓦 技能三 | sheet | 全關卡 | assets/characters/nova/skill3.png | 256×256×5 | PNG | 完成 | 無 | 通過 | 是 |  |
@@ -178,28 +178,28 @@
 | hmech_attack | 重型機甲武士 攻擊 | sheet | 一般敵人 | assets/enemies/hmech/attack.png | 256×256×5 | PNG | 完成 | 無 | 通過 | 是 |  |
 | hmech_recover | 重型機甲武士 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/hmech/recover.png | 256×256×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | hmech_hurt | 重型機甲武士 受擊 | sheet | 一般敵人 | assets/enemies/hmech/hurt.png | 256×256×2 | PNG | 完成 | 無 | 通過 | 是 |  |
-| hmech_die | 重型機甲武士 被擊敗 | sheet | 一般敵人 | assets/enemies/hmech/die.png | 256×256×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
+| hmech_die | 重型機甲武士 被擊敗 | sheet | 一般敵人 | assets/enemies/hmech/die.png | 256×256×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | sniper_idle | 狙擊機甲 待機 | sheet | 一般敵人 | assets/enemies/sniper/idle.png | 224×224×4 | PNG | 完成 | 無 | 通過 | 是 |  |
 | sniper_move | 狙擊機甲 移動 | sheet | 一般敵人 | assets/enemies/sniper/move.png | 224×224×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | sniper_windup | 狙擊機甲 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/sniper/windup.png | 224×224×4 | PNG | 完成 | 無 | 通過 | 是 |  |
 | sniper_attack | 狙擊機甲 攻擊 | sheet | 一般敵人 | assets/enemies/sniper/attack.png | 224×224×5 | PNG | 完成 | 無 | 通過 | 是 |  |
 | sniper_recover | 狙擊機甲 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/sniper/recover.png | 224×224×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | sniper_hurt | 狙擊機甲 受擊 | sheet | 一般敵人 | assets/enemies/sniper/hurt.png | 224×224×2 | PNG | 完成 | 無 | 通過 | 是 |  |
-| sniper_die | 狙擊機甲 被擊敗 | sheet | 一般敵人 | assets/enemies/sniper/die.png | 224×224×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：一格混入兩個動作（原始圖實際排列與指定不同） |
+| sniper_die | 狙擊機甲 被擊敗 | sheet | 一般敵人 | assets/enemies/sniper/die.png | 224×224×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | stealth_idle | 隱形機甲 待機 | sheet | 一般敵人 | assets/enemies/stealth/idle.png | 192×192×4 | PNG | 完成 | 無 | 通過 | 是 |  |
 | stealth_move | 隱形機甲 移動 | sheet | 一般敵人 | assets/enemies/stealth/move.png | 192×192×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | stealth_windup | 隱形機甲 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/stealth/windup.png | 192×192×4 | PNG | 完成 | 無 | 通過 | 是 |  |
-| stealth_attack | 隱形機甲 攻擊 | sheet | 一般敵人 | assets/enemies/stealth/attack.png | 192×192×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
+| stealth_attack | 隱形機甲 攻擊 | sheet | 一般敵人 | assets/enemies/stealth/attack.png | 192×192×5 | PNG | 完成 | 無 | 通過 | 是 |  |
 | stealth_recover | 隱形機甲 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/stealth/recover.png | 192×192×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | stealth_hurt | 隱形機甲 受擊 | sheet | 一般敵人 | assets/enemies/stealth/hurt.png | 192×192×2 | PNG | 完成 | 無 | 通過 | 是 |  |
-| stealth_die | 隱形機甲 被擊敗 | sheet | 一般敵人 | assets/enemies/stealth/die.png | 192×192×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：一格混入兩個動作（原始圖實際排列與指定不同） |
+| stealth_die | 隱形機甲 被擊敗 | sheet | 一般敵人 | assets/enemies/stealth/die.png | 192×192×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | elite_idle | 精英星際守衛 待機 | sheet | 一般敵人 | assets/enemies/elite/idle.png | 224×224×4 | PNG | 完成 | 無 | 通過 | 是 |  |
 | elite_move | 精英星際守衛 移動 | sheet | 一般敵人 | assets/enemies/elite/move.png | 224×224×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | elite_windup | 精英星際守衛 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/elite/windup.png | 224×224×4 | PNG | 完成 | 無 | 通過 | 是 |  |
-| elite_attack | 精英星際守衛 攻擊 | sheet | 一般敵人 | assets/enemies/elite/attack.png | 224×224×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
+| elite_attack | 精英星際守衛 攻擊 | sheet | 一般敵人 | assets/enemies/elite/attack.png | 224×224×5 | PNG | 完成 | 無 | 通過 | 是 |  |
 | elite_recover | 精英星際守衛 攻擊後破綻 | sheet | 一般敵人 | assets/enemies/elite/recover.png | 224×224×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | elite_hurt | 精英星際守衛 受擊 | sheet | 一般敵人 | assets/enemies/elite/hurt.png | 224×224×2 | PNG | 完成 | 無 | 通過 | 是 |  |
-| elite_die | 精英星際守衛 被擊敗 | sheet | 一般敵人 | assets/enemies/elite/die.png | 224×224×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：一格混入兩個動作（原始圖實際排列與指定不同） |
+| elite_die | 精英星際守衛 被擊敗 | sheet | 一般敵人 | assets/enemies/elite/die.png | 224×224×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | medic_idle | 修復無人機 待機 | sheet | 一般敵人 | assets/enemies/medic/idle.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
 | medic_move | 修復無人機 移動 | sheet | 一般敵人 | assets/enemies/medic/move.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | medic_windup | 修復無人機 攻擊預備（明確預警） | sheet | 一般敵人 | assets/enemies/medic/windup.png | 128×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
@@ -227,53 +227,53 @@
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | b1_idle | 重型宇宙爬行獸 待機 | sheet | 第 1 關守衛 | assets/bosses/b1/idle.png | 352×352×4 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b1_move | 重型宇宙爬行獸 移動 | sheet | 第 1 關守衛 | assets/bosses/b1/move.png | 352×352×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：一格混入兩個動作（原始圖實際排列與指定不同） |
+| b1_move | 重型宇宙爬行獸 移動 | sheet | 第 1 關守衛 | assets/bosses/b1/move.png | 352×352×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b1_windup | 重型宇宙爬行獸 攻擊預備（明確預警） | sheet | 第 1 關守衛 | assets/bosses/b1/windup.png | 352×352×4 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b1_attack | 重型宇宙爬行獸 攻擊 | sheet | 第 1 關守衛 | assets/bosses/b1/attack.png | 352×352×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：一格混入兩個動作（原始圖實際排列與指定不同） |
+| b1_attack | 重型宇宙爬行獸 攻擊 | sheet | 第 1 關守衛 | assets/bosses/b1/attack.png | 352×352×5 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b1_recover | 重型宇宙爬行獸 攻擊後破綻 | sheet | 第 1 關守衛 | assets/bosses/b1/recover.png | 352×352×2 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b1_die | 重型宇宙爬行獸 被擊敗 | sheet | 第 1 關守衛 | assets/bosses/b1/die.png | 352×352×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：一格混入兩個動作（原始圖實際排列與指定不同） |
+| b1_die | 重型宇宙爬行獸 被擊敗 | sheet | 第 1 關守衛 | assets/bosses/b1/die.png | 352×352×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b1_stun | 重型宇宙爬行獸 暈眩、核心外露 | sheet | 第 1 關守衛 | assets/bosses/b1/stun.png | 352×352×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b2_idle | 鋼鐵機甲隊長 待機 | sheet | 第 2 關守衛 | assets/bosses/b2/idle.png | 288×288×4 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b2_move | 鋼鐵機甲隊長 移動 | sheet | 第 2 關守衛 | assets/bosses/b2/move.png | 288×288×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b2_windup | 鋼鐵機甲隊長 攻擊預備（明確預警） | sheet | 第 2 關守衛 | assets/bosses/b2/windup.png | 288×288×4 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b2_attack | 鋼鐵機甲隊長 攻擊 | sheet | 第 2 關守衛 | assets/bosses/b2/attack.png | 288×288×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
+| b2_attack | 鋼鐵機甲隊長 攻擊 | sheet | 第 2 關守衛 | assets/bosses/b2/attack.png | 288×288×5 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b2_recover | 鋼鐵機甲隊長 攻擊後破綻 | sheet | 第 2 關守衛 | assets/bosses/b2/recover.png | 288×288×2 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b2_die | 鋼鐵機甲隊長 被擊敗 | sheet | 第 2 關守衛 | assets/bosses/b2/die.png | 288×288×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
+| b2_die | 鋼鐵機甲隊長 被擊敗 | sheet | 第 2 關守衛 | assets/bosses/b2/die.png | 288×288×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b2_stun | 鋼鐵機甲隊長 暈眩、核心外露 | sheet | 第 2 關守衛 | assets/bosses/b2/stun.png | 288×288×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b3_idle | 變異裝甲巨獸 待機 | sheet | 第 3 關守衛 | assets/bosses/b3/idle.png | 448×448×4 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b3_move | 變異裝甲巨獸 移動 | sheet | 第 3 關守衛 | assets/bosses/b3/move.png | 448×448×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：一格混入兩個動作（原始圖實際排列與指定不同） |
+| b3_move | 變異裝甲巨獸 移動 | sheet | 第 3 關守衛 | assets/bosses/b3/move.png | 448×448×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b3_windup | 變異裝甲巨獸 攻擊預備（明確預警） | sheet | 第 3 關守衛 | assets/bosses/b3/windup.png | 448×448×4 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b3_attack | 變異裝甲巨獸 攻擊 | sheet | 第 3 關守衛 | assets/bosses/b3/attack.png | 448×448×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：一格混入兩個動作（原始圖實際排列與指定不同） |
+| b3_attack | 變異裝甲巨獸 攻擊 | sheet | 第 3 關守衛 | assets/bosses/b3/attack.png | 448×448×5 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b3_recover | 變異裝甲巨獸 攻擊後破綻 | sheet | 第 3 關守衛 | assets/bosses/b3/recover.png | 448×448×2 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b3_die | 變異裝甲巨獸 被擊敗 | sheet | 第 3 關守衛 | assets/bosses/b3/die.png | 448×448×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：一格混入兩個動作（原始圖實際排列與指定不同） |
+| b3_die | 變異裝甲巨獸 被擊敗 | sheet | 第 3 關守衛 | assets/bosses/b3/die.png | 448×448×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b3_stun | 變異裝甲巨獸 暈眩、核心外露 | sheet | 第 3 關守衛 | assets/bosses/b3/stun.png | 448×448×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b4_idle | 零重力戰鬥機甲 待機 | sheet | 第 4 關守衛 | assets/bosses/b4/idle.png | 320×320×4 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b4_move | 零重力戰鬥機甲 移動 | sheet | 第 4 關守衛 | assets/bosses/b4/move.png | 320×320×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：一格混入兩個動作（原始圖實際排列與指定不同） |
+| b4_move | 零重力戰鬥機甲 移動 | sheet | 第 4 關守衛 | assets/bosses/b4/move.png | 320×320×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b4_windup | 零重力戰鬥機甲 攻擊預備（明確預警） | sheet | 第 4 關守衛 | assets/bosses/b4/windup.png | 320×320×4 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b4_attack | 零重力戰鬥機甲 攻擊 | sheet | 第 4 關守衛 | assets/bosses/b4/attack.png | 320×320×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
+| b4_attack | 零重力戰鬥機甲 攻擊 | sheet | 第 4 關守衛 | assets/bosses/b4/attack.png | 320×320×5 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b4_recover | 零重力戰鬥機甲 攻擊後破綻 | sheet | 第 4 關守衛 | assets/bosses/b4/recover.png | 320×320×2 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b4_die | 零重力戰鬥機甲 被擊敗 | sheet | 第 4 關守衛 | assets/bosses/b4/die.png | 320×320×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：一格混入兩個動作（原始圖實際排列與指定不同） |
+| b4_die | 零重力戰鬥機甲 被擊敗 | sheet | 第 4 關守衛 | assets/bosses/b4/die.png | 320×320×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b4_stun | 零重力戰鬥機甲 暈眩、核心外露 | sheet | 第 4 關守衛 | assets/bosses/b4/stun.png | 320×320×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b5_idle | 雙核機甲將軍 待機 | sheet | 第 5 關守衛 | assets/bosses/b5/idle.png | 352×352×4 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b5_move | 雙核機甲將軍 移動 | sheet | 第 5 關守衛 | assets/bosses/b5/move.png | 352×352×6 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b5_windup | 雙核機甲將軍 攻擊預備（明確預警） | sheet | 第 5 關守衛 | assets/bosses/b5/windup.png | 352×352×4 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
-| b5_attack | 雙核機甲將軍 攻擊 | sheet | 第 5 關守衛 | assets/bosses/b5/attack.png | 352×352×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：一格混入兩個動作（原始圖實際排列與指定不同） |
+| b5_windup | 雙核機甲將軍 攻擊預備（明確預警） | sheet | 第 5 關守衛 | assets/bosses/b5/windup.png | 352×352×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b5_attack | 雙核機甲將軍 攻擊 | sheet | 第 5 關守衛 | assets/bosses/b5/attack.png | 352×352×5 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b5_recover | 雙核機甲將軍 攻擊後破綻 | sheet | 第 5 關守衛 | assets/bosses/b5/recover.png | 352×352×2 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b5_die | 雙核機甲將軍 被擊敗 | sheet | 第 5 關守衛 | assets/bosses/b5/die.png | 352×352×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
+| b5_die | 雙核機甲將軍 被擊敗 | sheet | 第 5 關守衛 | assets/bosses/b5/die.png | 352×352×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b5_stun | 雙核機甲將軍 暈眩、核心外露 | sheet | 第 5 關守衛 | assets/bosses/b5/stun.png | 352×352×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b6_idle | 異次元能量守護者 待機 | sheet | 第 6 關守衛 | assets/bosses/b6/idle.png | 288×288×4 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b6_move | 異次元能量守護者 移動 | sheet | 第 6 關守衛 | assets/bosses/b6/move.png | 288×288×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b6_windup | 異次元能量守護者 攻擊預備（明確預警） | sheet | 第 6 關守衛 | assets/bosses/b6/windup.png | 288×288×4 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b6_attack | 異次元能量守護者 攻擊 | sheet | 第 6 關守衛 | assets/bosses/b6/attack.png | 288×288×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
+| b6_attack | 異次元能量守護者 攻擊 | sheet | 第 6 關守衛 | assets/bosses/b6/attack.png | 288×288×5 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b6_recover | 異次元能量守護者 攻擊後破綻 | sheet | 第 6 關守衛 | assets/bosses/b6/recover.png | 288×288×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b6_die | 異次元能量守護者 被擊敗 | sheet | 第 6 關守衛 | assets/bosses/b6/die.png | 288×288×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b6_stun | 異次元能量守護者 暈眩、核心外露 | sheet | 第 6 關守衛 | assets/bosses/b6/stun.png | 288×288×2 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b7_idle | 遠古巨型機甲 待機 | sheet | 第 7 關守衛 | assets/bosses/b7/idle.png | 512×512×4 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
-| b7_move | 遠古巨型機甲 移動 | sheet | 第 7 關守衛 | assets/bosses/b7/move.png | 512×512×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
-| b7_windup | 遠古巨型機甲 攻擊預備（明確預警） | sheet | 第 7 關守衛 | assets/bosses/b7/windup.png | 512×512×4 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
-| b7_attack | 遠古巨型機甲 攻擊 | sheet | 第 7 關守衛 | assets/bosses/b7/attack.png | 512×512×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
+| b7_idle | 遠古巨型機甲 待機 | sheet | 第 7 關守衛 | assets/bosses/b7/idle.png | 512×512×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b7_move | 遠古巨型機甲 移動 | sheet | 第 7 關守衛 | assets/bosses/b7/move.png | 512×512×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b7_windup | 遠古巨型機甲 攻擊預備（明確預警） | sheet | 第 7 關守衛 | assets/bosses/b7/windup.png | 512×512×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| b7_attack | 遠古巨型機甲 攻擊 | sheet | 第 7 關守衛 | assets/bosses/b7/attack.png | 512×512×5 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b7_recover | 遠古巨型機甲 攻擊後破綻 | sheet | 第 7 關守衛 | assets/bosses/b7/recover.png | 512×512×2 | PNG | 完成 | 無 | 通過 | 是 |  |
-| b7_die | 遠古巨型機甲 被擊敗 | sheet | 第 7 關守衛 | assets/bosses/b7/die.png | 512×512×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 重切：圖案邊緣或頭頂被切掉 |
+| b7_die | 遠古巨型機甲 被擊敗 | sheet | 第 7 關守衛 | assets/bosses/b7/die.png | 512×512×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | b7_stun | 遠古巨型機甲 暈眩、核心外露 | sheet | 第 7 關守衛 | assets/bosses/b7/stun.png | 512×512×2 | PNG | 完成 | 無 | 通過 | 是 |  |
 
 ## 6. 場景與圖塊（32/32）
