@@ -23,7 +23,7 @@ export class CameraRig {
     if (b.g !== 1) this.anchor = b.y; else if (b.ground) this.anchor = b.y; else this.anchor = clamp(this.anchor, b.y, b.y + CAM.jumpBand);
     const wantPeek = o.motion && !boss && !frozen && b.ground && Math.abs(b.vx) < 12 ? p.look : 0; this.peekT = wantPeek ? this.peekT + dt : 0; this.peek = lerp(this.peek, this.peekT > CAM.peekDelay ? wantPeek * CAM.peek : 0, 1 - Math.exp(-dt * 5));
     // 視野：不讓戰鬥資訊少於原本的範圍
-    const far = this.threat(w), fight = Math.max(base, CAM.fight);
+    const far = this.threat(w), fight = Math.max(base, CAM.fight[o.zoom]);
     if (boss) { const need = Math.max(fight, (Math.abs(boss.b.x - b.x) + boss.b.w / 2 + CAM.bossPad * 2) / aspect, boss.b.h + 380); h = Math.min(CAM.max, need); }
     else if (w.arena) h = fight;
     else if (far > CAM.closeRange) h = clamp((2 * (far + 90)) / aspect, base, fight);

@@ -6,6 +6,8 @@ export const PAL = {
 } satisfies Record<string, Pal>;
 const P = Math.PI;
 type O = Partial<VfxDef>;
-export const arc = (id: string, pal: Pal, a0: number, a1: number, r: number, w: number, o: O = {}): VfxDef => ({ id, shape: 'arc', art: id, pal, a0: (a0 * P) / 180, a1: (a1 * P) / 180, r, w, ry: 1, dur: 0.24, pk: 0.05, anchor: 'chest', stick: 0.04, layer: 'front', jag: 0.2, ...o });
-export const fx = (id: string, shape: VfxDef['shape'], pal: Pal, dur: number, o: O = {}): VfxDef => ({ id, shape, art: id, pal, dur, pk: 0, anchor: 'world', layer: 'front', ...o });
+/** 所有特效定義的登記表，供資源依賴與播放設定檢查使用 */
+export const DEFS: VfxDef[] = []; const reg = (d: VfxDef) => (DEFS.push(d), d);
+export const arc = (id: string, pal: Pal, a0: number, a1: number, r: number, w: number, o: O = {}): VfxDef => reg({ id, shape: 'arc', art: id, pal, a0: (a0 * P) / 180, a1: (a1 * P) / 180, r, w, ry: 1, dur: 0.24, pk: 0.05, anchor: 'chest', stick: 0.04, layer: 'front', jag: 0.2, ...o });
+export const fx = (id: string, shape: VfxDef['shape'], pal: Pal, dur: number, o: O = {}): VfxDef => reg({ id, shape, art: id, pal, dur, pk: 0, anchor: 'world', layer: 'front', ...o });
 export const spray = (k: Burst['k'], n: number, v: number, l: number, r: number, c: number, o: Partial<Burst> = {}): Burst => ({ k, n, v, l, r, c, ...o });

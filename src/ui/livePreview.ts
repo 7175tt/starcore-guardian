@@ -11,7 +11,7 @@ export class LivePreview {
   get on() { return !!this.s; }
   async show(id: CharId, pv: Pv) {
     this.stop(); const k = ++this.token; this.pv = pv; if (this.scene.tier === 'low') return; await new Promise((r) => setTimeout(r, 350)); if (k !== this.token || !pv.el.isConnected) return;
-    const s = new LabSession(id, 'adventure', 1); s.opt = { ...s.opt, kind: 'lmech', n: 1, still: true }; s.spawn(); try { await this.scene.loadWorld(s, () => {}); } catch { return; } if (k !== this.token || !pv.el.isConnected || this.scene.session !== s) return;
+    const s = new LabSession(id, 'adventure', 1); s.opt = { ...s.opt, kind: 'lmech', n: 1, still: true }; s.spawn(); try { await this.scene.loadWorld(s, () => {}, true); } catch { return; } if (k !== this.token || !pv.el.isConnected || this.scene.session !== s) return;
     const w = s.world; w.modal = null; w.queue.length = 0; this.s = s; this.scene.pilot = () => this.input(); pv.live = (a) => this.play(a); this.reset(); this.scene.paused = false; if (!this.hooked) { this.hooked = true; this.scene.game.events.on('postrender', this.copy); } this.play('skill1');
   }
   stop() { this.token++; if (this.pv) this.pv.live = null; this.pv = null; if (!this.s) return; if (this.scene.session === this.s) this.scene.paused = true; this.s = null; this.scene.pilot = null; if (this.hooked) { this.hooked = false; this.scene.game.events.off('postrender', this.copy); } }

@@ -2,9 +2,11 @@
 export type Shape = 'arc' | 'cut' | 'star' | 'ring' | 'ground' | 'wave' | 'field' | 'bolts' | 'shards' | 'muzzle' | 'claw' | 'converge' | 'glow' | 'glitch' | 'helix';
 /** base 握柄、tip 武器尖端／槍口、off 副手、chest 胸口、feet 腳底；world 為固定座標 */
 export type AnchorName = 'base' | 'tip' | 'off' | 'chest' | 'feet' | 'world';
+/** 正式圖集的播放方式。windup 由第一格漸進到最亮格；impact 直接由最亮格開始；attack 的最亮格對齊傷害判定；loop 循環；hold 停在最亮格；release 由第一格迅速衝到最亮格再消散；decay 只播消散段 */
+export type PlayMode = 'windup' | 'impact' | 'attack' | 'loop' | 'hold' | 'release' | 'decay';
 export interface Pal { core: number; main: number; edge: number; dark: number }
 export interface VfxDef {
-  id: string; shape: Shape; /** 正式圖檔的資源 ID */ art?: string;
+  id: string; shape: Shape; /** 正式圖檔的資源 ID */ art?: string; /** 正式圖的播放方式；省略時由 SheetAnim.playMode 推斷 */ play?: PlayMode; /** 這張正式圖存在時不播放本項（圖上已包含） */ inside?: string; /** 一併在角色後方播放的另一張正式圖 */ pair?: string;
   /** 全長與最亮時刻（秒）。揮擊類的最亮時刻會對齊傷害判定 */ dur: number; pk: number;
   pal: Pal; anchor?: AnchorName; /** 跟隨角色直到判定後這麼久，之後留在原地 */ stick?: number; layer?: 'back' | 'front';
   r?: number; /** 垂直壓扁比例 */ ry?: number; /** 粗細 */ w?: number; /** 起訖角度：0 為正前方，負值向上 */ a0?: number; a1?: number; /** 邊緣不規則程度 */ /** 星芒向四周均勻放射，而非偏向打擊方向 */ even?: boolean; jag?: number; rot?: number; n?: number; len?: number; h?: number; ox?: number; oy?: number; alpha?: number;

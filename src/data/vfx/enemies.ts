@@ -14,7 +14,7 @@ export const FOE_VFX: Record<EnemyKind, FoeVfx> = {
 /** 近戰揮擊：依武器種類決定造形；半徑由實際判定範圍帶入 */
 export const SWING: Record<SwingKind, (c: Pal) => VfxDef> = {
   claw: (c) => fx('fx_enemy_claw', 'claw', c, 0.2, { pk: 0.02, n: 3, light: 60, parts: [spray('spark', 3, 240, 0.2, 2, c.edge, { a: 0, spread: 0.8, minor: true })] }),
-  blade: (c) => arc('fx_enemy_slash', c, -115, 60, 90, 24, { anchor: 'world', dur: 0.2, pk: 0.02, ry: 0.72, light: 80 }), spear: (c) => fx('fx_enemy_slash', 'cut', c, 0.2, { pk: 0.02, w: 20, light: 80 }),
+  blade: (c) => arc('fx_enemy_slash', c, -115, 60, 90, 24, { anchor: 'world', dur: 0.2, pk: 0.02, ry: 0.72, light: 80 }), spear: (c) => fx('fx_enemy_charge', 'cut', c, 0.2, { pk: 0.02, w: 20, light: 80 }),
   hammer: (c) => arc('fx_enemy_slash', c, -130, 70, 100, 50, { anchor: 'world', dur: 0.3, pk: 0.02, jag: 0.5, light: 110, parts: [spray('debris', 5, 260, 0.5, 4, c.dark, { spread: 1.6, up: -160, minor: true })] }), energy: (c) => arc('fx_enemy_slash', c, -100, 80, 90, 34, { anchor: 'world', dur: 0.24, pk: 0.02, jag: 0.15, light: 100 }),
 };
 /** 招式釋放瞬間的演出（近戰另由 SWING 處理） */

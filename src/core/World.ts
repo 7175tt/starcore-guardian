@@ -72,7 +72,8 @@ export class World {
   blast(e: Enemy, r: number, dmg: number) { this.emit({ t: 'fx', id: 'ring', x: e.b.x, y: e.cy, r, c: '#ff9a4a' }); this.emit({ t: 'shake', a: 7 }); this.emit({ t: 'sfx', id: 'explode' }); for (const q of this.enemies) if (q !== e && !q.dead && Math.hypot(q.b.x - e.b.x, q.cy - e.cy) < r + q.b.w / 2) { const n = q.damage(dmg, { x: e.b.x, kb: 260, stun: 0.5, heavy: true }); if (n > 0) this.emit({ t: 'dmg', x: q.b.x, y: q.b.y - q.b.h * 0.75, n: Math.round(n), k: 'normal', e: q.id }); } }
   releaseSlot(e: Enemy) { this.slots.delete(e); }
   /** at：發生時的模擬時間，供畫面精確對時 */
-  emit(e: GameEvent) { if (this.events.length < 400) { e.at = this.time; this.events.push(e); } }
+  /** 目前這一步實際推進的模擬時間（慢動作時較短），隨事件送出供畫面校正 */ stepDt = DT;
+  emit(e: GameEvent) { if (this.events.length < 400) { e.at = this.time; e.dt = this.stepDt; this.events.push(e); } }
   slowmo(t: number, k: number) { this.slowT = t; this.slowK = k; }
   /** 打擊停頓。冷卻期內只有更重的打擊能再次停頓 */
   hitstop(n: number) { if (n <= 0 || (this.stopCd > 0 && n <= this.stopLv)) return; this.stop = Math.max(this.stop, n); this.stopLv = n; this.stopCd = n * STOP_COOLDOWN; }
@@ -189,7 +190,7 @@ export class World {
     const pressed = this.latch; this.latch = {}; if (pressed.sel !== undefined && inp.sel < 0) inp = { ...inp, sel: pressed.sel }; if (pressed.interact) { inp = { ...inp, interact: true }; this.player.prevInteract = false; }
     if (this.stopCd > 0) this.stopCd--; this.combo.extra = this.player.procs.has('linger') ? AFFIXES.linger.v : 0; this.endCombo(this.combo.tick(DT));
     if (this.slowT > 0) { this.slowT -= DT; dt *= this.slowK; }
-    this.time += dt; this.profile.s.time += DT; if (this.combat > 0) this.combat -= dt; if (this.empT > 0) this.empT -= dt;
+    this.stepDt = dt; this.time += dt; this.profile.s.time += DT; if (this.combat > 0) this.combat -= dt; if (this.empT > 0) this.empT -= dt;
     const p = this.player, pl = p.b; for (const f in this.timed) if (this.timed[f] > 0) { const o = this.timed[f]; this.timed[f] -= dt; if (Math.ceil(o) !== Math.ceil(this.timed[f])) this.emit({ t: 'sfx', id: 'tick' }); }
     this.syncTiles(); this.updPlats(dt); p.update(dt, inp, pressed);
     const ex = Math.floor(pl.x / TILE / 8); if (!this.explored[ex]) { this.explored[ex] = 1; this.profile.map[this.def.id] = [...this.explored].join(''); }
