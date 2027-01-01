@@ -11,7 +11,7 @@ export class LivePreview {
   get on() { return !!this.show_; }
   async show(id: CharId, pv: Pv) {
     this.stop(); const k = ++this.token; this.pv = pv; if (this.scene.tier === 'low') return; await new Promise((r) => setTimeout(r, 350)); const gone = () => k !== this.token || !pv.el.isConnected; if (gone()) return;
-    const s = new LabSession(id, 'adventure', 1); s.opt = { ...s.opt, kind: 'lmech', n: 1, still: true }; s.spawn(); try { await this.scene.loadWorld(s, () => {}, true); } catch { return; }
+    const s = new LabSession(id, 'adventure', 1); s.opt = { ...s.opt, kind: 'lmech', n: 1, still: true }; s.spawn(); try { if (!(await this.scene.loadWorld(s, () => {}, true))) return; } catch { return; }
     /* 載入途中已離開或換人：若場景仍是這次載入的，立即釋放 */ if (this.scene.session !== s) return; if (gone()) { if (!this.pv?.el.isConnected) this.scene.unload(); return; }
     const w = s.world; w.modal = null; w.queue.length = 0; const q = (this.show_ = new PreviewShow(s, id)); this.scene.pilot = () => q.input(); pv.live = (a) => q.play(a); this.scene.paused = false; if (!this.hooked) { this.hooked = true; this.scene.game.events.on('postrender', this.copy); } q.play('skill1');
   }

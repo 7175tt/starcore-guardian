@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BY_KEY, CATALOG } from '../../src/art/catalog';
 import { sheetError } from '../../src/art/registry';
-import { texBytes, vfxScale } from '../../src/art/budget';
+import { artScale, texBytes, vfxScale } from '../../src/art/budget';
 import { noInput } from '../../src/core/types';
 import { Session } from '../../src/core/Session';
 import { CHAR_IDS, type CharId } from '../../src/data/characters';
@@ -70,6 +70,7 @@ describe('資源依賴與載入檢查', () => {
   it('跨角色與跨守衛引用都會解析到', () => { const q = (c: CharId, kinds: string[]) => requiredVfx({ char: c, kinds, theme: 'landing' }); /* 諾瓦使用自己的能量屏障，其餘角色用道具時借用通用裝甲護盾 */ for (const c of CHAR_IDS) expect(q(c, []).has(c === 'nova' ? 'fx_nova_barrier' : 'fx_rayne_shield'), c).toBe(true); expect(q('rayne', ['b2']).has('fx_nova_glitch')).toBe(true); expect(q('rayne', ['b1']).has('fx_env_fire')).toBe(true); expect(q('kairo', ['b3']).has('fx_b3_spore')).toBe(true); expect(q('aria', ['b6']).has('fx_b6_rift')).toBe(true); expect(q('rayne', []).has('fx_nova_emp')).toBe(false); });
   it('每個招式定義引用的圖都在該角色的清單內，並附使用來源', () => { for (const c of CHAR_IDS) { const r = requiredVfx({ char: c, kinds: [], theme: 'landing' }); for (const a of CATALOG) if (a.type === 'vfx' && a.who === c) expect(r.has(a.key), a.key).toBe(true); expect([...r.values()].every((v) => v.length > 0)).toBe(true); } });
   it('尺寸或影格不符時回報原因', () => { const a = { w: 256, h: 256, frames: 8, cols: 4 }; expect(sheetError(a, 1024, 512)).toBeNull(); expect(sheetError(a, 512, 256)).toBeNull(); expect(sheetError(a, 1023, 512)).toContain('無法切成'); expect(sheetError(a, 2048, 512)).toContain('比例不符'); expect(sheetError(a, 0, 0)).toBeTruthy(); });
+  it('低畫質的角色、背景也減半，介面圖與圖塊不縮；高、中畫質的角色維持原尺寸', () => { for (const a of CATALOG) { expect(artScale(a, 'high'), a.key).toBe(1); if (a.type === 'sheet' || a.type === 'bg') { expect(artScale(a, 'mid'), a.key).toBe(1); expect(artScale(a, 'low'), a.key).toBe(0.5); expect(a.w % 2 + a.h % 2, a.key).toBe(0); } if (a.type === 'tiles' || a.type === 'image') expect(artScale(a, 'low'), a.key).toBe(1); } });
   it('中低畫質縮小圖集；高畫質維持原尺寸', () => { const a = BY_KEY.get('fx_rayne_heavy')!; expect(vfxScale(a, 'high')).toBe(1); expect(texBytes(a, 'low')).toBe(texBytes(a) / 4); expect(vfxScale({ type: 'sheet', w: 999, h: 999 }, 'low')).toBe(1); });
 });
 describe('記憶體預算', () => { it('599 張全部完成後，每關、每角色、每種畫質都在上限內；單張不超過 4096', () => { for (const t of ['high', 'mid', 'low'] as const) for (let l = 1; l <= 8; l++) for (const c of CHAR_IDS) { const b = budget(l, c, t, true); expect(b.total, `${t} 第 ${l} 關 ${c}`).toBeLessThan(LIMIT[t]); expect(b.big).toBeLessThanOrEqual(4096); } }); });

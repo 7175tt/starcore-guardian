@@ -3,10 +3,10 @@
 import { CATALOG, type AssetSpec } from '../../src/art/catalog';
 import { artFiles, badArt } from '../../src/art/registry';
 const real = new Set(Object.keys(artFiles)); const added = new Set<string>();
-const SIZE = 0.5; const cache = new Map<string, string>();
+/** full 為正式規格的完整尺寸（量測記憶體峰值用），預設為半尺寸以縮短準備時間 */ let SIZE = 0.5; export const fullSize = (v: boolean) => { SIZE = v ? 1 : 0.5; }; const cache = new Map<string, string>();
 /* 以半解析度繪製並快取，縮短準備時間；比例與切格方式和正式規格相同 */
 const draw = async (q: AssetSpec) => {
-  const a = { ...q, w: q.w * SIZE, h: q.h * SIZE }, id = `${q.key}:${q.w}`, hit = cache.get(id); if (hit) return hit;
+  const a = { ...q, w: q.w * SIZE, h: q.h * SIZE }, id = `${q.key}:${q.w}:${SIZE}`, hit = cache.get(id); if (hit) return hit;
   const c = a.cols ?? a.frames, r = Math.ceil(a.frames / c), cv = document.createElement('canvas'); cv.width = c * a.w; cv.height = r * a.h; const g = cv.getContext('2d', { willReadFrequently: true })!, R = Math.PI / 180;
   for (let f = 0; f < a.frames; f++) {
     const x = (f % c) * a.w, y = Math.floor(f / c) * a.h, cx = x + a.w * (a.ox ?? 0.5), cy = y + a.h * (a.oy ?? 0.5), pk = f === (a.peak ?? 0), hue = (f / a.frames) * 300, col = `hsl(${hue} 90% 60%)`; g.save(); g.beginPath(); g.rect(x, y, a.w, a.h); g.clip();

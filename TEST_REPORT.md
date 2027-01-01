@@ -6,12 +6,13 @@
 
 | 測試 | 指令 | 結果 |
 |---|---|---|
-| 單元與關卡結構 | `npm test`（不含下兩列） | 401／401（含可達性） |
+| 單元與關卡結構 | `npm test`（不含下兩列） | 407／407（含可達性） |
 | 全程通關（4 角色 × 3 難度） | `npm run test:play` | 12／12 |
 | 新周目通關、八守衛挑戰（4 角色） | `npm run test:play` | 8／8 |
 | 瀏覽器端對端 | `npm run test:e2e` | 126／126（分批執行） |
 | 正式貼圖接入（校正圖替身） | `node tests/lab/formal.mjs <輸出> <案例>` | 11 種案例全部通過 |
 | 連續換關 10 次的記憶體 | `node tests/lab/cycle.mjs 10 <輸出>` | 峰值 199.9 MB、回主選單 0.2 MB、無累積 |
+| 貼圖載入競爭、畫質切換、載入峰值 | `node tests/lab/loading.mjs` | 9／9、10／10、5／5（見 `docs/LOADING_REVIEW.md`） |
 | 型別檢查、網站版、單檔版建置 | `npm run build`、`build:single` | 通過 |
 
 ## 方法與界線

@@ -3,8 +3,8 @@ import { DT, LOW_HP, T, TILE, VIEW_H } from '../config/constants';
 import { BY_KEY, FOOT, THEMES } from '../art/catalog';
 import fitData from '../art/fit.json';
 import hold from '../art/hold.json';
-import { artBase, artUrl, badArt, formalSheet, preload, source } from '../art/registry';
-import { KEEP_MB, PARALLEL, vfxScale } from '../art/budget';
+import { aheadMB, artBase, artPick, artUrl, badArt, fetchArt, prefetch } from '../art/registry';
+import { artScale, INFLIGHT_MB, KEEP_MB, PARALLEL, texBytes, type TexRec } from '../art/budget';
 import { neededArt, omegaForm } from '../art/need';
 import { bossOnly } from '../vfx/deps';
 import { HITLIGHT, RIM, rimOf } from '../data/readability';
@@ -47,10 +47,12 @@ const FIT = fitData as Record<string, { k: number; f: number[]; x?: number[]; c?
 type Img = Phaser.GameObjects.Image;
 const SKIN: Record<string, number> = { default: 0xffffff }; const HEAD = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
 /** 世界渲染：只讀取模擬狀態並消費事件，不改變任何遊戲規則 */
+/** 一次載入工作 */
+interface LoadJob { id: number; s: Session | null; w: World | null; ctl: AbortController }
 export class GameScene extends Phaser.Scene {
   session: Session | null = null; input2!: InputManager; /** 選角預覽的輸入來源；遊玩時為空 */ pilot: (() => ReturnType<InputManager['read']>) | null = null; paused = true; onFrame: (dt: number) => void = () => {}; onEvent: (e: GameEvent) => void = () => {}; onReady: () => void = () => {};
   private acc = 0; private w: World | null = null; private map: Phaser.Tilemaps.Tilemap | null = null; private layer!: Phaser.Tilemaps.TilemapLayer; private bg: Phaser.GameObjects.TileSprite[] = []; private sp = new Map<any, Img>(); private live = new Set<any>(); private back!: Phaser.GameObjects.Graphics; private mid0!: Phaser.GameObjects.Graphics; private dust!: Phaser.GameObjects.Graphics; private foreK = 1; private under!: Phaser.GameObjects.Graphics; private over!: Phaser.GameObjects.Graphics; private add2!: Phaser.GameObjects.Graphics;
-  readonly vfx = new VfxManager(); private vr!: VfxRenderer; private nums = new DamageText(this); /** 本次遊玩已顯示過名稱的技能 */ private named = new Set<string>(); private overlays = new Map<number, Img>(); private kick = { x: 0, y: 0, t: 9, d: 0.2 }; private air = { vy: 0, ground: true }; private shake = 0; private flash = 0; private flashC = 0xffffff; readonly rig = new CameraRig(); private ghosts: { o: Img; t: number }[] = []; private phaseSeen = -1; private stepT = 0; private rt = 0; private vig!: Img; /** 已載入的關卡貼圖與最近使用順序 */ private levelKeys = new Map<string, number>(); private markers = new Map<any, Phaser.GameObjects.Text>(); private chargeSfx = false; private z0 = 1; private punch = 0; private squash = new Map<number, { t: number; a: number; d: number }>(); private stride = 0; tier: Tier = 'high'; /** 近期影格時間（毫秒），供自動畫質與效能量測 */ frames: number[] = [];
+  readonly vfx = new VfxManager(); private vr!: VfxRenderer; private nums = new DamageText(this); /** 本次遊玩已顯示過名稱的技能 */ private named = new Set<string>(); private overlays = new Map<number, Img>(); private kick = { x: 0, y: 0, t: 9, d: 0.2 }; private air = { vy: 0, ground: true }; private shake = 0; private flash = 0; private flashC = 0xffffff; readonly rig = new CameraRig(); private ghosts: { o: Img; t: number }[] = []; private phaseSeen = -1; private stepT = 0; private rt = 0; private vig!: Img; /** 已載入的關卡貼圖：尺寸、解析度倍率、畫質、記憶體與最近使用順序 */ readonly levelKeys = new Map<string, TexRec>(); private markers = new Map<any, Phaser.GameObjects.Text>(); private chargeSfx = false; private z0 = 1; private punch = 0; private squash = new Map<number, { t: number; a: number; d: number }>(); private stride = 0; private tier0: Tier = 'high'; get tier() { return this.tier0; } /** 切換畫質：解析度不符的貼圖排入佇列，逐張安全替換 */ set tier(t: Tier) { if (t === this.tier0) return; this.tier0 = t; this.markStale(); } /** 近期影格時間（毫秒），供自動畫質與效能量測 */ frames: number[] = [];
   constructor() { super('game'); }
   /** 縮放為標準高度時的可見寬度 */ get viewW() { return this.scale.width / this.z0; }
   private get aspect() { return this.scale.width / this.scale.height; }
@@ -70,36 +72,69 @@ export class GameScene extends Phaser.Scene {
   private bases = new Map<string, string>();
   private baseOf(kind: string, alias?: string) { let b = this.bases.get(kind); if (!b) this.bases.set(kind, (b = artBase(kind, alias))); return b; }
   private need(w: { def: LevelDef; profile: { char: string }; lab?: unknown; enemies?: Enemy[] }, /** 選角預覽：只載入畫面上會出現的敵人 */ lite = false) { return neededArt(w.def, w.profile.char as CharId, { has: (a) => !!artUrl(a), base: artBase, kinds: w.lab ? (lite ? (w.enemies ?? []).map((e) => e.def.kind) : Object.keys(ENEMIES)) : [] }); }
-  async loadWorld(s: Session, progress: (n: number) => void, lite = false) {
-    this.paused = true; this.clearWorld(); this.session = s; const w = s.world, all = this.need(w, lite), set = new Set(all); this.evict(set); let last = performance.now(), done = 0; this.failed = 0;
-    /* 守衛專屬的大型特效圖延後到接近守衛時載入；到位前使用備援 */ const atBoss = this.isBossStart(w), late = lite ? [] : all.filter((k) => (omegaForm(k) || (!atBoss && bossOnly(BY_KEY.get(k)!))) && !this.textures.exists(k)), L = new Set(late); this.late = late; const todo = all.filter((k) => !this.textures.exists(k) && !L.has(k));
-    let i = 0; await Promise.all(Array.from({ length: PARALLEL[this.tier] }, async () => { while (i < todo.length && this.session === s) { await this.loadOne(todo[i++]); done++; if (performance.now() - last > 24) { progress(done / todo.length); await new Promise((r) => setTimeout(r)); last = performance.now(); } } }));
-    /* 載入途中已改載別的關卡：不可蓋掉較新的場景 */ if (this.session !== s) return; this.bind(w); progress(1);
+  // 每次載入、卸載都換一個工作（世代編號＋取消訊號）。await 之後必須以 valid() 確認仍是目前的工作，否則不得碰任何場景狀態
+  private gen = 0; private job: LoadJob | null = null;
+  private begin(s: Session | null): LoadJob { this.job?.ctl.abort(); const j: LoadJob = { id: ++this.gen, s, w: s?.world ?? null, ctl: new AbortController() }; this.job = s ? j : null; this.late = []; this.lateJob = null; this.stale.clear(); return j; }
+  private valid(j: LoadJob) { return j === this.job && !j.ctl.signal.aborted && this.session === j.s; }
+  /** 載入關卡；回傳是否完成。途中被卸載或改載別的關卡時回傳 false，且不留下任何貼圖 */
+  async loadWorld(s: Session, progress: (n: number) => void, lite = false): Promise<boolean> {
+    this.paused = true; const j = this.begin(s); this.clearWorld(); this.session = s; const w = s.world, all = this.need(w, lite), set = new Set(all); this.wanted = set; this.evict(set); let last = performance.now(), done = 0; this.failed = 0; this.peak = this.usedMB(); const rest = () => new Promise((r) => setTimeout(r));
+    /* 畫質已改變：可由現有圖縮小的先處理，立即讓出記憶體；需要更高解析度的重新載入 */ for (const k of all) if (this.misfit(k) && this.shrink(k) && performance.now() - last > 24) { await rest(); if (!this.valid(j)) return false; last = performance.now(); }
+    /* 守衛專屬的大型特效圖延後到接近守衛時載入；到位前使用備援 */ const atBoss = this.isBossStart(w), late = lite ? [] : all.filter((k) => (omegaForm(k) || (!atBoss && bossOnly(BY_KEY.get(k)!))) && !this.textures.exists(k)), L = new Set(late); this.late = late; const todo = all.filter((k) => (!this.textures.exists(k) || this.misfit(k)) && !L.has(k));
+    let i = 0; await Promise.all(Array.from({ length: PARALLEL[this.tier] }, async () => { while (i < todo.length && this.valid(j)) { const k = todo[i++]; await this.loadOne(j, k); if (!this.valid(j)) return; done++; if (performance.now() - last > 24) { progress(done / todo.length); await rest(); last = performance.now(); } } }));
+    /* 載入途中已改載別的關卡、卸載或重建世界：不可蓋掉較新的場景 */ if (!this.valid(j) || s.world !== w) return false; this.evict(set); this.bind(w); progress(1); return true;
   }
-  /** 載入一張圖。特效圖失敗時不建立貼圖，由即時備援接手；其他圖以佔位圖代替並計數 */
-  private async loadOne(k: string) {
-    const a = BY_KEY.get(k)!; let src: HTMLImageElement | HTMLCanvasElement | null;
-    if (a.type === 'vfx') { src = await formalSheet(k); if (!src) { if (badArt.has(k)) this.failed++; return; } } else src = await source(k, undefined, () => this.failed++); if (this.textures.exists(k)) return;
-    const q = vfxScale(a, this.tier); if (q < 1) { const c = document.createElement('canvas'); c.width = Math.round(src.width * q); c.height = Math.round(src.height * q); c.getContext('2d')!.drawImage(src, 0, 0, c.width, c.height); src = c; }
-    const cv = a.type === 'tiles' ? packTiles(src, a.frames) : src, tex = cv instanceof HTMLCanvasElement ? this.textures.addCanvas(k, cv)! : this.textures.addImage(k, cv)!; this.levelKeys.set(k, ++this.useN);
+  /** 本次場景需要的圖 */ private wanted = new Set<string>(); /** 解析度與目前畫質不符、等待替換的貼圖 */ private stale = new Set<string>();
+  /** 正在下載與解碼的圖片估計量（MB），以及貼圖加上解碼中圖片的最高值 */ private inflight = 0; peak = 0;
+  private usedMB() { let n = 0; for (const r of this.levelKeys.values()) n += r.bytes; return n / 1048576; }
+  /** 載入一張圖。特效圖失敗時不建立貼圖，由即時備援接手；其他圖以佔位圖代替並計數。工作已失效時不留下任何痕跡 */
+  private async loadOne(j: LoadJob, k: string) {
+    const a = BY_KEY.get(k)!, scale = artScale(a, this.tier), pk = artPick(a, scale), mb = (a.w * a.h * a.frames * 4 * (pk ? pk.k * pk.k : 0)) / 1048576;
+    /* 大圖不同時解碼 */ while (this.inflight > 0 && this.inflight + mb > INFLIGHT_MB[this.tier]) { await new Promise((r) => setTimeout(r, 8)); if (!this.valid(j)) return; }
+    let r; this.inflight += mb; this.peak = Math.max(this.peak, this.usedMB() + this.inflight); try { r = await fetchArt(a, scale, j.ctl.signal); } catch { return; } finally { this.inflight = Math.max(0, this.inflight - mb); }
+    if (!this.valid(j) || !this.wanted.has(k)) return; /* 提高解析度失敗：保留現有的圖 */ if (r.err && this.textures.exists(k)) return; if (r.err) { this.failed++; if (a.type === 'vfx') badArt.set(k, r.err); } else badArt.delete(k); if (r.img) this.commit(k, r.img, scale, scale / r.k);
+  }
+  /** 建立或替換貼圖。替換在同一影格內完成：先備妥新圖，再讓使用中的物件改指向新圖，顯示大小與影格不變 */
+  private commit(k: string, img: CanvasImageSource & { width: number; height: number }, scale: number, q: number) {
+    const a = BY_KEY.get(k)!, old = this.textures.exists(k), srcW = img.width, srcH = img.height; let src = img as HTMLImageElement | HTMLCanvasElement; if (old && this.levelKeys.get(k)?.scale === scale) return;
+    if (q < 1) { const c = document.createElement('canvas'); c.width = Math.round(srcW * q); c.height = Math.round(srcH * q); const g = c.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height); src = c; }
+    const use: { o: Img; f: string | number; w: number; h: number }[] = []; let bg = false; if (old) { const walk = (l: Phaser.GameObjects.GameObject[]) => { for (const o of l as any[]) { if (o.type === 'TileSprite') bg ||= o.texture.key === k; else if (o.texture?.key === k) use.push({ o, f: o.frame.name, w: o.frame.realWidth, h: o.frame.realHeight }); if (o.list) walk(o.list); } }; walk(this.children.list); if (bg) { for (const b of this.bg) b.destroy(); this.bg = []; } this.textures.remove(k); }
+    const cv = a.type === 'tiles' ? packTiles(src, a.frames) : src, tex = cv instanceof HTMLCanvasElement ? this.textures.addCanvas(k, cv)! : this.textures.addImage(k, cv)!; this.levelKeys.set(k, { key: k, srcW, srcH, w: cv.width, h: cv.height, scale, tier: this.tier, bytes: cv.width * cv.height * 4, used: ++this.useN }); this.peak = Math.max(this.peak, this.usedMB() + this.inflight);
     if (a.type === 'vfx') { const c = a.cols ?? a.frames, fw = src.width / c, fh = src.height / Math.ceil(a.frames / c); for (let f = 0; f < a.frames; f++) tex.add(f, 0, (f % c) * fw, Math.floor(f / c) * fh, fw, fh); } else if (a.type === 'sheet') { const fw = src.width / a.frames; for (let f = 0; f < a.frames; f++) tex.add(f, 0, f * fw, 0, fw, src.height); }
+    for (const u of use) { const sx = u.o.scaleX, sy = u.o.scaleY; u.o.setTexture(k, u.f); u.o.setScale((sx * u.w) / u.o.frame.realWidth, (sy * u.h) / u.o.frame.realHeight); } if (bg && this.w) this.backdrop(this.w); this.stale.delete(k); if (this.misfit(k)) this.stale.add(k);
   }
-  private useN = 0; private late: string[] = []; private lateBusy = false;
+  /** 貼圖的解析度是否與目前畫質不符 */
+  private misfit(k: string) { const r = this.levelKeys.get(k); return !!r && this.textures.exists(k) && r.scale !== artScale(BY_KEY.get(k)!, this.tier); }
+  /** 由現有的高解析度貼圖縮小，不必重新下載與解碼 */
+  private shrink(k: string) { const r = this.levelKeys.get(k)!, t = artScale(BY_KEY.get(k)!, this.tier); if (r.scale <= t) return false; this.commit(k, this.textures.get(k).getSourceImage() as HTMLImageElement, t, t / r.scale); return true; }
+  private markStale() { this.stale.clear(); for (const k of this.levelKeys.keys()) if (this.misfit(k)) this.stale.add(k); }
+  private useN = 0; private late: string[] = []; /** 進行中的背景載入 */ private lateJob: object | null = null;
   private isBossStart(w: World) { return !!w.boss || !!w.profile.checkpoint?.endsWith('cpB'); }
   /** 第三型態等進入第二階段後才載入，避免三種型態同時佔用記憶體 */ private wantLate(w: World, k: string) { return omegaForm(k) !== '3' || (w.boss instanceof Omega && w.boss.phase >= 1); }
   /** 該型態的圖是否全部就緒；未就緒時沿用目前型態 */ private formOk(f: string) { return !this.late.some((k) => k.startsWith(f + '_')) && this.textures.exists(f + '_idle') && this.textures.exists(f + '_windup') && this.textures.exists(f + '_phase'); }
-  /** 換型完成後釋放不再使用的型態 */ private dropForm(f: string) { for (const k of [...this.levelKeys.keys()]) if (k.startsWith(f + '_')) { this.textures.remove(k); this.levelKeys.delete(k); } }
-  /** 接近守衛房（或守衛已登場）時逐張載入專屬特效，一次只解碼一張 */
-  private async loadLate(w: World) { if (this.lateBusy) return; this.lateBusy = true; const s = this.session; while (this.session === s && this.w === w) { const i = this.late.findIndex((k) => this.wantLate(w, k)); if (i < 0) break; const k = this.late.splice(i, 1)[0]; await this.loadOne(k); this.vr.pending.delete(k); await new Promise((r) => setTimeout(r, 30)); } this.lateBusy = false; }
-  /** 釋放不需要的貼圖：本關要用的一定保留；其餘在預算內留著，避免切換角色時反覆解碼 */
-  private evict(need: Set<string>) { let mb = 0; const size = (k: string) => this.textures.get(k).source.reduce((n, q) => n + q.width * q.height * 4, 0) / 1048576, old: string[] = []; for (const k of [...this.levelKeys.keys()]) { if (!this.textures.exists(k)) { this.levelKeys.delete(k); continue; } mb += size(k); if (need.has(k)) this.levelKeys.set(k, ++this.useN); else old.push(k); } old.sort((a, b) => this.levelKeys.get(a)! - this.levelKeys.get(b)!); for (const k of need) if (!this.textures.exists(k)) { const a = BY_KEY.get(k)!; mb += (a.w * a.h * a.frames * 4) / 1048576; } for (const k of old) { if (mb <= KEEP_MB[this.tier]) break; mb -= size(k); this.textures.remove(k); this.levelKeys.delete(k); } }
+  /** 換型完成後釋放不再使用的型態 */ private dropForm(f: string) { for (const k of [...this.levelKeys.keys()]) if (k.startsWith(f + '_')) { this.textures.remove(k); this.levelKeys.delete(k); this.stale.delete(k); } }
+  /** 下一件背景工作：先縮小以讓出記憶體，再載入守衛專屬圖，最後才提高解析度 */
+  private nextLate(w: World) { let up = ''; for (const k of this.stale) { if (!this.misfit(k)) { this.stale.delete(k); continue; } if (this.levelKeys.get(k)!.scale > artScale(BY_KEY.get(k)!, this.tier)) return k; up ||= k; } return (this.late.length && this.nearBoss(w) && this.late.find((k) => this.wantLate(w, k))) || up; }
+  /** 逐張替換解析度不符的貼圖，並在接近守衛房（或守衛已登場）時載入專屬特效；一次只處理一張 */
+  private async loadLate(w: World) {
+    const j = this.job; if (!j || this.lateJob) return; const me = (this.lateJob = {}), tuned = this.stale.size > 0;
+    try { for (let k; this.valid(j) && this.w === w && (k = this.nextLate(w)); ) { let small = false; try { this.stale.delete(k); small = this.misfit(k) && this.shrink(k); if (!small) await this.loadOne(j, k); } finally { /* 成功與否都離開佇列：失敗的由備援接手，不會卡住後面的圖 */ if (this.valid(j)) { const i = this.late.indexOf(k); if (i >= 0) this.late.splice(i, 1); this.vr.pending.delete(k); } } await new Promise((r) => setTimeout(r, small ? 12 : 30)); } if (tuned && this.valid(j) && !this.stale.size) this.evict(this.wanted); }
+    catch (e) { console.warn('背景載入中斷', e); } finally { if (this.lateJob === me) this.lateJob = null; }
+  }
+  /** 釋放不需要的貼圖：本關要用的一定保留；其餘在預算內留著，避免切換角色時反覆解碼。解析度與目前畫質不符的不保留 */
+  private evict(need: Set<string>) {
+    let mb = 0; const old: TexRec[] = []; for (const r of [...this.levelKeys.values()]) { if (!this.textures.exists(r.key)) { this.levelKeys.delete(r.key); continue; } mb += r.bytes / 1048576; if (need.has(r.key)) r.used = ++this.useN; else old.push(r); }
+    for (const k of need) if (!this.textures.exists(k)) mb += texBytes(BY_KEY.get(k)!, this.tier) / 1048576; old.sort((a, b) => a.used - b.used); for (const r of old) { if (mb <= KEEP_MB[this.tier] && !this.misfit(r.key)) continue; mb -= r.bytes / 1048576; this.textures.remove(r.key); this.levelKeys.delete(r.key); this.stale.delete(r.key); }
+  }
+  /** 記憶體分項（MB）。JS Heap 由瀏覽器提供，不在此計算 */
+  memory() { let image = 0, canvas = 0; for (const k of this.textures.getTextureKeys()) for (const q of this.textures.get(k).source) { const n = (q.width * q.height * 4) / 1048576; if (q.image instanceof HTMLCanvasElement) canvas += n; else image += n; } const c = this.game.canvas, tex = image + canvas; return { /** Phaser 貼圖（顯示卡端） */ texture: tex, /** 貼圖來源圖片的解碼快取上限；瀏覽器可自行丟棄 */ image, /** 已預載未取用的圖片 */ ahead: aheadMB(), /** 下載與解碼中 */ inflight: this.inflight, /** 來源為 Canvas 的貼圖在主記憶體的副本 */ canvas, /** 顯示卡估算：貼圖＋畫面緩衝（前後與深度） */ gpu: tex + (c.width * c.height * 4 * 3) / 1048576, peak: this.peak }; }
   /** 目前貼圖佔用的記憶體（MB） */
   textureMB() { let n = 0; for (const k of this.textures.getTextureKeys()) for (const q of this.textures.get(k).source) n += q.width * q.height * 4; return n / 1048576; }
   /** 上次載入時改用佔位圖的張數 */ failed = 0;
-  /** 預先下載另一關需要、目前尚未載入的正式圖檔 */
-  preloadLevel(def: LevelDef, char: string) { void preload(this.need({ def, profile: { char } }).filter((k) => !this.textures.exists(k))); }
+  /** 預先下載另一關需要、目前尚未載入的正式圖檔。只下載、不解碼 */
+  preloadLevel(def: LevelDef, char: string) { void prefetch(this.need({ def, profile: { char } }).filter((k) => !this.textures.exists(k)), (a) => artScale(a, this.tier)); }
   /** 返回主選單時釋放關卡畫面與貼圖 */
-  unload() { if (!this.under) return; this.clearWorld(); this.session = null; this.late = []; for (const k of this.levelKeys.keys()) if (this.textures.exists(k)) this.textures.remove(k); this.levelKeys.clear(); }
+  unload() { this.begin(null); this.session = null; this.wanted = new Set(); if (!this.under) return; this.clearWorld(); for (const k of this.levelKeys.keys()) if (this.textures.exists(k)) this.textures.remove(k); this.levelKeys.clear(); }
   /** 以實際時鐘記錄影格時間：Phaser 的 delta 經過平滑，極慢時會謊報為 60 fps。切換分頁造成的長空檔不計 */
   private wall = 0;
   private clock() { const now = performance.now(), d = now - this.wall; this.wall = now; if (this.paused || d > 1000) return; this.frames.push(d); if (this.frames.length > 600) this.frames.shift(); }
@@ -107,10 +142,11 @@ export class GameScene extends Phaser.Scene {
   private clearWorld() { for (const o of this.sp.values()) o.destroy(); this.sp.clear(); for (const o of this.markers.values()) o.destroy(); this.markers.clear(); for (const g of this.ghosts) g.o.destroy(); this.ghosts = []; for (const b of this.bg) b.destroy(); this.bg = []; this.map?.destroy(); this.map = null; this.nums.clear(); for (const i of this.overlays.values()) i.destroy(); this.overlays.clear(); this.vfx.clear(); this.vr?.clear(); this.kick.t = 9; this.squash.clear(); this.hid.clear(); this.tread.clear(); this.punch = 0; this.w = null; this.live.clear(); for (const g of [this.under, this.over, this.add2, this.back, this.mid0, this.dust]) g.clear(); }
   /** 綁定新的世界（換關或重生） */
   bind(w: World) {
-    this.clearWorld(); this.w = w; this.vfx.tier = this.tier; this.vr.bind(w); this.vr.pending = new Set(this.late); this.form = 'omega'; this.dropQ = null; this.rim = rimOf(w.def.theme, w.player.def.id); const t = w.def.theme; this.foreK = 1; this.floor = this.baseTone(`bg_${t}_0`); this.cameras.main.setBackgroundColor(this.floor); SCENERY[t].layers.forEach((l) => { if ((l.kind !== 'art' && l.kind !== 'fore') || !l.on) return; const k = `bg_${t}_${l.art}`; if (!BY_KEY.has(k) || !this.textures.exists(k)) return; const h = this.textures.get(k).getSourceImage().height, fore = l.kind === 'fore', s = ((VIEW_H + 80) / h) * (fore ? 1.5 : 1); this.bg.push(this.add.tileSprite(0, 0, 100, 100, k).setScrollFactor(0).setScale(s).setDepth(fore ? 27 : -10 + l.art!).setAlpha(l.alpha).setTint(hex(l.tint)).setData('l', l).setData('s', s)); });
+    this.clearWorld(); this.w = w; this.vfx.tier = this.tier; this.vr.bind(w); this.vr.pending = new Set(this.late); this.form = 'omega'; this.dropQ = null; this.rim = rimOf(w.def.theme, w.player.def.id); const t = w.def.theme; this.foreK = 1; this.floor = this.baseTone(`bg_${t}_0`); this.cameras.main.setBackgroundColor(this.floor); this.backdrop(w);
     this.map = this.make.tilemap({ tileWidth: 96, tileHeight: 96, width: w.def.w, height: w.def.h }); const ts = this.map.addTilesetImage('t', 'tiles_' + t, 96, 96, MARGIN, GAP)!, tx = this.textures.exists('tilesx_' + t) ? this.map.addTilesetImage('x', 'tilesx_' + t, 96, 96, MARGIN, GAP, 16) : null; this.varied = !!tx; this.layer = this.map.createBlankLayer('l', tx ? [ts, tx] : ts)!.setScale(0.5).setDepth(2); for (let y = 0; y < w.def.h; y++) for (let x = 0; x < w.def.w; x++) this.paint(x, y); w.tileDirty.length = 0; this.phaseSeen = w.phase;
     this.fit(); this.rig.reset(w, this.aspect, settings, !w.profile.checkpoint); this.shake = this.flash = 0; this.acc = 0; w.events.length = 0;
   }
+  private backdrop(w: World) { const t = w.def.theme; SCENERY[t].layers.forEach((l) => { if ((l.kind !== 'art' && l.kind !== 'fore') || !l.on) return; const k = `bg_${t}_${l.art}`; if (!BY_KEY.has(k) || !this.textures.exists(k)) return; const h = this.textures.get(k).getSourceImage().height, fore = l.kind === 'fore', s = ((VIEW_H + 80) / h) * (fore ? 1.5 : 1); this.bg.push(this.add.tileSprite(0, 0, 100, 100, k).setScrollFactor(0).setScale(s).setDepth(fore ? 27 : -10 + l.art!).setAlpha(l.alpha).setTint(hex(l.tint)).setData('l', l).setData('s', s)); }); if (this.vig) this.fit(); }
   private varied = false;
   /** 距離地表的深度（格），供地下漸暗 */
   private depthAt(x: number, y: number) { const w = this.w!; /* 含斜向的距離：轉角處才會連續變暗，不出現整塊硬邊 */ for (let d = 1; d <= 6; d++) for (let i = 0; i < d * 8; i++) { const s = Math.floor(i / (d * 2)), q = (i % (d * 2)) - d, dx = s === 0 ? q : s === 1 ? d : s === 2 ? -q : -d, dy = s === 0 ? -d : s === 1 ? q : s === 2 ? d : -q; const t = y + dy < 0 || y + dy >= w.def.h || x + dx < 0 || x + dx >= w.def.w ? T.SOLID : w.tileAt(x + dx, y + dy); if (t === T.EMPTY || t === T.ONEWAY || t === T.HAZARD) return d; } return 7; }
@@ -125,7 +161,7 @@ export class GameScene extends Phaser.Scene {
     if (!this.paused) { this.acc = Math.min(this.acc + dt, DT * 5); while (this.acc >= DT) { this.acc -= DT; w.update(this.pilot ? this.pilot() : this.input2.read()); if (this.session?.world !== w) return; this.vfx.simStep(); } } const ev = w.events.splice(0); for (const e of ev) { this.handle(e); this.onEvent(e); }
     if (w.tileDirty.length) { const W = w.def.w; const s = new Set<number>(); for (const i of w.tileDirty) for (const d of [0, 1, -1, W, -W]) s.add(i + d); w.tileDirty.length = 0; for (const i of s) if (i >= 0) this.paint(i % W, Math.floor(i / W)); }
     if (this.phaseSeen !== w.phase) { this.phaseSeen = w.phase; for (let i = 0; i < w.tiles.length; i++) if (w.tiles[i] === T.PHASE_A || w.tiles[i] === T.PHASE_B) this.paint(i % w.def.w, Math.floor(i / w.def.w)); }
-    /* 時間來源：w.time 為模擬時間（停頓、慢動作、暫停都會反映），rt 為場景真實時間（暫停與對話時停止），介面動畫由 DOM 自行計時 */ const frozen = this.paused || !!w.modal && !(w.modal.type === 'puzzle' && w.modal.live); if (!frozen) this.rt += dt; if (this.dropQ && (this.dropQ.t -= dt) <= 0) { this.dropForm(this.dropQ.f); this.dropQ = null; } if (this.late.length && !this.lateBusy && this.nearBoss(w) && this.late.some((k) => this.wantLate(w, k))) void this.loadLate(w); this.camera(this.paused ? 0 : dt); this.draw(w, frozen ? 0 : dt, w.modal || this.paused || w.stop > 0 ? 1 : this.acc / DT); audio.mood(w.boss && !w.boss.dead ? 1 : w.fightT > 0 ? 0.6 : 0); this.onFrame(dt);
+    /* 時間來源：w.time 為模擬時間（停頓、慢動作、暫停都會反映），rt 為場景真實時間（暫停與對話時停止），介面動畫由 DOM 自行計時 */ const frozen = this.paused || !!w.modal && !(w.modal.type === 'puzzle' && w.modal.live); if (!frozen) this.rt += dt; if (this.dropQ && (this.dropQ.t -= dt) <= 0) { this.dropForm(this.dropQ.f); this.dropQ = null; } if (!this.lateJob && this.nextLate(w)) void this.loadLate(w); this.camera(this.paused ? 0 : dt); this.draw(w, frozen ? 0 : dt, w.modal || this.paused || w.stop > 0 ? 1 : this.acc / DT); audio.mood(w.boss && !w.boss.dead ? 1 : w.fightT > 0 ? 0.6 : 0); this.onFrame(dt);
   }
   private nearBoss(w: World) { if (w.boss) return true; const a = w.def.arenas.find((q) => q.boss); return !!a && a.x0 * TILE - w.player.b.x < 60 * TILE; }
   private camera(dt: number) {

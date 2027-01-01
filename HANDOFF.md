@@ -61,6 +61,8 @@ npm run art -- accept 'nova_.*'
 - **角色核心機制**：`src/data/characters/core.ts` 與 `Player.gainCore／onHit`。
 - **特效貼圖**：每幀由 `FrameBudget.ts` 的物件池發放；播放方式在 `catalogVfx.ts` 與 `src/data/vfx`，改完跑 `npx tsx scripts/vfx-audit.ts`。正式圖到位前用 `node tests/lab/formal.mjs <輸出資料夾> [案例]` 以替身圖驗證接入。
 - **貼圖記憶體**：`src/art/budget.ts` 定上限、`src/art/need.ts` 決定每關需要哪些圖；奧米伽後續型態在戰鬥中才載入，`formOk` 到齊才切換。
+- **貼圖載入**：`GameScene` 每次載入或卸載都換一個工作；新增任何 `await` 後必須先以 `valid(j)` 確認才可碰場景狀態。建立或替換貼圖一律走 `commit()`。物件的縮放請以 `setDisplaySize` 或影格尺寸換算，不可假設貼圖解析度固定。改動後跑 `node tests/lab/loading.mjs`；說明見 `docs/LOADING_REVIEW.md`。
+- **半解析度圖檔**：由 `vite.config.ts` 於建置時產生，不進版本庫；Codex 只需放入原規格圖檔。
 - **存檔**：槽 1 沿用 `starcore.save`，槽 2、3 加數字；`starcore.meta` 存成就、挑戰成績與已讀。讀不出來的原檔在覆寫前會另存為 `.broken`。
 - **挑戰模式**：`src/core/Trial.ts`，使用獨立角色資料；`App.write()` 在挑戰中不寫檔。
 - **新周目**：`src/systems/ngplus.ts`；一周目時 `diffOf()` 與 `remix()` 原樣回傳，不影響平衡。

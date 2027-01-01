@@ -52,7 +52,7 @@ export class App {
     loadMeta(); this.applySettings(); this.title();
   }
   /** 自動模式曾因幀率不足而降級的結果；只影響本次執行 */ private autoTier: Tier | null = null;
-  private tier(): Tier { if (settings.quality !== 'auto') return settings.quality; const big = !matchMedia('(pointer:coarse)').matches && innerHeight * devicePixelRatio > 800; return this.autoTier ?? (big ? 'high' : 'mid'); }
+  private tier(): Tier { if (settings.quality !== 'auto') return settings.quality; const big = !matchMedia('(pointer:coarse)').matches && innerHeight * devicePixelRatio > 800; /* 記憶體偏小的手機直接使用省電畫質 */ const small = ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3; return this.autoTier ?? (small ? 'low' : big ? 'high' : 'mid'); }
   private autoQuality() { const f = this.scene.frames; if (settings.quality !== 'auto' || document.hidden) return; const sum = f.reduce((a, b) => a + b, 0); if (sum < AUTO_WINDOW) return; if (sum / f.length > 1000 / AUTO_FPS) { const n = LOWER[this.tier()]; if (n) { this.autoTier = n; this.applyTier(); } } f.length = 0; }
   private applyTier() { this.scene.tier = this.tier(); const q = this.size(); if (this.game.scale.width !== q.w || this.game.scale.height !== q.h) this.game.scale.setGameSize(q.w, q.h); }
   private size() { const a = Math.min(2.34, Math.max(4 / 3, innerWidth / innerHeight)); const H = TIERS[this.tier()].height; return { w: Math.round(H * a), h: H }; }
@@ -130,7 +130,7 @@ export class App {
   // ---------- 遊戲 ----------
   async play(s: Session, fresh = false) {
     this.live().stop(); this.popAll(); this.session = s; this.modal = null; this.playing = false; const bar = h('i'), l = this.push({ el: h('div', { class: 'screen loading' }, h('small', {}, this.trial ? '挑戰模式' : `第 ${s.profile.level} 關`), h('h1', {}, s.world.def.name), h('p', {}, s.world.def.subtitle), h('div', { class: 'bar' }, bar), h('p', { class: 'dim' }, TIPS[Math.floor(Math.random() * TIPS.length)])) }); s.onSave = (p, r) => this.write(p, r);
-    try { await this.ready; this.applyTier(); this.scene.frames.length = 0; await this.scene.loadWorld(s, (n) => (bar.style.transform = `scaleX(${n})`)); } catch (e) { console.error(e); this.title(); this.info('載入關卡時發生錯誤，請重新整理後再試。進度仍保留在存檔中。'); return; }
+    try { await this.ready; this.applyTier(); this.scene.frames.length = 0; if (!(await this.scene.loadWorld(s, (n) => (bar.style.transform = `scaleX(${n})`)))) { /* 載入途中被取代或卸載：較新的流程負責畫面 */ if (this.session === s) this.title(); return; } } catch (e) { if (this.session !== s) return; console.error(e); this.title(); this.info('載入關卡時發生錯誤，請重新整理後再試。進度仍保留在存檔中。'); return; }
     if (this.session !== s) return; this.pop(l); this.playing = true; this.scene.paused = false; this.hud.setup(s.world); this.applySettings(); this.sync(); this.hud.banner(s instanceof LabSession ? '自由練習' : s instanceof RushSession ? '守衛挑戰' : `第 ${s.profile.level} 關`, s instanceof LabSession ? '訓練場' : LEVEL_NAMES[s.profile.level - 1]); if (this.scene.failed) this.hud.toast(`${this.scene.failed} 張圖片載入失敗，暫以替代圖顯示。重新進入關卡會再試一次`, 'bad'); if (fresh) this.write(s.profile, 'start'); this.musT = 0;
   }
   // ---------- 挑戰、成就與新周目 ----------
