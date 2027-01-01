@@ -9,7 +9,6 @@
 ![第一關](docs/screenshots/level1.webp)
 ![守衛戰](docs/screenshots/boss.webp)
 
-（截圖攝於正式美術完成前）
 
 ## 功能
 
