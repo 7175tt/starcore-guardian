@@ -2,7 +2,7 @@
 
 ## 一句話現況
 
-遊戲可由主選單完整玩到結局，測試通過；品質提升 P0～P5 的程式部分已完成（見 `DEVELOPMENT_PLAN.md`）。**正式交付阻礙是美術只完成 74／414**（產圖由使用者暫停中），因此版本停在 0.9.0-rc.1，不標為 1.0.0。
+遊戲可由主選單完整玩到結局，測試通過；品質提升 P0～P5 的程式部分已完成（見 `DEVELOPMENT_PLAN.md`）。**正式交付阻礙是美術只完成 305／á4**，因此版本停在 0.9.0-rc.1，不標為 1.0.0。
 
 ## 續畫美術
 
@@ -14,7 +14,8 @@ cd starcore-guardian
 git checkout claude/funny-mendel-59d01l
 npm install
 npm run art -- status
-npm run art -- gen --group 3             # 續畫諾瓦，可中斷續跑；順序見 docs/CODEX_ART_REQUESTS.md
+npm run art -- recut                      # 先用 art-raw 原始圖重切 26 張，不耗額度；看過再 accept
+npm run art -- gen --group 9             # 續畫奧米伽，可中斷續跑；順序見 docs/CODEX_ART_REQUESTS.md
 npm run dev                              # 看實際效果
 npm run art -- accept 'nova_.*'
 ```
@@ -47,6 +48,7 @@ npm run art -- accept 'nova_.*'
 - **存檔**：槽 1 沿用 `starcore.save`，槽 2、3 加數字；`starcore.meta` 存成就、挑戰成績與已讀。讀不出來的原檔在覆寫前會另存為 `.broken`。
 - **挑戰模式**：`src/core/Trial.ts`，使用獨立角色資料；`App.write()` 在挑戰中不寫檔。
 - **新周目**：`src/systems/ngplus.ts`；一周目時 `diffOf()` 與 `remix()` 原樣回傳，不影響平衡。
+- **切格**：`scripts/cut.ts` 自動辨識原始圖的實際排列，圖案相連時會拒絕。未通過檢查的圖無法 `accept`。`src/art/hold.json` 由 `manifest` 產生，列出暫時改播待機圖的動作。
 - **`src/art/fit.json`**：`k` 大小、`f` 腳底、`x` 身體中線、`c` 命中影格，由 `npm run art -- fit` 產生，勿手改。
 
 ## 其他待辦

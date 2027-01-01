@@ -1,11 +1,11 @@
 import type { Tier } from './quality';
 /**
  * 七層景深（0 最遠、6 最近），每關主題各自設定。
- * art：使用該主題的背景圖（0 遠、1 中、2 近）；haze：大氣染色與脈動光；motes：漂浮微粒。
+ * art：使用該主題的背景圖（0 遠、1 中、2 近、3 前景）；haze：大氣染色與脈動光；motes：漂浮微粒。
  * 微粒只是引擎粒子，不取代任何正式美術。
  */
 export interface LayerCfg {
-  kind: 'art' | 'haze' | 'motes' | 'fore'; on: boolean; /** 背景圖編號 */ art?: 0 | 1 | 2; /** 水平視差：0 固定於畫面、1 與地形同步、>1 比地形更近 */ f: number; /** 垂直視差 */ fy: number;
+  kind: 'art' | 'haze' | 'motes' | 'fore'; on: boolean; /** 背景圖編號 */ art?: 0 | 1 | 2 | 3; /** 水平視差：0 固定於畫面、1 與地形同步、>1 比地形更近 */ f: number; /** 垂直視差 */ fy: number;
   /** 自動橫移（像素／秒） */ drift: number; alpha: number; tint: string; /** 是否水平循環 */ loop: boolean; /** 顯示此層的最低畫質 */ tier: Tier;
   mote?: MoteCfg; /** 大氣脈動：振幅與頻率 */ pulse?: { a: number; hz: number };
 }
@@ -22,7 +22,8 @@ const make = (s: Spec): Scenery => ({ streak: s.streak, layers: [
   { kind: 'motes', on: true, f: 0.4, fy: 0.1, drift: 0, alpha: 0.4, tint: '#ffffff', loop: true, tier: 'mid', mote: s.far },
   { kind: 'art', on: true, art: 2, f: 0.55, fy: 0.055, drift: 0, alpha: 1, tint: '#ffffff', loop: true, tier: 'mid' },
   { kind: 'motes', on: true, f: 0.92, fy: 0.9, drift: 0, alpha: 0.6, tint: '#ffffff', loop: true, tier: 'low', mote: s.near },
-  { kind: 'fore', on: (s.fore ?? 0) > 0, art: 2, f: 1.35, fy: 0.5, drift: 0, alpha: s.fore ?? 0, tint: '#05070c', loop: true, tier: 'high' },
+  /* 前景剪影：使用專用的 bg_*_3；尚未產製時畫面端會略過此層（近景圖不透明，不能代用） */
+  { kind: 'fore', on: (s.fore ?? 0) > 0, art: 3, f: 1.35, fy: 0.5, drift: 0, alpha: s.fore ?? 0, tint: '#05070c', loop: true, tier: 'high' },
 ] });
 export const SCENERY: Record<string, Scenery> = {
   // 餘火升騰、隕石劃過

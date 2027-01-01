@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DT, LOW_HP, T, TILE, VIEW_H } from '../config/constants';
 import { BY_KEY, FOOT, THEMES } from '../art/catalog';
 import fitData from '../art/fit.json';
+import hold from '../art/hold.json';
 import { artBase, artUrl, preload, source } from '../art/registry';
 import { FEEL, type FeelKind } from '../data/feedback';
 import { NOW, SIGN, type Sign } from '../data/threats';
@@ -24,6 +25,7 @@ import { audio } from '../audio/AudioManager';
 import type { InputManager } from '../input/InputManager';
 import { clamp, lerp } from '../utils/math';
 
+const HOLD = new Set<string>(hold);
 const FIT = fitData as Record<string, { k: number; f: number[]; x?: number[]; c?: number } | undefined>;
 type Img = Phaser.GameObjects.Image; const hex = (c: string) => parseInt(c.slice(1, 7), 16);
 interface Part { x: number; y: number; vx: number; vy: number; l: number; l0: number; r: number; c: number; g: number; k: 0 | 1 | 2 }
@@ -47,6 +49,9 @@ export class GameScene extends Phaser.Scene {
   }
   fit() { const cam = this.cameras.main, z = (this.z0 = this.scale.height / VIEW_H); cam.setZoom(z); const W = this.scale.width / z; this.vig?.setPosition(this.scale.width / 2, this.scale.height / 2).setDisplaySize(W + 4, VIEW_H + 4); for (const b of this.bg) b.setPosition(this.scale.width / 2, this.scale.height / 2).setSize((W + 80) / b.getData('s'), (VIEW_H + 80) / b.getData('s')); }
   // ---------- 資源 ----------
+  private floor = 0x05070c;
+  /** 背景圖最下緣的平均色：圖沒有畫到的下方以同色延續，不露出黑邊 */
+  private baseTone(k: string) { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(this.textures.get(k).getSourceImage() as CanvasImageSource, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data; for (let y = 15; y >= 0; y--) { let r = 0, gr = 0, b = 0, n = 0; for (let x = 0; x < 16; x++) { const i = (y * 16 + x) * 4; if (d[i + 3] < 230) continue; r += d[i]; gr += d[i + 1]; b += d[i + 2]; n++; } if (n >= 12) return ((r / n * 0.6) << 16) | ((gr / n * 0.6) << 8) | (b / n * 0.6); } return 0x05070c; }
   private bases = new Map<string, string>();
   private baseOf(kind: string, alias?: string) { let b = this.bases.get(kind); if (!b) this.bases.set(kind, (b = artBase(kind, alias))); return b; }
   private need(w: { def: LevelDef; profile: { char: string }; lab?: unknown }): string[] {
@@ -74,7 +79,7 @@ export class GameScene extends Phaser.Scene {
   private clearWorld() { for (const o of this.sp.values()) o.destroy(); this.sp.clear(); for (const o of this.markers.values()) o.destroy(); this.markers.clear(); for (const g of this.ghosts) g.o.destroy(); this.ghosts = []; for (const b of this.bg) b.destroy(); this.bg = []; this.map?.destroy(); this.map = null; for (const t of this.texts) t.o.destroy(); this.texts = []; this.parts = []; this.fx = []; this.squash.clear(); this.punch = 0; this.w = null; for (const g of [this.under, this.over, this.add2, this.back, this.mid0, this.dust]) g.clear(); }
   /** 綁定新的世界（換關或重生） */
   bind(w: World) {
-    this.clearWorld(); this.w = w; const t = w.def.theme; this.foreK = 1; SCENERY[t].layers.forEach((l) => { if ((l.kind !== 'art' && l.kind !== 'fore') || !l.on) return; const k = `bg_${t}_${l.art}`, h = this.textures.get(k).getSourceImage().height, fore = l.kind === 'fore', s = ((VIEW_H + 80) / h) * (fore ? 1.5 : 1); this.bg.push(this.add.tileSprite(0, 0, 100, 100, k).setScrollFactor(0).setScale(s).setDepth(fore ? 27 : -10 + l.art!).setAlpha(l.alpha).setTint(hex(l.tint)).setData('l', l).setData('s', s)); });
+    this.clearWorld(); this.w = w; const t = w.def.theme; this.foreK = 1; this.floor = this.baseTone(`bg_${t}_0`); this.cameras.main.setBackgroundColor(this.floor); SCENERY[t].layers.forEach((l) => { if ((l.kind !== 'art' && l.kind !== 'fore') || !l.on) return; const k = `bg_${t}_${l.art}`; if (!BY_KEY.has(k)) return; const h = this.textures.get(k).getSourceImage().height, fore = l.kind === 'fore', s = ((VIEW_H + 80) / h) * (fore ? 1.5 : 1); this.bg.push(this.add.tileSprite(0, 0, 100, 100, k).setScrollFactor(0).setScale(s).setDepth(fore ? 27 : -10 + l.art!).setAlpha(l.alpha).setTint(hex(l.tint)).setData('l', l).setData('s', s)); });
     this.map = this.make.tilemap({ tileWidth: 96, tileHeight: 96, width: w.def.w, height: w.def.h }); const ts = this.map.addTilesetImage('t', 'tiles_' + t, 96, 96)!; this.layer = this.map.createBlankLayer('l', ts)!.setScale(0.5).setDepth(2); for (let y = 0; y < w.def.h; y++) for (let x = 0; x < w.def.w; x++) this.paint(x, y); w.tileDirty.length = 0; this.phaseSeen = w.phase;
     this.fit(); this.rig.reset(w, this.aspect, settings, !w.profile.checkpoint); this.shake = this.flash = 0; this.acc = 0; this.lastShot = w.nid; w.events.length = 0;
   }
@@ -162,7 +167,7 @@ export class GameScene extends Phaser.Scene {
   }
   keyLabel: () => string = () => 'E';
   private enemy(w: World, e: Enemy, k: number, u: Phaser.GameObjects.Graphics, g: Phaser.GameObjects.Graphics, o: Phaser.GameObjects.Graphics, pul: number) {
-    const b = e.b, x = lerp(b.px, b.x, k), y = lerp(b.py, b.y, k), cy = y - b.h / 2, kd = e.def.kind; const om = e instanceof Omega ? e : null; const base = om ? (om.phase === 0 ? 'omega' : om.phase === 1 ? 'omega2' : 'omega3') : this.baseOf(kd, e.def.art); let a = e.anim === 'guard' ? 'idle' : e.anim; if (!BY_KEY.has(`${base}_${a}`)) a = a === 'intro' ? 'idle' : a === 'hurt' ? 'stun' : 'idle'; let dur: number | undefined; if (a === 'windup' && e.cur) dur = e.ad.w0; if (a === 'attack' && e.cur && !['charge', 'leap', 'dive'].includes(e.cur.type)) dur = e.cur.active; if (a === 'intro') dur = (e as Boss).introT;
+    const b = e.b, x = lerp(b.px, b.x, k), y = lerp(b.py, b.y, k), cy = y - b.h / 2, kd = e.def.kind; const om = e instanceof Omega ? e : null; const base = om ? (om.phase === 0 ? 'omega' : om.phase === 1 ? 'omega2' : 'omega3') : this.baseOf(kd, e.def.art); let a = e.anim === 'guard' ? 'idle' : e.anim; if (HOLD.has(`${base}_${a}`) || !BY_KEY.has(`${base}_${a}`)) a = a === 'intro' ? 'idle' : a === 'hurt' ? 'stun' : 'idle'; let dur: number | undefined; if (a === 'windup' && e.cur) dur = e.ad.w0; if (a === 'attack' && e.cur && !['charge', 'leap', 'dive'].includes(e.cur.type)) dur = e.cur.active; if (a === 'intro') dur = (e as Boss).introT;
     const s = this.img(e, `${base}_idle`, e.isBoss ? 14 : 15); this.anim(s, `${base}_${a}`, e.animT, dur); s.setOrigin(e.dir < 0 ? 1 - this.mid : this.mid, this.foot); const sq = this.squash.get(e.id); if (sq) { const v = sq.a * Math.max(0, 1 - sq.t / 0.14) * (e.isBoss ? 0.35 : 1); s.scaleX *= 1 - v; s.scaleY *= 1 + v * 0.7; } s.setPosition(x + (a === 'windup' && dt0(e) ? Math.sin(this.rt * 60) * 1.5 : 0), y).setFlipX(e.dir < 0);
     let al = 1; if (e.cloak > 0 && e.reveal <= 0) al = 0.1 + pul * 0.05; if (e.dead) al = clamp(1 - e.dieT / (e.isBoss ? 5 : 0.85), 0, 1); const bs = e instanceof Boss ? e : null; if (bs?.bd.mechanic === 'phase' && !e.dead) { if (bs.bphase !== w.phase) al = 0.4; this.mark(e, bs.bphase ? '◇ 彼側' : '◆ 此側', x, y - b.h - 34, bs.bphase !== w.phase ? '#a890ff' : '#ffd84d'); } s.setAlpha(al);
     if (e.hitFlash > 0 && settings.flash === 2 && !e.isBoss) s.setTintFill(0xffffff); else { if (e.def.tint && base !== kd) s.setTint(hex(e.def.tint)); else s.clearTint(); if (e.state === 'windup' && pul > 0.45) s.setTint(0xff9a80); else if (e.emp > 0) s.setTint(0x80c0ff); else if (e.hitFlash > 0) s.setTint(0xffa8a0); }
