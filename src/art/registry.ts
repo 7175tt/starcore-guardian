@@ -3,7 +3,11 @@ import { drawPlaceholder } from './placeholder';
 /** 正式圖檔（由 Codex CLI 產製並存於 assets/）。檔案存在即自動取代執行期佔位圖。 */
 const files = import.meta.glob('/assets/**/*.{png,webp}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export const artUrl = (a: AssetSpec): string | null => files['/' + a.path] ?? files['/' + a.path.replace(/\.png$/, '.webp')] ?? null;
-export const artStatus = () => { const all = [...BY_KEY.values()]; return { total: all.length, done: all.filter((a) => artUrl(a)).length }; };
+/** 劇情圖：有該角色專屬版本就用專屬版本；專屬圖未完成時沿用通用圖。後日談與真相有自己的備援 */
+const SCENE_ALT: Record<string, string> = { ep: 'end4', truth: 'mid2' };
+export const sceneKey = (art: string, hero: string): string => { for (const k of [`scene_${art}_${hero}`, `scene_${art}`]) { const a = BY_KEY.get(k); if (a && artUrl(a)) return k; } return 'scene_' + (SCENE_ALT[art] ?? art); };
+/** 主要 414 張與第二階段分開計數：第二階段有程式備援，不影響遊玩 */
+export const artStatus = () => { const all = [...BY_KEY.values()], n = (l: AssetSpec[]) => ({ total: l.length, done: l.filter((a) => artUrl(a)).length }); return { ...n(all.filter((a) => a.group <= 10)), more: n(all.filter((a) => a.group > 10)) }; };
 /** 敵人使用的圖組：專用圖全部完成前，沿用 art 指定的既有圖並染色 */
 export const ownArt = (kind: string) => { const l = [...BY_KEY.values()].filter((a) => a.key.startsWith(kind + '_')); return l.length > 0 && l.every((a) => artUrl(a)); };
 export const artBase = (kind: string, alias?: string) => (alias && !ownArt(kind) ? alias : kind);

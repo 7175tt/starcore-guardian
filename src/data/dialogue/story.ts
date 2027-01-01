@@ -24,8 +24,8 @@ const EPILOGUE: Record<CharId, string> = {
 };
 /** 結局依角色而異；探索得夠深的人，會看見奧米伽真正的結局 */
 export function endingShots(base: Shot[], c: CharId, truth: boolean, ng: number): Shot[] {
-  const o = base.slice(0, -2), tail = base.slice(-2); o.push({ art: 'end4', text: EPILOGUE[c] });
-  if (truth) o.push({ art: 'mid2', text: '盔甲的胸口打開了。裡面沒有機械，只有一張摺了很多次的紙——\n一座有河、有很多窗戶的城市。\n\n「我記起來了。」那個聲音說，「我的名字是——」' }, { art: 'end1', text: '風穿過神殿，像是有人終於把一口氣呼完。\n第 712 任守護者，交班完成。\n\n門後，三道訊標同時亮起。它們正在靠近。' });
+  const o = base.slice(0, -2), tail = base.slice(-2); o.push({ art: 'ep', text: EPILOGUE[c] });
+  if (truth) o.push({ art: 'truth', text: '盔甲的胸口打開了。裡面沒有機械，只有一張摺了很多次的紙——\n一座有河、有很多窗戶的城市。\n\n「我記起來了。」那個聲音說，「我的名字是——」' }, { art: 'end1', text: '風穿過神殿，像是有人終於把一口氣呼完。\n第 712 任守護者，交班完成。\n\n門後，三道訊標同時亮起。它們正在靠近。' });
   else o.push({ art: 'end1', text: '奧米伽的盔甲靜靜跪著，胸口的縫隙裡，似乎還藏著什麼。\n堡壘裡仍有未讀的紀錄，與未打開的門。' });
   if (ng) o.push({ art: 'mid1', text: `這是第 ${ng + 1} 次點亮星核。\n每一次，光都比記憶中更遠一點。` }); return [...o, ...tail];
 }

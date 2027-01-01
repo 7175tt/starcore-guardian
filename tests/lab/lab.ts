@@ -4,6 +4,7 @@ import { noInput, rectOf, type InputState } from '../../src/core/types';
 import { LabSession, RushSession } from '../../src/core/Trial';
 import { CHARACTERS, CHAR_IDS, type CharId, type Move } from '../../src/data/characters';
 import { ENEMIES } from '../../src/data/enemies';
+import { settings } from '../../src/systems/settings';
 import { BOSSES } from '../../src/data/enemies/bosses';
 const scene = app.scene as any, BN = Object.keys(BOSSES);
 const o = { char: 'rayne' as CharId, foe: 'lmech', level: 1, n: 1, phase: 0, still: true, hp: true, ep: true, cd: true, tough: true, state: 'none', shield: false, flip: false, box: false, anchor: false, line: false, stats: true, hud: true, minor: true, solo: false, quality: 'high', speed: 1, loop: '', dir: 1 };
@@ -36,10 +37,12 @@ export function phase(i: number) { const b = boss(); if (!b) return; b.skipIntro
 export function foeAct(id: string) { const w = app.session!.world, e = w.boss ?? w.enemies.find((q) => !q.dead); if (!e) return; const a = e.def.attacks.find((q) => q.id === id) ?? e.def.attacks[0]; e.passive = false; if (e.state === 'intro') { e.t = 0; e.state = 'approach'; } if (e.cur) e.cancel(); e.begin(a); }
 /** 手動逐格：回傳前已完成模擬與繪製 */
 export const manualMode = (v: boolean) => { manual = v; if (v) app.game.loop.stop(); else app.game.loop.wake(); }; let T = performance.now();
-export const step = (n = 1) => { for (let i = 0; i < n; i++) { stepN = 1; T += 1000 / 60; app.game.step(T, 1000 / 60); } };
+export const step = (n = 1) => { for (let i = 0; i < n; i++) { stepN = 1; T += 1000 / 60; /* 只推進場景，拍照時才真正渲染 */ scene.update(T, 1000 / 60); } };
 export const snap = (cw: number, ch: number, follow = true, k = 1) => { stepN = 0; app.game.step(T, 0); const c = app.game.canvas, cam = scene.cameras.main, p = app.session!.world.player, z = cam.zoom; const sx = follow ? (p.b.x - cam.worldView.x) * z : c.width / 2, sy = follow ? (p.b.y - 60 - cam.worldView.y) * z : c.height / 2; const q = document.createElement('canvas'); q.width = cw; q.height = ch; const s = 1 / k; q.getContext('2d')!.drawImage(c, sx - (cw * s) / 2, sy - (ch * s) / 2, cw * s, ch * s, 0, 0, cw, ch); return q.toDataURL('image/jpeg', 0.9); };
+/** 以指定對象為中心截圖（縮小顯示，供守衛等大型對象使用） */
+export const snapAt = (e: any, cw: number, ch: number) => { stepN = 0; app.game.step(T, 0); const c = app.game.canvas, v = scene.cameras.main.worldView, z = scene.cameras.main.zoom, K = 1.2, q = document.createElement('canvas'); q.width = cw; q.height = ch; q.getContext('2d')!.drawImage(c, (e.b.x - v.x) * z - (cw * K) / 2, (e.b.y - e.b.h / 2 - v.y) * z - (ch * K) / 2, cw * K, ch * K, 0, 0, cw, ch); return q.toDataURL('image/jpeg', 0.9); };
 const hold = (h: Partial<InputState>) => (held = h);
-Object.assign(window, { lab: { o, act, enter, phase, boss, foeAct, step, snap, manualMode, hold, app, scene, press: (i: any, n = 2) => (tap = { i, n }), CHARACTERS, BOSSES, ENEMIES } });
+Object.assign(window, { lab: { o, act, enter, phase, boss, foeAct, step, snap, snapAt, settings, manualMode, hold, app, scene, press: (i: any, n = 2) => (tap = { i, n }), CHARACTERS, BOSSES, ENEMIES } });
 // ---------- 面板 ----------
 const P = document.getElementById('lab')!, el = (t: string, a: any = {}, ...c: any[]) => { const e = Object.assign(document.createElement(t), a); e.append(...c); return e; };
 const sel = (k: keyof typeof o, v: [string, string][], f?: () => void) => { const s = el('select', { onchange: () => { (o as any)[k] = typeof o[k] === 'number' ? +s.value : s.value; f?.(); } }); for (const [a, b] of v) s.append(el('option', { value: a, textContent: b })); s.value = String(o[k]); return s; };

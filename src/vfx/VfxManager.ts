@@ -32,6 +32,7 @@ export class VfxManager {
   parts = new VfxPool<Part>(460, () => ({ x: 0, y: 0, vx: 0, vy: 0, l: 0, l0: 1, r: 1, c: 0, k: 'spark', rot: 0, vr: 0 }));
   trails = new Trails(); pose: Pose = makePose(); tier: Tier = 'high'; /** 演練場可關閉次要效果 */ minor = true; simT = 0; private line: Line | null = null; private seed = 1; w: World | null = null;
   /** 護盾最近的受擊方向與時間；過去 0.2 秒的姿勢供殘影使用 */ shieldHit = { dir: 1, t: 9 }; past: (Pose & { t: number })[] = Array.from({ length: 14 }, () => ({ ...makePose(), t: -9 })); private pastI = 0; /** 演出紀錄，僅在測試指定時寫入 */ log: { id: string; stage: string; i?: number; t: number; seq: number }[] | null = null;
+  /** 是否已有正式圖；由呈現層提供 */ hasArt: (id: string) => boolean = () => false;
   clear() { this.fx.clear(); this.parts.clear(); this.trails.clear(); this.line = null; this.shieldHit.t = 9; for (const p of this.past) p.t = -9; }
   bind(w: World) { this.clear(); this.w = w; this.simT = w.time; }
   anchor(n: AnchorName) { return anchorAt(this.pose, n); }
@@ -43,7 +44,7 @@ export class VfxManager {
     f.def = def; f.x = x; f.y = y; f.dir = o.dir ?? 1; f.g = o.g ?? 1; f.r = o.r ?? def.r ?? 40; f.h = o.h ?? def.h ?? 0; f.len = o.len ?? def.len ?? 0; f.rot = (def.rot ?? 0) + (o.rot ?? 0); f.pal = o.pal ?? def.pal; f.seed = Math.floor(this.rnd() * 1e6); f.seq = o.seq ?? -1; f.commit = o.commit ?? 0; f.foe = o.foe ?? null; f.hold = o.hold ?? false; f.anchor = null; f.t = (o.late ?? 0) - (o.delay ?? 0); f.placed = f.lit = false; f.i = o.i ?? 0; f.floor = 9999; f.fresh = true; return f;
   }
   burst(b: Burst, x: number, y: number, dir = 1, g = 1, rot = 0) {
-    if (b.minor && (!this.minor || this.tier === 'low')) return; const cap = this.q.maxParts, n = Math.max(1, Math.round(b.n * this.q.parts)); for (let i = 0; i < n; i++) { if (this.parts.n >= cap) return; const p = this.parts.take(); if (!p) return; const a = (b.a ?? 0) + rot + (this.rnd() * 2 - 1) * (b.spread ?? 3.15), v = b.v * (0.35 + this.rnd() * 0.75); p.x = x; p.y = y; p.vx = Math.cos(a) * v * dir; p.vy = (Math.sin(a) * v + (b.up ?? 0) * this.rnd()) * g; p.l0 = b.l; p.l = b.l * (0.55 + this.rnd() * 0.45); p.r = b.r * (0.6 + this.rnd() * 0.7); p.c = b.c; p.k = b.k; p.rot = this.rnd() * 6.28; p.vr = (this.rnd() - 0.5) * 18; }
+    if (b.minor && (!this.minor || this.tier === 'low')) return; const cap = this.q.maxParts, n = Math.max(1, Math.round(b.n * this.q.parts)); for (let i = 0; i < n; i++) { if (this.parts.n >= cap) return; const p = this.parts.take(); if (!p) return; const a = (b.a ?? 0) + rot + (this.rnd() * 2 - 1) * (b.spread ?? 3.15), v = b.v * (0.35 + this.rnd() * 0.75); const ar = b.area ?? 0, aa = ar ? this.rnd() * 6.283 : 0, rr = ar ? Math.sqrt(this.rnd()) * ar : 0; p.x = x + Math.cos(aa) * rr; p.y = y + Math.sin(aa) * rr; p.vx = Math.cos(a) * v * dir; p.vy = (Math.sin(a) * v + (b.up ?? 0) * this.rnd()) * g; p.l0 = b.l; p.l = b.l * (0.55 + this.rnd() * 0.45); p.r = b.r * (0.6 + this.rnd() * 0.7); p.c = b.c; p.k = b.k; p.rot = this.rnd() * 6.28; p.vr = (this.rnd() - 0.5) * 18; }
   }
   /** 敵人核心的位置與配色 */
   foePal(e: Enemy): Pal { return e instanceof Omega ? OMEGA_PAL[e.phase] : e.isBoss ? BOSS_VFX[e.def.kind].pal : FOE_VFX[e.def.kind as EnemyKind].pal; }

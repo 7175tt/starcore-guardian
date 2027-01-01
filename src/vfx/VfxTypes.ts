@@ -7,12 +7,12 @@ export interface VfxDef {
   id: string; shape: Shape; /** 正式圖檔的資源 ID */ art?: string;
   /** 全長與最亮時刻（秒）。揮擊類的最亮時刻會對齊傷害判定 */ dur: number; pk: number;
   pal: Pal; anchor?: AnchorName; /** 跟隨角色直到判定後這麼久，之後留在原地 */ stick?: number; layer?: 'back' | 'front';
-  r?: number; /** 垂直壓扁比例 */ ry?: number; /** 粗細 */ w?: number; /** 起訖角度：0 為正前方，負值向上 */ a0?: number; a1?: number; /** 邊緣不規則程度 */ jag?: number; rot?: number; n?: number; len?: number; h?: number; ox?: number; oy?: number; alpha?: number;
+  r?: number; /** 垂直壓扁比例 */ ry?: number; /** 粗細 */ w?: number; /** 起訖角度：0 為正前方，負值向上 */ a0?: number; a1?: number; /** 邊緣不規則程度 */ /** 星芒向四周均勻放射，而非偏向打擊方向 */ even?: boolean; jag?: number; rot?: number; n?: number; len?: number; h?: number; ox?: number; oy?: number; alpha?: number;
   /** 附帶的局部光半徑 */ light?: number; /** 次要效果：低畫質不顯示 */ minor?: boolean; /** ui 類特效以真實時間播放，其餘隨模擬時間 */ clock?: 'sim' | 'real'; /** 池滿時優先保留較大者 */ pri?: number;
   /** 出現時噴出的粒子 */ parts?: Burst[];
 }
 export type PartKind = 'spark' | 'ember' | 'debris' | 'rise' | 'smoke' | 'bit';
-export interface Burst { k: PartKind; n: number; v: number; l: number; r: number; c: number; /** 主方向與散布角 */ a?: number; spread?: number; up?: number; minor?: boolean }
+export interface Burst { /** 產生範圍半徑：大量粒子分散產生，不會疊成白球 */ area?: number; k: PartKind; n: number; v: number; l: number; r: number; c: number; /** 主方向與散布角 */ a?: number; spread?: number; up?: number; minor?: boolean }
 /** 時間軸上的一個節點 */
 export interface Cue { /** 相對出招的時間 */ t: number; /** 對應的傷害判定時間；尚未到達前被打斷就會取消 */ commit?: number; def: VfxDef; /** 第幾段傷害 */ i?: number; stage: Stage }
 export type Stage = 'anticipation' | 'windup' | 'release' | 'impact' | 'followThrough' | 'recovery' | 'residual';
