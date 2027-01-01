@@ -13,6 +13,8 @@ import { anchorAt, makePose } from '../../src/vfx/WeaponAnchors';
 import { frameAt, intensity, planMove } from '../../src/vfx/VfxTimeline';
 import { DT } from '../../src/config/constants';
 import { Session } from '../../src/core/Session';
+import { newProfile } from '../../src/systems/profile';
+import { BOSS_FACE } from '../../src/data/readability';
 
 const makeWorld = (c: CharId) => { const w = Session.start(c, 'adventure').world; w.def = { ...w.def, triggers: [] }; for (let i = 0; i < 30; i++) w.update(noInput()); w.modal = null; w.events.length = 0; return w; };
 
@@ -54,4 +56,8 @@ describe('掛點', () => { it('左右翻轉與重力反轉時對稱', () => { co
 describe('敵人與守衛設定', () => {
   it('每種敵人與守衛都有材質、配色與核心；守衛主題互不相同', () => { for (const k of Object.keys(ENEMIES)) expect(FOE_VFX[k as keyof typeof FOE_VFX], k).toBeTruthy(); for (const k of Object.keys(BOSSES)) expect(BOSS_VFX[k], k).toBeTruthy(); expect(new Set(Object.values(BOSS_VFX).map((b) => b.aura)).size).toBe(8); expect(new Set(Object.values(BOSS_VFX).map((b) => b.death)).size).toBe(8); });
   it('守衛的專屬演出都對應到實際存在的招式', () => { for (const [k, b] of Object.entries(BOSS_VFX)) { const ids = new Set(BOSSES[k].attacks.map((a) => a.id)); for (const s of Object.keys(b.sig)) expect(ids.has(s), `${k}.${s}（現有：${[...ids].join(',')}）`).toBe(true); } });
+});
+describe('命中亮度與守衛頭像', () => {
+  it('連續命中同一目標逐次變暗且有下限，停手後恢復', () => { const r = new VfxManager(); const w = new Session(newProfile('aria', 'adventure')).world; r.w = w; const q = [0, 1, 2, 3, 4, 5, 6, 7].map(() => r.hotness(9)); expect(q[0]).toBe(1); for (let i = 1; i < q.length; i++) expect(q[i]).toBeLessThanOrEqual(q[i - 1]); expect(Math.min(...q)).toBeCloseTo(0.42); expect(r.hotness(10)).toBe(1); w.time += 0.6; expect(r.hotness(9)).toBe(1); });
+  it('每位守衛都有頭像範圍且不超出單格', () => { for (const k of Object.keys(BOSSES)) { const [x, y, s] = BOSS_FACE[k]; expect(x + s).toBeLessThanOrEqual(1); expect(y + s).toBeLessThanOrEqual(1); } });
 });

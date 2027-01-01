@@ -187,3 +187,7 @@ button.skd{font:inherit;color:inherit;text-align:left;cursor:pointer;background:
 @media (min-width:900px) and (min-height:561px){.select .port{align-self:stretch}.select .pvbox{position:sticky;top:6px;z-index:2}}.sklist:has(button){grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
 @media (min-width:721px) and (max-width:1240px) and (min-height:561px){.boss em{top:108px}.boss.on~.toasts{top:160px}}
 .lend dl>*{animation:rw .32s ease-out both}.lend dl>:nth-child(n+3){animation-delay:.08s}.lend dl>:nth-child(n+5){animation-delay:.16s}.lend dl>:nth-child(n+7){animation-delay:.24s}.lend dl>:nth-child(n+9){animation-delay:.32s}.lend h2{color:#ffe3a6;letter-spacing:.08em}@keyframes rw{from{opacity:0;transform:translateX(-14px)}}.calm .lend dl>*{animation:none}
+
+/* 左上角面板收窄，戰鬥中不擋視野；守衛頭像取自正式待機圖 */
+.it[hidden]{display:none}.bface{background-repeat:no-repeat;background-color:#101a2c}
+@media (min-width:900px) and (min-height:561px){.av{width:58px;height:58px}.bars{width:248px;gap:3px}.bar.hp{height:18px}.hud .bar.hp span{line-height:18px}.bar.ep{height:14px}.hud .bar.ep span{line-height:14px}}

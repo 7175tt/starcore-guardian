@@ -1,6 +1,7 @@
 import { audio } from '../audio/AudioManager';
 import { BY_KEY } from '../art/catalog';
 import { artUrl } from '../art/registry';
+import { BOSS_FACE } from '../data/readability';
 type Child = Node | string | null | undefined | false;
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, any> = {}, ...kids: (Child | Child[])[]): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === undefined || v === null || v === false) continue; if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2).toLowerCase(), v); else if (k in e && !k.startsWith('aria')) (e as any)[k] = v; else e.setAttribute(k, v === true ? '' : String(v)); }
@@ -12,6 +13,11 @@ const ITEM = { heal: ['療', '生命恢復裝置'], cell: ['能', '能量恢復�
 export const itemIcon = (k: ItemKey) => { const a = BY_KEY.get('ui_it_' + k), u = a && artUrl(a); return u ? h('img', { class: 'itg', src: u, alt: ITEM[k][1], draggable: false }) : h('i', { class: 'itg g-' + k, title: ITEM[k][1], 'aria-label': ITEM[k][1] }, ITEM[k][0]); };
 /** 費用或持有數：圖示＋數字 */
 export const costEl = (c: { crystals: number; parts: number }) => h('span', { class: 'cost' }, itemIcon('crystal'), String(c.crystals), itemIcon('part'), String(c.parts));
+/** 守衛的對話頭像：直接取正式待機圖頭部的區域；圖未到位時回傳 null */
+export function bossFace(kind: string, form = 0): HTMLElement | null {
+  const f = BOSS_FACE[kind], a = BY_KEY.get(`${kind === 'omega' ? ['omega', 'omega2', 'omega3'][form] ?? kind : kind}_idle`), u = a && artUrl(a); if (!f || !a || !u) return null; const [x, y, s] = f, n = a.frames ?? 1;
+  return h('i', { class: 'bface', role: 'img', 'aria-label': a.name, style: `background-image:url("${u}");background-size:${(n / s) * 100}% ${100 / s}%;background-position:${(x / (n - s)) * 100}% ${(y / (1 - s)) * 100}%` });
+}
 export const clear = (e: Element) => { while (e.firstChild) e.firstChild.remove(); };
 const vis = (e: HTMLElement) => e.offsetParent !== null && !(e as HTMLButtonElement).disabled;
 /** 方向鍵空間導覽：在最上層視窗的可聚焦元件間移動 */
