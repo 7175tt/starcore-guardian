@@ -2,7 +2,7 @@
 
 ## 一句話現況
 
-遊戲可由主選單完整玩到結局，測試通過。第一階段美術 414／414 完成；商業品質提升工程的程式部分已完成，**第二階段美術 185 項待 Codex 產製**（目前以即時特效備援，備援不等於正式美術）。標為 1.0.0 前尚待真人試玩與實機測試。
+遊戲可由主選單完整玩到結局，測試通過。第一階段美術 414／414 完成；商業品質提升工程與第二輪品質修正的程式部分已完成（驗收見 `docs/QUALITY_REVIEW_2.md`），**第二階段美術 185 項待 Codex 產製**（目前以即時特效備援，備援不等於正式美術）。標為 1.0.0 前尚待真人試玩與實機測試。
 
 ## 產製第二階段美術（群組 11–18）
 
@@ -59,6 +59,8 @@ npm run art -- accept 'nova_.*'
 - **關卡附加內容**：地標、訊標、通訊由 `src/data/levels/extras.ts` 加上，不改原本的地形。
 - **詞條**：`src/data/items/affixes.ts` 為資料、`src/systems/procs.ts` 為觸發；觸發型必須有冷卻、層數或時限。
 - **角色核心機制**：`src/data/characters/core.ts` 與 `Player.gainCore／onHit`。
+- **特效貼圖**：每幀由 `FrameBudget.ts` 的物件池發放；播放方式在 `catalogVfx.ts` 與 `src/data/vfx`，改完跑 `npx tsx scripts/vfx-audit.ts`。正式圖到位前用 `node tests/lab/formal.mjs <輸出資料夾> [案例]` 以替身圖驗證接入。
+- **貼圖記憶體**：`src/art/budget.ts` 定上限、`src/art/need.ts` 決定每關需要哪些圖；奧米伽後續型態在戰鬥中才載入，`formOk` 到齊才切換。
 - **存檔**：槽 1 沿用 `starcore.save`，槽 2、3 加數字；`starcore.meta` 存成就、挑戰成績與已讀。讀不出來的原檔在覆寫前會另存為 `.broken`。
 - **挑戰模式**：`src/core/Trial.ts`，使用獨立角色資料；`App.write()` 在挑戰中不寫檔。
 - **新周目**：`src/systems/ngplus.ts`；一周目時 `diffOf()` 與 `remix()` 原樣回傳，不影響平衡。

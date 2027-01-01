@@ -191,3 +191,7 @@ button.skd{font:inherit;color:inherit;text-align:left;cursor:pointer;background:
 /* 左上角面板收窄，戰鬥中不擋視野；守衛頭像取自正式待機圖 */
 .it[hidden]{display:none}.bface{background-repeat:no-repeat;background-color:#101a2c}
 @media (min-width:900px) and (min-height:561px){.av{width:58px;height:58px}.bars{width:248px;gap:3px}.bar.hp{height:18px}.hud .bar.hp span{line-height:18px}.bar.ep{height:14px}.hud .bar.ep span{line-height:14px}}
+.dbox,.dbtns{zoom:var(--ui,1)}
+.tsk em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:calc(17px*var(--btn));color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}.tsk em.ep{font-size:calc(13px*var(--btn));color:#a9d4ff}
+@media (max-height:560px){.itg{font-size:11px}}
+@media (max-height:560px){.bars{width:176px}.hud .bar.xp{display:none}.tl{zoom:calc(var(--hud)*.94)}}
