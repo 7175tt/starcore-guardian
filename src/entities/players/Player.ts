@@ -9,6 +9,7 @@ import { derive, mitigate, type Derived, type Profile } from '../../systems/prof
 import { approach, clamp, sign } from '../../utils/math';
 import { COMBO } from '../../data/feedback';
 import type { World } from '../../core/World';
+import { moveClass } from '../../data/vfx';
 import { ENV, type HurtBy } from '../../systems/death';
 
 export class Player {
@@ -124,12 +125,12 @@ export class Player {
     this.move = m; this.moveT = 0; this.fired = 0; this.moveKind = kind; this.animT = 0; this.guard = false;
     const melee = m.hits.some((h) => h.type === 'melee'); this.stat[melee ? 'melee' : 'ranged']++;
     if (m.lunge) { const near = this.w.nearest(this.b.x, this.cy, 90); this.b.vx = this.dir * m.lunge * (near && this.b.ground && !m.fx ? 0.4 : 1); } if (m.lift) { this.b.vy = -m.lift * this.b.g; this.b.ground = false; } if (m.iframe) this.inv = Math.max(this.inv, m.iframe);
-    this.w.emit({ t: 'swing', x: this.b.x, y: this.cy, dir: this.dir, kind, fx: m.fx, char: this.def.id });
+    this.w.emit({ t: 'move', x: this.b.x, y: this.cy, dir: this.dir, kind, cls: moveClass(m), seq: this.seq, char: this.def.id });
   }
   epCost(i: number) { return this.def.id === 'nova' && this.core >= CORE.nova.max ? 0 : Math.round(this.def.skills[i].ep * (this.procs.has('thrift') ? 1 - AFFIXES.thrift.v : 1)); }
   cast(i: number) {
     const s = this.def.skills[i]; if (this.cds[i] > 0) { this.w.emit({ t: 'deny', why: '技能冷卻中' }); return; } const over = this.def.id === 'nova' && this.core >= CORE.nova.max, cost = this.epCost(i); if (this.p.ep < cost) { this.w.emit({ t: 'deny', why: '能量不足' }); return; }
-    this.p.ep -= cost; if (over) { this.core = 0; this.overT = CORE_K.novaDrone; if (this.droneT > 0) this.droneT += CORE_K.novaDrone; } else if (this.def.id === 'nova') this.gainCore(1); this.procs.cast(); this.cds[i] = s.cd * (this.d.fx.has('cdr') ? 0.75 : 1); this.start(s.move, 'skill' + i); this.w.emit({ t: 'sfx', id: 'skill' }); this.w.emit({ t: 'cast', name: s.name });
+    this.p.ep -= cost; if (over) { this.core = 0; this.overT = CORE_K.novaDrone; if (this.droneT > 0) this.droneT += CORE_K.novaDrone; } else if (this.def.id === 'nova') this.gainCore(1); this.procs.cast(); this.cds[i] = s.cd * (this.d.fx.has('cdr') ? 0.75 : 1); this.start(s.move, 'skill' + i); this.w.emit({ t: 'cast', name: s.name });
   }
   /** 計算本次攻擊倍率：反擊、閃避增益、蓄力等 */
   private power(skill: boolean) {
@@ -138,12 +139,13 @@ export class Player {
   }
   private fire(h0: HitSpec) {
     const h: HitSpec = h0.type !== 'call' && h0.heavy && this.procs.has('crush') && !this.moveKind.startsWith('skill') ? { ...h0, stun: h0.stun * 1.35 } : h0;
-    const w = this.w, skill = this.moveKind.startsWith('skill'), pow = this.power(skill);
+    const w = this.w, skill = this.moveKind.startsWith('skill'), pow = this.power(skill), cls = moveClass(this.move!);
+    w.emit({ t: 'release', x: this.b.x, y: this.cy, dir: this.dir, kind: this.moveKind, cls, i: this.fired - 1, n: this.move!.hits.length, seq: this.seq, char: this.def.id, heavy: h.type !== 'call' && !!h.heavy });
     if (h.type === 'melee') w.strike({ owner: 'p', src: this, ox: h.both ? 0 : h.x, oy: 0, w: h.w, h: h.h, both: !!h.both, life: h.life ?? 0.09, dmg: pow * h.m, kb: h.kb, stun: h.stun, heavy: !!h.heavy, emp: !!h.emp, skill, mv: this.moveKind, seq: this.seq });
     else if (h.type === 'shot') {
       const n = h.n ?? 1; const aim = w.aimAssist(this, h.v);
       for (let i = 0; i < n; i++) { const a = aim + (n > 1 ? ((i / (n - 1)) - 0.5) * (h.spread ?? 0) : 0); w.shoot({ owner: 'p', src: this, kind: h.kind ?? 'bolt', x: this.b.x + this.dir * 30, y: this.cy - 6 * this.b.g, vx: Math.cos(a) * h.v * this.dir, vy: Math.sin(a) * h.v, r: h.r ?? 8, dmg: pow * h.m, life: h.life ?? 1, kb: h.kb, stun: h.stun, heavy: !!h.heavy, pierce: !!h.pierce, homing: h.homing ?? 0, skill, mv: this.moveKind, seq: this.seq }); }
-      w.emit({ t: 'sfx', id: h.heavy ? 'shotHeavy' : 'shot' }); if (this.b.ground && h.heavy) this.b.vx = -this.dir * 120;
+      if (this.b.ground && h.heavy) this.b.vx = -this.dir * 120;
     } else this.call(h.fn);
     if (this.moveKind === 'combo' + (this.def.combo.length - 1) && this.d.fx.has('wave') && this.fired === this.move?.hits.length) w.shoot({ owner: 'p', src: this, kind: 'slashwave', x: this.b.x + this.dir * 40, y: this.cy, vx: this.dir * 720, vy: 0, r: 26, dmg: this.d.atk * 0.9, life: 0.5, kb: 100, stun: 0.15, heavy: false, pierce: true, homing: 0, mv: this.moveKind, seq: this.seq });
     if (this.fired === this.move?.hits.length) { this.counterT = 0; this.dodgeBuffT = 0; this.procs.riposteT = 0; }
@@ -163,9 +165,9 @@ export class Player {
   useCell() { if (this.p.cells <= 0 || this.p.ep >= this.d.ep) return false; this.p.cells--; this.p.ep = Math.min(this.d.ep, this.p.ep + 60); this.w.emit({ t: 'sfx', id: 'heal' }); return true; }
   useShieldItem() { if (this.p.shields <= 0) return false; this.p.shields--; this.addShield(this.d.hp * 0.5, 12); return true; }
   fallOut() { const b = this.b; b.x = this.safe.x; b.y = this.safe.y; b.g = this.safe.g; b.vx = b.vy = 0; b.ride = null; this.move = null; this.dodgeT = 0; this.w.emit({ t: 'fx', id: 'respawn', x: b.x, y: this.cy }); this.takeRaw(this.d.hp * 0.12, ENV.pit); this.inv = 1.2; }
-  private takeRaw(n: number, by: HurtBy, blocked = false) {
+  private takeRaw(n: number, by: HurtBy, blocked = false, sx = this.b.x + this.dir) {
     this.w.recordHurt(n, by, blocked);
-    if (this.shield > 0) { const a = Math.min(this.shield, n); this.shield -= a; n -= a; } this.p.hp -= n; this.w.emit({ t: 'pdmg', x: this.b.x, y: this.cy, n: Math.round(n) });
+    if (this.shield > 0) { const a = Math.min(this.shield, n); this.shield -= a; n -= a; this.w.emit({ t: 'fx', id: this.shield > 0 ? 'shieldHit' : 'shieldBreak', x: this.b.x, y: this.cy, dir: sign(sx - this.b.x) || this.dir, r: this.shield / this.shieldMax }); if (this.shield <= 0) this.w.emit({ t: 'sfx', id: 'shieldBreak' }); } this.p.hp -= n; this.w.emit({ t: 'pdmg', x: this.b.x, y: this.cy, n: Math.round(n) });
     if (this.p.hp <= 0) { if (this.d.fx.has('secondWind') && this.p.secondWind) { this.p.secondWind = false; this.p.hp = this.d.hp * 0.3; this.inv = 1.5; this.w.emit({ t: 'toast', text: '守望者之鎧保護了你！' }); return; } this.p.hp = 0; this.dead = true; this.w.onPlayerDeath(); } this.procs.hurt();
   }
   /** 受擊判定：回傳結果供攻擊方決定後續 */
@@ -176,10 +178,10 @@ export class Player {
     let dmg = mitigate(raw * w.diff.enemyDmg, this.d.def);
     if (this.guard && !o.unblockable && sign(sx - this.b.x) === this.dir) {
       if (this.def.id === 'rayne') this.gainCore(this.guardAge < PERFECT_WINDOW ? 3 : 1); this.procs.block(); if (this.guardAge < PERFECT_WINDOW) { this.p.s.parries++; this.counterT = 2.5; this.inv = 0.4; if (this.d.fx.has('parryEp')) this.p.ep = Math.min(this.d.ep, this.p.ep + 35); if (o.src?.parried) o.src.parried(); w.slowmo(0.3, 0.3); w.combo.bonus(COMBO.parry); w.feel('parry', this.b.x + this.dir * 30, this.cy); w.emit({ t: 'perfect', x: this.b.x, y: this.cy, text: '完美防禦' }); w.emit({ t: 'sfx', id: 'parry' }); if (this.d.fx.has('thorns')) w.thorns(this); return 'parry'; }
-      dmg *= (1 - this.def.guard) * (1 - this.procs.set('wall')); const cost = o.heavy ? 14 : 7; if (this.p.ep < cost) { this.guard = false; this.guardBreak = 1; dmg *= 1.5; } this.p.ep = Math.max(0, this.p.ep - cost); this.b.vx = -this.dir * 200; this.inv = 0.18; w.emit({ t: 'sfx', id: 'block' }); w.emit({ t: 'fx', id: 'block', x: this.b.x + this.dir * 24, y: this.cy }); if (this.d.fx.has('thorns')) w.thorns(this); this.takeRaw(dmg, by, true); return 'block';
+      dmg *= (1 - this.def.guard) * (1 - this.procs.set('wall')); const cost = o.heavy ? 14 : 7; if (this.p.ep < cost) { this.guard = false; this.guardBreak = 1; dmg *= 1.5; } this.p.ep = Math.max(0, this.p.ep - cost); this.b.vx = -this.dir * 200; this.inv = 0.18; w.emit({ t: 'sfx', id: 'block' }); w.emit({ t: 'fx', id: 'block', x: this.b.x + this.dir * 24, y: this.cy }); if (this.d.fx.has('thorns')) w.thorns(this); this.takeRaw(dmg, by, true, sx); return 'block';
     }
     const armored = !!this.move && this.def.id === 'rayne' && this.moveKind !== 'air' && !o.heavy;
-    this.takeRaw(dmg, by); if (this.dead) return 'hit'; if (this.def.id === 'aria') this.core = 0; if (armored) this.gainCore(1);
+    this.takeRaw(dmg, by, false, sx); if (this.dead) return 'hit'; if (this.def.id === 'aria') this.core = 0; if (armored) this.gainCore(1);
     this.inv = 0.75; if (!armored) { this.hurtT = o.heavy ? 0.34 : 0.2; this.b.vx = -sign(sx - this.b.x) * (o.kb ?? (o.heavy ? 380 : 240)); this.b.vy = -170 * this.b.g; this.dodgeT = 0; }
     if (this.carrying) this.w.dropBattery(this); w.emit({ t: 'sfx', id: 'hurt' }); w.feel(o.heavy ? 'hurtHeavy' : 'hurt', this.b.x, this.cy); w.comboHurt(); return 'hit';
   }

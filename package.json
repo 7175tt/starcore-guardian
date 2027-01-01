@@ -13,6 +13,7 @@
     "test": "vitest run --exclude tests/playthrough.test.ts --exclude tests/analysis.test.ts --exclude tests/ngplus.test.ts",
     "test:play": "vitest run tests/playthrough.test.ts tests/ngplus.test.ts",
     "test:e2e": "node scripts/e2e.mjs",
+    "lab": "vite --open /tests/lab/index.html",
     "art": "tsx scripts/codex-art.ts",
     "package": "node scripts/package.mjs"
   },

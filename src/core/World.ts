@@ -11,7 +11,7 @@ import { Combo, type ComboEnd } from '../systems/combo';
 import { COMBO, FEEL, STOP_COOLDOWN, type FeelKind } from '../data/feedback';
 import { addItem, addXp, type Profile } from '../systems/profile';
 import { ENV, explain, type DeathInfo, type HurtBy, type HurtRec } from '../systems/death';
-import { Rng, clamp, overlap, segDist, sign } from '../utils/math';
+import { Rng, clamp, overlap, segDist, sign, type Rect } from '../utils/math';
 import { diffOf } from '../systems/ngplus';
 import { NG } from '../data/ngplus';
 import { AFFIXES } from '../data/items/affixes';
@@ -20,6 +20,11 @@ import { noInput, rectOf, type Field, type Beam, type Body, type Column, type Ga
 
 const CP_R = 60;
 export interface PropState { def: PropDef; x: number; y: number; hidden: boolean; t: number; cool: number; aim: number }
+/** 攻擊與受擊者重疊處最靠近攻擊來源的點：命中特效的位置。只供畫面使用，不影響判定 */
+export function contact(a: Rect | undefined, e: Rect, sx: number, sy: number) {
+  if (!a) return { x: clamp(sx, e.x, e.x + e.w), y: clamp(sy, e.y + e.h * 0.15, e.y + e.h * 0.85) };
+  const x0 = Math.max(a.x, e.x), x1 = Math.min(a.x + a.w, e.x + e.w), y0 = Math.max(a.y, e.y), y1 = Math.min(a.y + a.h, e.y + e.h), from = sx < e.x + e.w / 2; return { x: from ? x0 + (x1 - x0) * 0.3 : x1 - (x1 - x0) * 0.3, y: clamp(a.y + a.h / 2, y0 + (y1 - y0) * 0.2, y1 - (y1 - y0) * 0.2) };
+}
 export class World {
   time = 0; rng: Rng; tiles: Uint8Array; phase: 0 | 1 = 0; flipped = false; player: Player; enemies: Enemy[] = []; props: PropState[]; plats: MovingPlat[]; strikes: Strike[] = []; shots: Projectile[] = []; beams: Beam[] = []; columns: Column[] = []; fields: Field[] = []; /** 上一次有敵人開始進攻的時間 */ private lastAtk = -9; /** 玩家上次受擊的時間 */ private lastHurt = -9;
   pickups: Pickup[] = []; traps: Trap[] = []; events: GameEvent[] = []; modal: Modal | null = null; queue: Modal[] = []; flags: Set<string>; timed: Record<string, number> = {}; diff: DiffCfg; slots = new Set<Enemy>(); boss: Boss | null = null; arena: ArenaDef | null = null; wave = 0; waveT = 0;
@@ -64,9 +69,10 @@ export class World {
   /** 減速力場對玩家的速度倍率 */
   fieldK(b: Body) { return this.fields.some((f) => f.warn <= 0 && Math.hypot(b.x - f.x, b.y - 42 - f.y) < f.r) ? FIELD.slow : 1; }
   /** 自爆：玩家由攻擊判定處理，這裡處理被波及的敵人 */
-  blast(e: Enemy, r: number, dmg: number) { this.emit({ t: 'fx', id: 'ring', x: e.b.x, y: e.cy, r, c: '#ff9a4a' }); this.emit({ t: 'shake', a: 7 }); this.emit({ t: 'sfx', id: 'explode' }); for (const q of this.enemies) if (q !== e && !q.dead && Math.hypot(q.b.x - e.b.x, q.cy - e.cy) < r + q.b.w / 2) { const n = q.damage(dmg, { x: e.b.x, kb: 260, stun: 0.5, heavy: true }); if (n > 0) this.emit({ t: 'dmg', x: q.b.x, y: q.b.y - q.b.h * 0.75, n: Math.round(n), k: 'normal' }); } }
+  blast(e: Enemy, r: number, dmg: number) { this.emit({ t: 'fx', id: 'ring', x: e.b.x, y: e.cy, r, c: '#ff9a4a' }); this.emit({ t: 'shake', a: 7 }); this.emit({ t: 'sfx', id: 'explode' }); for (const q of this.enemies) if (q !== e && !q.dead && Math.hypot(q.b.x - e.b.x, q.cy - e.cy) < r + q.b.w / 2) { const n = q.damage(dmg, { x: e.b.x, kb: 260, stun: 0.5, heavy: true }); if (n > 0) this.emit({ t: 'dmg', x: q.b.x, y: q.b.y - q.b.h * 0.75, n: Math.round(n), k: 'normal', e: q.id }); } }
   releaseSlot(e: Enemy) { this.slots.delete(e); }
-  emit(e: GameEvent) { if (this.events.length < 400) this.events.push(e); }
+  /** at：發生時的模擬時間，供畫面精確對時 */
+  emit(e: GameEvent) { if (this.events.length < 400) { e.at = this.time; this.events.push(e); } }
   slowmo(t: number, k: number) { this.slowT = t; this.slowK = k; }
   /** 打擊停頓。冷卻期內只有更重的打擊能再次停頓 */
   hitstop(n: number) { if (n <= 0 || (this.stopCd > 0 && n <= this.stopLv)) return; this.stop = Math.max(this.stop, n); this.stopLv = n; this.stopCd = n * STOP_COOLDOWN; }
@@ -87,14 +93,14 @@ export class World {
   column(src: Enemy, x: number, w: number, warn: number, dmg: number, atk: AttackDef | null = src.cur) { const y = this.floorY(x, this.arena ? (this.arena.y - 2) * TILE : this.player.cy); this.columns.push({ id: this.nid++, x, y, w, warn, warn0: warn, life: 0.22, dmg, hit: false, src, atk }); }
   aimAssist(p: Player, v: number) { const e = this.aimTarget(p, 620); if (!e) return 0; const dx = Math.abs(e.b.x - p.b.x), dy = e.cy - p.cy; void v; return clamp(Math.atan2(dy, dx), -1.05, 1.05); }
   aimTarget(p: Player, r: number) { let best: Enemy | null = null, bs = 1e9; for (const e of this.enemies) { if (e.dead || e.state === 'intro' || (e.cloak > 0 && e.reveal <= 0)) continue; const dx = (e.b.x - p.b.x) * p.dir, dy = e.cy - p.cy; if (dx < -10 || dx > r || Math.abs(dy) > 90 + dx * 1.3) continue; const s = dx + Math.abs(dy) * 1.4; if (s < bs) { bs = s; best = e; } } return best; }
-  droneShot(p: Player, e: Enemy) { const x = p.b.x - p.dir * 40, y = p.cy - 60, a = Math.atan2(e.cy - y, e.b.x - x); this.shoot({ owner: 'p', src: p, kind: 'pulse', x, y, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, r: 8, dmg: p.d.atk * p.d.skill * 0.45, life: 0.8, kb: 40, stun: 0.08, heavy: false, pierce: false, homing: 0, skill: true, mv: 'drone' }); this.emit({ t: 'sfx', id: 'shot' }); }
+  droneShot(p: Player, e: Enemy) { const x = p.b.x - p.dir * 40, y = p.cy - 60, a = Math.atan2(e.cy - y, e.b.x - x); this.shoot({ owner: 'p', src: p, kind: 'pulse', x, y, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, r: 8, dmg: p.d.atk * p.d.skill * 0.45, life: 0.8, kb: 40, stun: 0.08, heavy: false, pierce: false, homing: 0, skill: true, mv: 'drone' }); this.emit({ t: 'sfx', id: 'drone', x }); this.emit({ t: 'fx', id: 'drone', x, y, r: a }); }
   dashStrike(p: Player) { const r = rectOf(p.b); for (const e of this.enemies) if (!e.dead && !p.dashHits.has(e) && overlap(r, rectOf(e.b))) { p.dashHits.add(e); this.hurtEnemy(e, p.d.atk * 0.9, { x: p.b.x, kb: 60, stun: 0.2, mv: 'dash', seq: p.seq }); } }
   thorns(p: Player) { for (const e of this.enemies) if (!e.dead && Math.hypot(e.b.x - p.b.x, e.cy - p.cy) < 170) this.hurtEnemy(e, p.d.atk * 0.8, { x: p.b.x, kb: 200, stun: 0.3 }); this.emit({ t: 'fx', id: 'ring', x: p.b.x, y: p.cy, r: 150, c: '#ffd08a' }); }
-  hurtEnemy(e: Enemy, dmg: number, o: { x: number; kb: number; stun: number; heavy?: boolean; emp?: boolean; skill?: boolean; mv?: string; seq?: number }) {
+  hurtEnemy(e: Enemy, dmg: number, o: { x: number; kb: number; stun: number; heavy?: boolean; emp?: boolean; skill?: boolean; mv?: string; seq?: number; /** 攻擊判定範圍，用來求接觸點 */ area?: Rect }) {
     const p = this.player; p.onHit(o.mv, o.seq, Math.abs(e.b.x - p.b.x)); const sure = o.seq !== undefined && o.seq === p.sureSeq && o.mv !== 'drone', crit = this.rng.next() < p.d.crit + (p.procs.critT > 0 ? AFFIXES.ambush.v : 0) || sure; let k = crit ? 1.75 : 1; k *= 1 + (e.def.mech ? p.d.mech : p.d.bio); if (p.d.fx.has('execute') && e.hp < e.maxHp * 0.3) k *= 1.4; if (p.procs.has('slayer') && (e.isBoss || e.def.kind === 'elite')) k *= 1 + AFFIXES.slayer.v;
-    const base: FeelKind = !o.mv || o.mv === 'drone' ? 'light' : o.mv === 'charged' ? 'charged' : o.heavy ? 'heavy' : o.skill ? 'skill' : 'normal'; const hard = crit && base !== 'light'; const n = e.damage(dmg * k, { ...o, kb: o.kb * FEEL[base].kb * (hard ? FEEL.crit.kb : 1), crit }); if (n <= 0) return 0; if (this.lab) { if (this.combo.n === 0) this.labStat = { dmg: 0, t: 0, best: this.labStat.best }; this.labStat.dmg += n; } if (p.echoT > 0) { const n2 = e.damage(dmg * 0.5, { x: o.x, kb: 0, stun: 0 }); if (n2 > 0) this.emit({ t: 'dmg', x: e.b.x + 24, y: e.cy - 20, n: Math.round(n2), echo: true }); }
-    const fk: FeelKind = e.lastBlock ? 'block' : base, f = FEEL[fk], c2 = hard && !e.lastBlock ? FEEL.crit : f; this.combat = 4; this.combo.hit(o.mv ?? 'other', o.seq ?? -1, fk, crit, e.lastWeak); this.emit({ t: 'dmg', k: fk, x: e.b.x, y: e.b.y - e.b.h * 0.75, n: Math.round(n), crit, weak: e.lastWeak, block: e.lastBlock, heavy: o.heavy }); this.emit({ t: 'hit', k: fk, crit: hard, id: e.id, dir: sign(e.b.x - o.x), x: clamp(o.x, e.b.x - e.b.w / 2, e.b.x + e.b.w / 2), y: e.cy, heavy: o.heavy, mech: e.def.mech, block: e.lastBlock, c: p.def.color });
-    this.emit({ t: 'sfx', id: c2 === f || f.sfx === 'hitHeavy' ? f.sfx : c2.sfx }); if (c2 !== f && f.sfx === 'hitHeavy') this.emit({ t: 'sfx', id: c2.sfx }); this.emit({ t: 'shake', a: Math.max(f.shake, c2.shake) }); if (base !== 'light') this.hitstop(Math.max(f.stop, c2.stop)); if (o.heavy && p.d.fx.has('lifesteal')) p.heal(p.d.hp * 0.02); return n;
+    const base: FeelKind = !o.mv || o.mv === 'drone' ? 'light' : o.mv === 'charged' ? 'charged' : o.heavy ? 'heavy' : o.skill ? 'skill' : 'normal'; const hard = crit && base !== 'light'; const n = e.damage(dmg * k, { ...o, kb: o.kb * FEEL[base].kb * (hard ? FEEL.crit.kb : 1), crit }); if (n <= 0) return 0; if (this.lab) { if (this.combo.n === 0) this.labStat = { dmg: 0, t: 0, best: this.labStat.best }; this.labStat.dmg += n; } if (p.echoT > 0) { const n2 = e.damage(dmg * 0.5, { x: o.x, kb: 0, stun: 0 }); if (n2 > 0) this.emit({ t: 'dmg', x: e.b.x + 24, y: e.cy - 20, n: Math.round(n2), echo: true, e: e.id }); }
+    const fk: FeelKind = e.lastBlock ? 'block' : base, f = FEEL[fk], c2 = hard && !e.lastBlock ? FEEL.crit : f; this.combat = 4; this.combo.hit(o.mv ?? 'other', o.seq ?? -1, fk, crit, e.lastWeak); this.emit({ t: 'dmg', k: fk, x: e.b.x, y: e.b.y - e.b.h * 0.75, n: Math.round(n), e: e.id, crit, weak: e.lastWeak, block: e.lastBlock, heavy: o.heavy }); const at = contact(o.area, rectOf(e.b), o.x, p.cy); this.emit({ t: 'hit', k: fk, crit: hard, id: e.id, kind: e.def.kind, mv: o.mv, seq: o.seq, weak: e.lastWeak, guard: e.state === 'guard' || (e as Boss).shieldUp, dir: sign(e.b.x - o.x), x: at.x, y: at.y, heavy: o.heavy, mech: e.def.mech, block: e.lastBlock, c: p.def.color });
+    const S = { x: e.b.x, kind: e.def.kind, mv: o.mv }; this.emit({ t: 'sfx', id: c2 === f || f.sfx === 'hitHeavy' ? f.sfx : c2.sfx, ...S }); if (c2 !== f && f.sfx === 'hitHeavy') this.emit({ t: 'sfx', id: c2.sfx, ...S }); this.emit({ t: 'shake', a: Math.max(f.shake, c2.shake) }); if (base !== 'light') this.hitstop(Math.max(f.stop, c2.stop)); if (o.heavy && p.d.fx.has('lifesteal')) p.heal(p.d.hp * 0.02); return n;
   }
   drop(x: number, y: number, kind: Pickup['kind'], n: number) { this.pickups.push({ id: this.nid++, kind, n, x, y, px: x, py: y, vx: (this.rng.next() - 0.5) * 260, vy: -260 - this.rng.next() * 160, t: 0 }); }
   onEnemyDeath(e: Enemy) {
@@ -195,7 +201,7 @@ export class World {
     // 交戰時間：附近有警戒中的敵人即計時，脫離 4 秒後歸零
     if (this.arena || this.enemies.some((e) => !e.dead && e.alerted && Math.abs(e.b.x - pl.x) < 900)) { this.fightT += dt; this.calm = 0; } else if (this.fightT > 0 && (this.calm += dt) > 4) this.fightT = 0;
     this.updStrikes(dt); this.updShots(dt); this.updBeams(dt); this.updProps(dt, inp); this.updPickups(dt); this.updArena(dt); this.updTriggers();
-    for (const t of this.traps) { t.life -= dt; if (t.life > 0) for (const e of this.enemies) if (!e.dead && !e.def.fly && Math.abs(e.b.x - t.x) < e.b.w / 2 + 20 && Math.abs(e.b.y - t.y) < 60) { t.life = 0; this.strike({ owner: 'p', src: { b: { x: t.x, y: t.y + 20, h: 120, g: 1 }, dir: 1, player: p }, ox: 0, oy: 0, w: 220, h: 130, both: true, life: 0.05, dmg: t.dmg, kb: 40, stun: 1.6, heavy: true, emp: true, skill: true, mv: 'trap' }); this.emit({ t: 'fx', id: 'ring', x: t.x, y: t.y - 30, r: 120, c: '#a5dcff' }); this.emit({ t: 'sfx', id: 'zap' }); break; } }
+    for (const t of this.traps) { t.life -= dt; if (t.life > 0) for (const e of this.enemies) if (!e.dead && !e.def.fly && Math.abs(e.b.x - t.x) < e.b.w / 2 + 20 && Math.abs(e.b.y - t.y) < 60) { t.life = 0; this.strike({ owner: 'p', src: { b: { x: t.x, y: t.y + 20, h: 120, g: 1 }, dir: 1, player: p }, ox: 0, oy: 0, w: 220, h: 130, both: true, life: 0.05, dmg: t.dmg, kb: 40, stun: 1.6, heavy: true, emp: true, skill: true, mv: 'trap' }); this.emit({ t: 'fx', id: 'trap', x: t.x, y: t.y }); this.emit({ t: 'sfx', id: 'zap' }); break; } }
     this.traps = this.traps.filter((t) => t.life > 0); this.enemies = this.enemies.filter((e) => !(e.dead && e.dieT > (e.isBoss ? 6 : 0.9)));
     for (const c of this.crumbled) { if (c.warn > 0) { c.warn -= dt; if (c.warn <= 0) for (const i of c.tiles) this.setTile(i % this.def.w, Math.floor(i / this.def.w), T.EMPTY); } else { c.t -= dt; if (c.t <= 0) for (const i of c.tiles) this.setTile(i % this.def.w, Math.floor(i / this.def.w), T.ONEWAY); } } this.crumbled = this.crumbled.filter((c) => c.t > 0);
     if (p.dead && this.deadT > 0 && (this.deadT -= DT) <= 0) this.modal = { type: 'dead' };
@@ -220,7 +226,7 @@ export class World {
     const p = this.player; for (const s of this.strikes) {
       if (s.life <= 0) continue; const b = s.src.b, dir = s.fixedDir ?? s.src.dir; const x = b.x + (s.both ? 0 : s.ox * dir), cy = b.y - b.h / 2 + s.oy; const r = { x: x - s.w / 2, y: cy - s.h / 2, w: s.w, h: s.h }; if (s.owner === 'e') r.y = b.y + s.oy - s.h; s.x = x; s.y = r.y + s.h / 2;
       if (s.owner === 'p') {
-        for (const e of this.enemies) if (!e.dead && !s.hits.has(e) && overlap(r, rectOf(e.b))) { s.hits.add(e); this.hurtEnemy(e, s.dmg, { x: b.x, kb: s.kb, stun: s.stun, heavy: s.heavy, emp: s.emp, skill: s.skill, mv: s.mv, seq: s.seq }); }
+        for (const e of this.enemies) if (!e.dead && !s.hits.has(e) && overlap(r, rectOf(e.b))) { s.hits.add(e); this.hurtEnemy(e, s.dmg, { x: b.x, kb: s.kb, stun: s.stun, heavy: s.heavy, emp: s.emp, skill: s.skill, mv: s.mv, seq: s.seq, area: r }); }
         if (s.emp && s.w > 300) this.empT = 3.5; this.breakTiles(r);
         for (const q of this.shots) if (q.owner === 'e' && !q.wave && s.heavy && overlap(r, { x: q.x - q.r, y: q.y - q.r, w: q.r * 2, h: q.r * 2 })) { q.life = 0; this.emit({ t: 'fx', id: 'spark', x: q.x, y: q.y }); }
       } else if (!p.dead && !s.hits.has(p) && !(s.src instanceof Enemy && s.src.dead) && overlap(r, rectOf(p.b))) { const res = p.hit(s.dmg, b.x, { heavy: s.heavy, kb: s.kb, src: s.src, by: this.by(s.src, s.atk) }); if (res !== 'miss') s.hits.add(p); }
@@ -237,10 +243,10 @@ export class World {
       s.px = s.x; s.py = s.y; s.life -= dt; if (s.life <= 0) continue;
       if (s.homing) { const t = s.owner === 'p' ? this.nearest(s.x, s.y, 620) : p.dead ? null : p; if (t) { const a = Math.atan2(t.cy - s.y, t.b.x - s.x), c = Math.atan2(s.vy, s.vx); let d = a - c; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const v = Math.hypot(s.vx, s.vy), n = c + clamp(d, -s.homing * dt, s.homing * dt); s.vx = Math.cos(n) * v; s.vy = Math.sin(n) * v; } }
       s.vy += s.grav * dt; s.x += s.vx * dt; s.y += s.vy * dt; const tx = Math.floor(s.x / TILE), ty = Math.floor(s.y / TILE);
-      if (this.solidAt(tx, ty)) { if (s.owner === 'p') this.breakTiles({ x: s.x - 6, y: s.y - 6, w: 12, h: 12 }); s.life = 0; this.emit({ t: 'fx', id: 'spark', x: s.x, y: s.y }); continue; }
+      if (this.solidAt(tx, ty)) { if (s.owner === 'p') this.breakTiles({ x: s.x - 6, y: s.y - 6, w: 12, h: 12 }); s.life = 0; this.emit({ t: 'fx', id: 'spark', x: s.x, y: s.y, wall: 1, kind: s.kind, owner: s.owner, r: Math.atan2(s.vy, s.vx) }); continue; }
       if (s.wave && !this.solidAt(tx, Math.floor((s.y + 40) / TILE))) { s.life = 0; continue; }
       const r = { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 };
-      if (s.owner === 'p') { for (const e of this.enemies) if (!e.dead && !s.hits.has(e) && overlap(r, rectOf(e.b))) { s.hits.add(e); const close = p.def.id === 'kairo' && Math.abs(e.b.x - p.b.x) < 90 ? 0.75 : 1; this.hurtEnemy(e, s.dmg * close, { x: s.x - sign(s.vx) * 20, kb: s.kb, stun: s.stun, heavy: s.heavy, emp: s.emp, skill: s.skill, mv: s.mv, seq: s.seq }); if (!s.pierce) { s.life = 0; break; } } }
+      if (s.owner === 'p') { for (const e of this.enemies) if (!e.dead && !s.hits.has(e) && overlap(r, rectOf(e.b))) { s.hits.add(e); const close = p.def.id === 'kairo' && Math.abs(e.b.x - p.b.x) < 90 ? 0.75 : 1; this.hurtEnemy(e, s.dmg * close, { x: s.x - sign(s.vx) * 20, kb: s.kb, stun: s.stun, heavy: s.heavy, emp: s.emp, skill: s.skill, mv: s.mv, seq: s.seq, area: r }); if (!s.pierce) { s.life = 0; break; } } }
       else if (!p.dead && !s.hits.has(p) && overlap(r, rectOf(p.b))) { const res = p.hit(s.dmg, s.x - s.vx * 0.05, { kb: s.kb, by: this.by(s.src, s.atk), src: s.wave ? null : { parried: () => { this.shoot({ ...s, owner: 'p', src: p, vx: -s.vx * 1.4, vy: -s.vy * 1.4, life: 1.5, hits: new Set(), dmg: p.d.atk * 1.2, homing: 6, grav: 0 }); } } }); if (res !== 'miss') s.hits.add(p); if (res === 'hit' || res === 'block' || res === 'parry') { if (!s.pierce) s.life = 0; } }
     }
     this.shots = this.shots.filter((s) => s.life > 0);

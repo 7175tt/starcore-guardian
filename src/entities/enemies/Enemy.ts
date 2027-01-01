@@ -126,7 +126,7 @@ export class Enemy {
   cancel() { if (this.ad.beam) this.ad.beam.life = this.ad.beam.warn = 0; this.release(); this.cur = null; this.go('approach'); this.gapT = 0.5; }
   protected release() { this.w.releaseSlot(this); }
   protected execute(tgt: { x: number; y: number }) {
-    const a = this.cur!, w = this.w, b = this.b, dmg = this.atk * a.m; this.go('attack', a.active); this.ad.next = 0; this.ad.n = 0; w.emit({ t: 'atk', e: this.id, kind: a.type, heavy: a.heavy, x: b.x, y: this.cy });
+    const a = this.cur!, w = this.w, b = this.b, dmg = this.atk * a.m; this.go('attack', a.active); this.ad.next = 0; this.ad.n = 0; w.emit({ t: 'atk', e: this.id, kind: a.type, atk: a.id, heavy: a.heavy, x: b.x, y: this.cy, dir: this.dir });
     if (!['charge', 'dive', 'leap', 'combo'].includes(a.type)) this.dir = sign(tgt.x - b.x) as 1 | -1;
     switch (a.type) {
       case 'melee': this.swing(a, dmg, a.active); break;
@@ -145,7 +145,7 @@ export class Enemy {
       default: break;
     }
   }
-  private swing(a: AttackDef, dmg: number, life: number) { this.w.strike({ owner: 'e', src: this, ox: this.b.w / 2 + a.w! / 2 - 24, oy: 0, w: a.w!, h: a.h!, both: false, life, dmg, kb: a.heavy ? 420 : 260, stun: 0, heavy: !!a.heavy, emp: false, fixedDir: this.dir }); this.w.emit({ t: 'eswing', x: this.b.x + this.dir * this.b.w * 0.6, y: this.cy, dir: this.dir, w: a.w!, h: a.h!, c: this.def.color }); }
+  private swing(a: AttackDef, dmg: number, life: number) { this.w.strike({ owner: 'e', src: this, ox: this.b.w / 2 + a.w! / 2 - 24, oy: 0, w: a.w!, h: a.h!, both: false, life, dmg, kb: a.heavy ? 420 : 260, stun: 0, heavy: !!a.heavy, emp: false, fixedDir: this.dir }); this.w.emit({ t: 'eswing', x: this.b.x + this.dir * this.b.w * 0.6, y: this.cy, dir: this.dir, w: a.w!, h: a.h!, c: this.def.color, e: this.id, heavy: !!a.heavy, n: this.ad.n ?? 0, atk: a.id }); }
   private bodyStrike(dmg: number, life: number, heavy: boolean) { return this.w.strike({ owner: 'e', src: this, ox: 0, oy: 0, w: this.b.w * 0.92, h: this.b.h * 0.9, both: true, life, dmg, kb: 340, stun: 0, heavy, emp: false }); }
   protected active(dt: number, tgt: { x: number; y: number }) {
     const a = this.cur!, w = this.w, b = this.b, dmg = this.atk * a.m, el = a.active - this.t;
