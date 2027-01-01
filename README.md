@@ -3,7 +3,7 @@
 2D 橫向科幻動作冒險＋解謎遊戲。突擊艇墜毀後，四名守護者中只有你醒來——獨自深入宇宙堡壘，奪回永恆星核。
 
 > **狀態：0.9.0-rc.1（候選版，尚非正式版）**
-> 程式、關卡、劇情、介面與音訊可由主選單完整玩到結局；**正式美術 414／414 全部完成並通過驗收**。標為 1.0 前尚待真人試玩與實機測試。
+> 程式、關卡、劇情、介面與音訊可由主選單完整玩到結局；**第一階段正式美術 414／414 完成並通過驗收**，第二階段 185 項待產製。標為 1.0 前尚待真人試玩與實機測試。
 
 ![主選單](docs/screenshots/title.webp)
 ![第一關](docs/screenshots/level1.webp)
@@ -62,7 +62,7 @@ npm run package       # 打包到 release/
 
 ## 美術協作流程
 
-`src/art/catalog.ts` 定義全部 414 項資源。安裝並登入 [Codex CLI](https://github.com/openai/codex) 後：
+`src/art/catalog.ts` 與 `catalogVfx.ts` 定義全部 599 項資源。安裝並登入 [Codex CLI](https://github.com/openai/codex) 後：
 
 ```bash
 codex login

@@ -2,9 +2,22 @@
 
 ## 一句話現況
 
-遊戲可由主選單完整玩到結局，測試通過；品質提升 P0～P5 的程式部分已完成（見 `DEVELOPMENT_PLAN.md`）。正式美術 414／414 已完成；標為 1.0.0 前尚待真人試玩與實機測試。
+遊戲可由主選單完整玩到結局，測試通過。第一階段美術 414／414 完成；商業品質提升工程的程式部分已完成，**第二階段美術 185 項待 Codex 產製**（目前以即時特效備援，備援不等於正式美術）。標為 1.0.0 前尚待真人試玩與實機測試。
 
-## 新增或重畫美術（目錄內 414 張已全部完成）
+## 產製第二階段美術（群組 11–18）
+
+```bash
+git pull && npm install
+npm run art -- gen --only "scene_(op5|end2)_"   # 三名角色的 6 張劇情圖
+npm run art -- gen --pri P0                     # 其餘最優先
+npm run art -- gen --group 11                   # 之後逐組 11–18
+npm run art -- status
+git add -A && git commit -m "第二階段美術" && git push
+```
+
+放入圖檔即自動採用，不必改程式。清單與規格見 `docs/CODEX_ART_REQUESTS.md`；用 `npm run lab` 驗收。
+
+## 重畫既有美術
 
 在已安裝並登入 Codex CLI 的電腦上：
 
@@ -28,6 +41,9 @@ npm run art -- accept 'nova_.*'
 |---|---|
 | `src/art/catalog.ts` | 美術資源唯一來源 |
 | `scripts/codex-art.ts` | 產圖、後製、驗收 |
+| `src/art/catalogVfx.ts` | 第二階段目錄 |
+| `src/vfx/`、`src/data/vfx/` | 特效系統與各角色、敵人、守衛的演出資料 |
+| `tests/lab/` | 演練場、連續影格、效能量測 |
 | `src/core/World.ts` | 遊戲核心 |
 | `tests/bot.ts` | 只用玩家輸入的測試機器人 |
 | `scripts/e2e.mjs` | 瀏覽器測試 |
