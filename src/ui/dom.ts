@@ -1,10 +1,17 @@
 import { audio } from '../audio/AudioManager';
+import { BY_KEY } from '../art/catalog';
+import { artUrl } from '../art/registry';
 type Child = Node | string | null | undefined | false;
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, any> = {}, ...kids: (Child | Child[])[]): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === undefined || v === null || v === false) continue; if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2).toLowerCase(), v); else if (k in e && !k.startsWith('aria')) (e as any)[k] = v; else e.setAttribute(k, v === true ? '' : String(v)); }
   for (const c of kids.flat()) if (c) e.append(c); return e;
 }
 export const btn = (label: Child | Child[], fn: () => void, o: Record<string, any> = {}) => h('button', { type: 'button', ...o, class: 'btn ' + (o.class ?? ''), onClick: () => { if (o.sfx !== 'none') audio.sfx(o.sfx ?? 'confirm'); fn(); } }, label);
+/** 道具與貨幣圖示：正式圖未到位前以單字標籤呈現，不使用 Emoji */
+const ITEM = { heal: ['療', '生命恢復裝置'], cell: ['能', '能量恢復裝置'], shield: ['盾', '緊急護盾'], crystal: ['晶', '能源晶石'], part: ['材', '科技材料'] } as const; export type ItemKey = keyof typeof ITEM;
+export const itemIcon = (k: ItemKey) => { const a = BY_KEY.get('ui_it_' + k), u = a && artUrl(a); return u ? h('img', { class: 'itg', src: u, alt: ITEM[k][1], draggable: false }) : h('i', { class: 'itg g-' + k, title: ITEM[k][1], 'aria-label': ITEM[k][1] }, ITEM[k][0]); };
+/** 費用或持有數：圖示＋數字 */
+export const costEl = (c: { crystals: number; parts: number }) => h('span', { class: 'cost' }, itemIcon('crystal'), String(c.crystals), itemIcon('part'), String(c.parts));
 export const clear = (e: Element) => { while (e.firstChild) e.firstChild.remove(); };
 const vis = (e: HTMLElement) => e.offsetParent !== null && !(e as HTMLButtonElement).disabled;
 /** 方向鍵空間導覽：在最上層視窗的可聚焦元件間移動 */

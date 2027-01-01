@@ -56,7 +56,7 @@ npm run art -- gen --pri P0          # 或先畫所有最優先項目
 
 <!-- 第二階段開始 -->
 
-由 `npm run art -- manifest` 自目錄產生，請勿手改。共 180 項，已有圖檔 0 項，pending 180 項。
+由 `npm run art -- manifest` 自目錄產生，請勿手改。共 185 項，已有圖檔 0 項，pending 185 項。
 
 ### 11. 特效：共用
 
@@ -77,7 +77,7 @@ npm run art -- gen --pri P0          # 或先畫所有最優先項目
 | `fx_energy_fragments` | 能量碎片粒子組 | `assets/vfx/common/energy_fragments.png` | 64×64 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 粒子：能量碎片 | 無 | 8 種不同形狀的白色半透明能量碎片，可染色 | 各格為獨立變體 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/VfxRenderer.ts` | pending |
 | `fx_metal_debris` | 金屬碎片粒子組 | `assets/vfx/common/metal_debris.png` | 64×64 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 粒子：裝甲碎片 | 無 | 8 種不同形狀的深灰裝甲碎片，邊緣有高光 | 各格為獨立變體 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/VfxRenderer.ts` | pending |
 | `fx_dust_land` | 落地揚塵 | `assets/vfx/common/dust_land.png` | 256×128 | 6 | 24 | 否 | 是 | 朝右 | 0.5,0.88 | 共用 | 落地、重擊落點 | 無 | 灰褐色塵土貼地向左右兩側捲開，中央較低 | 由中央往兩側推開並變淡 | P1 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/aria.ts`、`src/data/vfx/bosses.ts`、`src/data/vfx/enemies.ts`、`src/data/vfx/rayne.ts`、`src/vfx/BossEffects.ts` | pending |
-| `fx_dust_run` | 奔跑揚塵 | `assets/vfx/common/dust_run.png` | 96×64 | 5 | 24 | 否 | 是 | 朝右 | 0.5,0.88 | 共用 | 奔跑腳步 | 無 | 小團灰塵，往左後方飄 | 小團揚起後散開 | P2 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_dust_run` | 奔跑揚塵 | `assets/vfx/common/dust_run.png` | 96×64 | 5 | 24 | 否 | 是 | 朝右 | 0.5,0.88 | 共用 | 奔跑腳步 | 無 | 小團灰塵，往左後方飄 | 小團揚起後散開 | P2 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/scenes/GameScene.ts` | pending |
 | `fx_smoke` | 煙霧 | `assets/vfx/common/smoke.png` | 128×128 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 粒子：煙霧、槍口餘煙 | 無 | 中灰色柔軟煙團，邊緣細碎，可染色 | 膨脹、翻捲、變稀薄 | P1 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/vfx/VfxRenderer.ts` | pending |
 | `fx_explosion_small` | 小型爆炸 | `assets/vfx/common/explosion_small.png` | 256×256 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 一般敵人擊破 | 無 | 緊湊的橙白火球與黑煙、少量碎片 | 第 2 格火球最亮，之後轉為黑煙 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/vfx/ImpactEffects.ts` | pending |
 | `fx_explosion_large` | 大型爆炸 | `assets/vfx/common/explosion_large.png` | 512×512 | 10（每列 4） | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 大型敵人、守衛瓦解 | 無 | 多團火球疊加、濃煙與裝甲碎片，輪廓不規則 | 連續二次引爆，第 3 格最亮 | P1 | 透明、不越格、第 3 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`、`src/vfx/ImpactEffects.ts` | pending |
@@ -146,7 +146,7 @@ npm run art -- gen --pri P0          # 或先畫所有最優先項目
 | `fx_nova_muzzle` | 脈衝槍口 | `assets/vfx/nova/nova_muzzle.png` | 192×128 | 5 | 24 | 否 | 是 | 朝右 | 0.08,0.5 | nova | 普攻、重攻擊 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 方格與節點組成的薄荷綠脈衝，由左緣向右展開。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 第 1 格最亮 | P0 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/data/vfx/nova.ts` | pending |
 | `fx_nova_pulse_trail` | 脈衝尾跡 | `assets/vfx/nova/nova_pulse_trail.png` | 128×64 | 4 | 24 | 是 | 是 | 朝右 | 0.9,0.5 | nova | 脈衝彈尾跡 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 一串變小的方形訊號節點，朝右。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 節點明滅 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/VfxRenderer.ts` | pending |
 | `fx_nova_charge` | 電路充能 | `assets/vfx/nova/nova_charge.png` | 192×192 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | nova | 蓄力、技能前搖 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 電路線由外向內接通，中心節點變亮。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 逐段接通 | P1 | 透明、不越格、第 7 格最亮、縮小仍可辨識 | `src/data/vfx/nova.ts` | pending |
-| `fx_nova_orb` | 蓄力脈衝球 | `assets/vfx/nova/nova_orb.png` | 192×192 | 6 | 16 | 是 | 是 | 朝右 | 0.5,0.5 | nova | 蓄力攻擊的投射物 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 由旋轉方格殼包裹的綠色能量球。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 外殼旋轉 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | 未接入 | pending |
+| `fx_nova_orb` | 蓄力脈衝球 | `assets/vfx/nova/nova_orb.png` | 192×192 | 6 | 16 | 是 | 是 | 朝右 | 0.5,0.5 | nova | 蓄力攻擊的投射物 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 由旋轉方格殼包裹的綠色能量球。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 外殼旋轉 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/scenes/GameScene.ts` | pending |
 | `fx_nova_wave` | 脈衝波 | `assets/vfx/nova/nova_wave.png` | 384×384 | 7（每列 5） | 24 | 否 | 是 | 朝右 | 0.3,0.5 | nova | 技能一 脈衝射擊 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 朝右推進的厚實分段弧形波，帶方格碎裂邊緣。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 第 2 格最亮，向右推進變寬 | P0 | 透明、不越格、第 2 格最亮、縮小仍可辨識 | `src/data/vfx/nova.ts` | pending |
 | `fx_nova_drone_deploy` | 無人機展開 | `assets/vfx/nova/nova_drone_deploy.png` | 192×192 | 8 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | nova | 技能二 維修無人機 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 綠色線框由點展開成機體輪廓。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 線框逐步組成 | P1 | 透明、不越格、第 4 格最亮、縮小仍可辨識 | `src/data/vfx/nova.ts` | pending |
 | `fx_nova_drone_fire` | 無人機射擊 | `assets/vfx/nova/nova_drone_fire.png` | 96×64 | 4 | 24 | 否 | 是 | 朝右 | 0.08,0.5 | nova | 無人機攻擊 | `assets/characters/nova/portrait.png`、`assets/characters/nova/attack1.png` | 小型綠色方形火光，朝右。色彩與材質：諾瓦的薄荷綠與青白；數位訊號感，由方格、節點、細電路線與分段弧構成，不要有機火焰 | 第 1 格最亮 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/CharacterEffects.ts` | pending |
@@ -232,13 +232,13 @@ npm run art -- gen --pri P0          # 或先畫所有最優先項目
 
 | ID | 名稱 | 路徑 | 單格 | 格數 | fps | 循環 | 透明 | 朝向 | 原點 | 角色／對象 | 使用招式或場合 | 參考素材 | 色彩與材質 | 動態 | 優先 | 驗收標準 | 程式使用位置 | 狀態 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `fx_env_fire` | 場景餘火 | `assets/vfx/env/env_fire.png` | 128×192 | 8 | 12 | 是 | 是 | 朝右 | 0.5,0.88 | landing,armory | 第 1、5 關場景火焰 | 無 | 貼地燃燒的小型火焰與火星 | 火焰搖曳循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts` | pending |
-| `fx_env_steam` | 管線蒸氣 | `assets/vfx/env/env_steam.png` | 128×256 | 8 | 12 | 是 | 是 | 朝右 | 0.5,0.88 | corridor,armory | 第 2、5 關 | 無 | 由下往上噴出的白灰蒸氣 | 噴發循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts`（依發射器種類組出鍵值） | pending |
-| `fx_env_cable` | 斷裂電纜 | `assets/vfx/env/env_cable.png` | 128×128 | 6 | 14 | 是 | 是 | 朝右 | 0.5,0.88 | corridor,reactor,sanctum | 第 2、4、8 關 | 無 | 垂落電纜末端的藍白短路火花 | 不規則閃爍 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts`（依發射器種類組出鍵值） | pending |
-| `fx_env_spore` | 孢子群 | `assets/vfx/env/env_spore.png` | 192×192 | 8 | 8 | 是 | 是 | 朝右 | 0.5,0.88 | biolab | 第 3 關 | 無 | 紫綠色發光孢子自地面菌傘升起 | 飄升循環 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts`（依發射器種類組出鍵值） | pending |
-| `fx_env_mist` | 低溫霧 | `assets/vfx/env/env_mist.png` | 256×128 | 8 | 6 | 是 | 是 | 朝右 | 0.5,0.88 | biolab,reactor | 第 3、4 關 | 無 | 貼地流動的淡藍薄霧 | 緩慢流動 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts`（依發射器種類組出鍵值） | pending |
-| `fx_env_weld` | 焊接火花 | `assets/vfx/env/env_weld.png` | 192×192 | 6 | 14 | 是 | 是 | 朝右 | 0.5,0.88 | armory | 第 5 關 | 無 | 工業焊接的黃白火花噴泉 | 噴濺循環 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts`（依發射器種類組出鍵值） | pending |
-| `fx_env_glyph` | 漂浮銘文 | `assets/vfx/env/env_glyph.png` | 128×192 | 8 | 8 | 是 | 是 | 朝右 | 0.5,0.88 | dimension,temple | 第 6、7 關 | 無 | 金色自創幾何符號緩慢上升（不可為真實文字） | 上升明滅 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts`（依發射器種類組出鍵值） | pending |
+| `fx_env_fire` | 場景餘火 | `assets/vfx/env/env_fire.png` | 128×192 | 8 | 12 | 是 | 是 | 朝右 | 0.5,0.88 | landing,armory | 第 1、5 關場景火焰 | 無 | 貼地燃燒的小型火焰與火星 | 火焰搖曳循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/BossEffects.ts`、`src/vfx/EnvironmentEffects.ts` | pending |
+| `fx_env_steam` | 管線蒸氣 | `assets/vfx/env/env_steam.png` | 128×256 | 8 | 12 | 是 | 是 | 朝右 | 0.5,0.88 | corridor,armory | 第 2、5 關 | 無 | 由下往上噴出的白灰蒸氣 | 噴發循環 | P1 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts` | pending |
+| `fx_env_cable` | 斷裂電纜 | `assets/vfx/env/env_cable.png` | 128×128 | 6 | 14 | 是 | 是 | 朝右 | 0.5,0.88 | corridor,reactor,sanctum | 第 2、4、8 關 | 無 | 垂落電纜末端的藍白短路火花 | 不規則閃爍 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts` | pending |
+| `fx_env_spore` | 孢子群 | `assets/vfx/env/env_spore.png` | 192×192 | 8 | 8 | 是 | 是 | 朝右 | 0.5,0.88 | biolab | 第 3 關 | 無 | 紫綠色發光孢子自地面菌傘升起 | 飄升循環 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts` | pending |
+| `fx_env_mist` | 低溫霧 | `assets/vfx/env/env_mist.png` | 256×128 | 8 | 6 | 是 | 是 | 朝右 | 0.5,0.88 | biolab,reactor | 第 3、4 關 | 無 | 貼地流動的淡藍薄霧 | 緩慢流動 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts` | pending |
+| `fx_env_weld` | 焊接火花 | `assets/vfx/env/env_weld.png` | 192×192 | 6 | 14 | 是 | 是 | 朝右 | 0.5,0.88 | armory | 第 5 關 | 無 | 工業焊接的黃白火花噴泉 | 噴濺循環 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts` | pending |
+| `fx_env_glyph` | 漂浮銘文 | `assets/vfx/env/env_glyph.png` | 128×192 | 8 | 8 | 是 | 是 | 朝右 | 0.5,0.88 | dimension,temple | 第 6、7 關 | 無 | 金色自創幾何符號緩慢上升（不可為真實文字） | 上升明滅 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/vfx/EnvironmentEffects.ts` | pending |
 | `fx_contact_shadow` | 接地陰影 | `assets/vfx/env/contact_shadow.png` | 256×64 | 1 | 24 | 否 | 是 | 朝右 | 0.5,0.5 | 共用 | 角色與敵人腳下 | 無 | 純黑柔邊橢圓陰影，中央較深、邊緣完全透明 | 靜止 | P2 | 透明、不越格、第 1 格最亮、縮小仍可辨識 | `src/scenes/GameScene.ts` | pending |
 | `scene_op5_aria` | 劇情插圖 墜落甦醒（艾莉亞） | `assets/cutscenes/op5_aria.png` | 1920×1080 | 1 | — | 否 | 否 | — | — | 共用 | 過場動畫：選用艾莉亞時的開場第五幕 | `assets/characters/aria/portrait.png` | 墜毀現場的殘骸與餘火中，只有艾莉亞一人醒來，撐起身體望向巨大堡壘；畫面中不得出現其他隊員。人物：銀白高馬尾、黑紫輕裝甲、洋紅雙短刃的女特務 | 靜態 | P0 | 人物與立繪一致、畫面與文字相符、無文字 | `src/data/dialogue/index.ts`、`src/ui/App.ts` | pending |
 | `scene_end2_aria` | 劇情插圖 星核共鳴（艾莉亞） | `assets/ending/end2_aria.png` | 1920×1080 | 1 | — | 否 | 否 | — | — | 共用 | 結局：選用艾莉亞時的第二幕 | `assets/characters/aria/portrait.png` | 最終神殿中央，艾莉亞向懸浮的發光星核伸出手，武器與裝甲能量線同時共鳴發亮；畫面中只有這一人。人物：銀白高馬尾、黑紫輕裝甲、洋紅雙短刃的女特務 | 靜態 | P0 | 人物與立繪一致、畫面與文字相符、無文字 | `src/data/dialogue/index.ts`、`src/ui/App.ts` | pending |
@@ -277,5 +277,10 @@ npm run art -- gen --pri P0          # 或先畫所有最優先項目
 | `ui_pin_beacon` | 地圖圖示・訊標 | `assets/ui/pin_beacon.png` | 64×64 | 1 | — | 否 | 是 | — | — | 共用 | 小地圖與全地圖 | 無 | 單色白的扁平圖示，發射訊號的天線，線條粗、縮到 16 像素仍可辨識，由程式染色 | 靜態 | P2 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
 | `ui_pin_secret` | 地圖圖示・隱藏 | `assets/ui/pin_secret.png` | 64×64 | 1 | — | 否 | 是 | — | — | 共用 | 小地圖與全地圖 | 無 | 單色白的扁平圖示，破開的牆與光，線條粗、縮到 16 像素仍可辨識，由程式染色 | 靜態 | P2 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
 | `ui_pin_player` | 地圖圖示・玩家 | `assets/ui/pin_player.png` | 64×64 | 1 | — | 否 | 是 | — | — | 共用 | 小地圖與全地圖 | 無 | 單色白的扁平圖示，朝右的箭形標記，線條粗、縮到 16 像素仍可辨識，由程式染色 | 靜態 | P2 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+| `ui_it_heal` | 道具圖示・生命恢復裝置 | `assets/ui/it_heal.png` | 96×96 | 1 | — | 否 | 是 | — | — | 共用 | HUD 道具列、背包與強化費用（ui/dom.ts 的 item） | 無 | 寫實硬表面科幻小物件：軍用針劑與十字，正面微俯視，輪廓粗、縮到 20 像素仍可辨識，低彩度金屬加單一能量色，不含文字與外框 | 靜態 | P1 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+| `ui_it_cell` | 道具圖示・能量恢復裝置 | `assets/ui/it_cell.png` | 96×96 | 1 | — | 否 | 是 | — | — | 共用 | HUD 道具列、背包與強化費用（ui/dom.ts 的 item） | 無 | 寫實硬表面科幻小物件：圓柱能量電池，正面微俯視，輪廓粗、縮到 20 像素仍可辨識，低彩度金屬加單一能量色，不含文字與外框 | 靜態 | P1 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+| `ui_it_shield` | 道具圖示・緊急護盾 | `assets/ui/it_shield.png` | 96×96 | 1 | — | 否 | 是 | — | — | 共用 | HUD 道具列、背包與強化費用（ui/dom.ts 的 item） | 無 | 寫實硬表面科幻小物件：六角護盾發生器，正面微俯視，輪廓粗、縮到 20 像素仍可辨識，低彩度金屬加單一能量色，不含文字與外框 | 靜態 | P1 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+| `ui_it_crystal` | 道具圖示・能源晶石 | `assets/ui/it_crystal.png` | 96×96 | 1 | — | 否 | 是 | — | — | 共用 | HUD 道具列、背包與強化費用（ui/dom.ts 的 item） | 無 | 寫實硬表面科幻小物件：單顆切面晶體，正面微俯視，輪廓粗、縮到 20 像素仍可辨識，低彩度金屬加單一能量色，不含文字與外框 | 靜態 | P1 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
+| `ui_it_part` | 道具圖示・科技材料 | `assets/ui/it_part.png` | 96×96 | 1 | — | 否 | 是 | — | — | 共用 | HUD 道具列、背包與強化費用（ui/dom.ts 的 item） | 無 | 寫實硬表面科幻小物件：精密齒輪與電路片，正面微俯視，輪廓粗、縮到 20 像素仍可辨識，低彩度金屬加單一能量色，不含文字與外框 | 靜態 | P1 | 與既有風格一致、縮小仍可辨識 | `src/ui/map.ts` | pending |
 
 <!-- 第二階段結束 -->

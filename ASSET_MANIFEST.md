@@ -2,7 +2,7 @@
 
 由 `npm run art -- manifest` 自 `src/art/catalog.ts` 與 `docs/art/codex-log.jsonl` 產生，請勿手動編輯。
 
-**總數 594｜已有正式圖檔 414｜驗收完成 414｜未製作 180**
+**總數 599｜已有正式圖檔 414｜驗收完成 414｜未製作 185**
 
 > ⚠ 正式交付阻礙：pending 的資源在遊戲中以程式備援或沿用既有圖，不屬於正式美術。
 
@@ -637,7 +637,7 @@
 | fx_omega_phase | 最終守護者奧米伽・階段轉換 | vfx | 最終守護者奧米伽階段轉換 | assets/vfx/bosses/omega_phase.png | 512×512×10 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 | fx_omega_death | 最終守護者奧米伽・瓦解 | vfx | 最終守護者奧米伽死亡演出 | assets/vfx/bosses/omega_death.png | 512×512×12 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 
-## 18. 場景、劇情與介面補充（第二階段）（0/45）
+## 18. 場景、劇情與介面補充（第二階段）（0/50）
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -686,3 +686,8 @@
 | ui_pin_beacon | 地圖圖示・訊標 | image | 小地圖與全地圖 | assets/ui/pin_beacon.png | 64×64 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 | ui_pin_secret | 地圖圖示・隱藏 | image | 小地圖與全地圖 | assets/ui/pin_secret.png | 64×64 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
 | ui_pin_player | 地圖圖示・玩家 | image | 小地圖與全地圖 | assets/ui/pin_player.png | 64×64 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_it_heal | 道具圖示・生命恢復裝置 | image | HUD 道具列、背包與強化費用（ui/dom.ts 的 item） | assets/ui/it_heal.png | 96×96 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_it_cell | 道具圖示・能量恢復裝置 | image | HUD 道具列、背包與強化費用（ui/dom.ts 的 item） | assets/ui/it_cell.png | 96×96 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_it_shield | 道具圖示・緊急護盾 | image | HUD 道具列、背包與強化費用（ui/dom.ts 的 item） | assets/ui/it_shield.png | 96×96 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_it_crystal | 道具圖示・能源晶石 | image | HUD 道具列、背包與強化費用（ui/dom.ts 的 item） | assets/ui/it_crystal.png | 96×96 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
+| ui_it_part | 道具圖示・科技材料 | image | HUD 道具列、背包與強化費用（ui/dom.ts 的 item） | assets/ui/it_part.png | 96×96 | PNG | pending（使用備援） | 無 | 未通過 | 否（佔位） | 待 Codex 產圖 |
