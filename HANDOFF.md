@@ -15,7 +15,7 @@ git checkout claude/funny-mendel-59d01l
 npm install
 npm run art -- status
 npm run art -- recut                      # 先用 art-raw 原始圖重切 26 張，不耗額度；看過再 accept
-npm run art -- gen --group 9             # 續畫奧米伽，可中斷續跑；順序見 docs/CODEX_ART_REQUESTS.md
+npm run art -- gen --group 3             # 重畫諾瓦 land、charge
 npm run dev                              # 看實際效果
 npm run art -- accept 'nova_.*'
 ```
