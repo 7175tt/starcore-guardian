@@ -5,9 +5,9 @@ import { clamp, lerp } from '../utils/math';
 export interface CamOpt { zoom: keyof typeof CAM.view; /** 動態鏡頭：關閉時不做推拉、偷看與事件引導 */ motion: boolean }
 /** 只讀取世界狀態的攝影機。輸出畫面中心與可見高度，不影響模擬 */
 export class CameraRig {
-  x = 0; y = 0; h = 720; private lead = 0; private anchor = 0; private peekT = 0; private peek = 0; private bossT = 0; private ev: { x: number; y: number; t: number; px: number } | null = null;
+  x = 0; y = 0; h = 720; private lead = 0; /** 預讀方向：短暫回身不立刻甩鏡頭 */ private face: 1 | -1 = 1; private turnT = 0; private anchor = 0; private peekT = 0; private peek = 0; private bossT = 0; private ev: { x: number; y: number; t: number; px: number } | null = null;
   base(aspect: number, o: CamOpt) { return Math.min(CAM.max, Math.max(CAM.view[o.zoom], CAM.minWidth / aspect)); }
-  reset(w: World, aspect: number, o: CamOpt, intro = false) { const p = w.player; this.h = this.base(aspect, o) * (intro && o.motion ? CAM.intro : 1); this.lead = p.dir * CAM.face; this.anchor = p.b.y; this.peek = this.peekT = this.bossT = 0; this.ev = null; this.x = p.b.x + this.lead; this.y = p.b.y - this.h * CAM.foot; this.bound(w, aspect); }
+  reset(w: World, aspect: number, o: CamOpt, intro = false) { const p = w.player; this.h = this.base(aspect, o) * (intro && o.motion ? CAM.intro : 1); this.face = p.dir; this.turnT = 0; this.lead = p.dir * CAM.face; this.anchor = p.b.y; this.peek = this.peekT = this.bossT = 0; this.ev = null; this.x = p.b.x + this.lead; this.y = p.b.y - this.h * CAM.foot; this.bound(w, aspect); }
   /** 登場、換階段與擊敗時注視魔王 */
   watchBoss(t: number) { this.bossT = t; this.ev = null; }
   /** 引導玩家看見剛發生變化的地方；已在畫面內、太遠或附近有敵人時略過 */
@@ -18,7 +18,7 @@ export class CameraRig {
   update(w: World, dt: number, aspect: number, o: CamOpt) {
     const p = w.player, b = p.b, base = this.base(aspect, o), boss = w.boss && !w.boss.dead ? w.boss : null, frozen = !!w.modal; let h = base;
     // 水平預讀
-    const lead = o.motion ? p.dir * CAM.face + clamp(b.vx * CAM.lead, -CAM.leadMax, CAM.leadMax) : p.dir * CAM.face * 0.6; this.lead = lerp(this.lead, lead, 1 - Math.exp(-dt * CAM.leadRate)); let tx = b.x + this.lead;
+    if (p.dir === this.face) this.turnT = 0; else if ((this.turnT += dt) > CAM.turnDelay || b.vx * p.dir > p.d.speed * 0.9) { this.face = p.dir; this.turnT = 0; } const lead = o.motion ? this.face * CAM.face + clamp(b.vx * CAM.lead, -CAM.leadMax, CAM.leadMax) : this.face * CAM.face * 0.6; this.lead = lerp(this.lead, lead, 1 - Math.exp(-dt * CAM.leadRate)); let tx = b.x + this.lead;
     // 垂直：站上平台才移動基準，小跳躍不晃動，下落立即跟上
     if (b.g !== 1) this.anchor = b.y; else if (b.ground) this.anchor = b.y; else this.anchor = clamp(this.anchor, b.y, b.y + CAM.jumpBand);
     const wantPeek = o.motion && !boss && !frozen && b.ground && Math.abs(b.vx) < 12 ? p.look : 0; this.peekT = wantPeek ? this.peekT + dt : 0; this.peek = lerp(this.peek, this.peekT > CAM.peekDelay ? wantPeek * CAM.peek : 0, 1 - Math.exp(-dt * 5));

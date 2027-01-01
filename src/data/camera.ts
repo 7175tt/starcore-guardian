@@ -4,7 +4,7 @@ export const CAM = {
   /** 有戰鬥資訊時至少看得到的高度，以及可拉遠的上限 */ fight: 720, max: 860,
   /** 直向或窄螢幕至少看得到的寬度 */ minWidth: 600,
   /** 腳底位於畫面中心下方的比例 */ foot: 0.2,
-  /** 面向與速度的預讀 */ face: 55, lead: 0.3, leadMax: 150, leadRate: 2.4,
+  /** 面向與速度的預讀 */ face: 55, lead: 0.3, leadMax: 150, leadRate: 2.4, turnDelay: 0.24,
   /** 跳躍時，上升未超過此高度不移動鏡頭 */ jumpBand: 175,
   follow: 7, vertical: 5, zoomRate: 2.2,
   /** 高速移動時拉遠；近身戰鬥時推近 */ fast: 1.06, close: 0.95, closeRange: 260, threatRange: 700,
