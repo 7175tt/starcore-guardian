@@ -59,6 +59,11 @@ npm run art -- accept 'nova_.*'
 - **關卡附加內容**：地標、訊標、通訊由 `src/data/levels/extras.ts` 加上，不改原本的地形。
 - **詞條**：`src/data/items/affixes.ts` 為資料、`src/systems/procs.ts` 為觸發；觸發型必須有冷卻、層數或時限。
 - **角色核心機制**：`src/data/characters/core.ts` 與 `Player.gainCore／onHit`。
+- **專屬被動**：數值在 `core.ts` 的 `PASSIVE`，名稱與說明在 `characters/index.ts`，判定在 `Player.passiveCrit／passiveHit`；改數值時說明文字要一起改（有測試比對）。
+- **技能直放**：`InputManager.read()` 只在數字鍵按下的那一步送出 `skill`；模擬層不知道這個設定，測試機器人仍使用 `sel`＋`skill`。
+- **兩種連擊數**：`Combo.n` 供評級，受擊時依難度保留一部分；`Combo.hits` 供 `N HIT`，受擊或逾時歸零。
+- **試玩統計**：`profile.s.perLevel／skillCasts／perfect*`，報告文字在 `src/systems/report.ts`。
+- **美術切片**：`src/art/slice.ts`，由關卡資料推算，不需手列清單。
 - **特效貼圖**：每幀由 `FrameBudget.ts` 的物件池發放；播放方式在 `catalogVfx.ts` 與 `src/data/vfx`，改完跑 `npx tsx scripts/vfx-audit.ts`。正式圖到位前用 `node tests/lab/formal.mjs <輸出資料夾> [案例]` 以替身圖驗證接入。
 - **貼圖記憶體**：`src/art/budget.ts` 定上限、`src/art/need.ts` 決定每關需要哪些圖；奧米伽後續型態在戰鬥中才載入，`formOk` 到齊才切換。
 - **貼圖載入**：`GameScene` 每次載入或卸載都換一個工作；新增任何 `await` 後必須先以 `valid(j)` 確認才可碰場景狀態。建立或替換貼圖一律走 `commit()`。物件的縮放請以 `setDisplaySize` 或影格尺寸換算，不可假設貼圖解析度固定。改動後跑 `node tests/lab/loading.mjs`；說明見 `docs/LOADING_REVIEW.md`。

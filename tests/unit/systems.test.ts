@@ -1,10 +1,14 @@
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 import { addItem, addXp, derive, equip, gearCost, mitigate, newProfile, refundPoints, spendPoint, upgradeGear, upgradeSkill, xpNeed } from '../../src/systems/profile';
 import { Save, decode, encode, setStore, type KV } from '../../src/systems/save';
 import { CHAR_IDS, CHARACTERS } from '../../src/data/characters';
-import { DEFAULT_KEYS, rebind, sanitize } from '../../src/systems/settings';
+import { DEFAULT_KEYS, rebind, sanitize, settings } from '../../src/systems/settings';
 import { completion, fmtTime } from '../../src/systems/completion';
 import { ITEMS } from '../../src/data/items';
+import { Session } from '../../src/core/Session';
+import { noInput } from '../../src/core/types';
+import { InputManager } from '../../src/input/InputManager';
+import { playReport } from '../../src/systems/report';
 
 describe('傷害與成長', () => {
   it('防禦以遞減方式折減且永不為負', () => { expect(mitigate(100, 0)).toBe(100); expect(mitigate(100, 50)).toBe(50); expect(mitigate(100, 9999)).toBeGreaterThan(0); });
@@ -31,3 +35,28 @@ describe('設定', () => {
   it('損壞設定回到安全範圍', () => { const s = sanitize({ music: 9, btn: 'x', quality: 'zzz', keys: { left: [] } }); expect([s.music, s.btn, s.quality]).toEqual([1, 1, 'auto']); expect(s.keys.left).toEqual(DEFAULT_KEYS.left); });
 });
 describe('完成度', () => { it('新檔 0%，時間格式正確', () => { expect(completion(newProfile('rayne', 'story')).pct).toBe(0); expect(fmtTime(3725)).toBe('1:02:05'); expect(fmtTime(65)).toBe('1:05'); }); });
+describe('試玩統計', () => {
+  it('舊存檔缺少新欄位時補預設值，且完美次數由舊欄位接續', () => {
+    const p: any = newProfile('aria', 'adventure'); Object.assign(p.s, { time: 1234.5, deaths: 3, dodges: 7, parries: 4, kills: 55 }); for (const k of ['perLevel', 'skillCasts', 'perfectDodges', 'perfectParries']) delete p.s[k];
+    const r = decode(encode(p)); expect(r.ok).toBe(true); if (!r.ok) return; const s = r.profile.s; expect([s.time, s.deaths, s.kills, s.dodges, s.parries]).toEqual([1234.5, 3, 55, 7, 4]); expect([s.perfectDodges, s.perfectParries]).toEqual([7, 4]); expect(s.skillCasts).toEqual([0, 0, 0, 0]); expect(Object.keys(s.perLevel)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']); expect(s.perLevel[8]).toEqual({ time: 0, deaths: 0, healsUsed: 0 }); expect(playReport(r.profile)).toContain('舊版存檔紀錄');
+  });
+  it('新欄位可往返；損壞的內容回到預設值而不影響其他進度', () => {
+    const p: any = newProfile('nova', 'story'); p.s.perLevel[2] = { time: 61, deaths: 2, healsUsed: 5 }; p.s.skillCasts = [1, 2, 3, 4]; p.s.perfectDodges = 9; const a = decode(encode(p)); expect(a.ok && a.profile.s).toEqual(p.s);
+    p.s.perLevel = { 1: { time: 'x', deaths: -3 }, 2: null, 99: { time: 5 } }; p.s.skillCasts = 'bad'; const b = decode(encode(p)); expect(b.ok && b.profile.s.perLevel[1]).toEqual({ time: 0, deaths: 0, healsUsed: 0 }); expect(b.ok && b.profile.s.perLevel[99]).toBe(undefined); expect(b.ok && b.profile.s.skillCasts).toEqual([0, 0, 0, 0]); expect(b.ok && b.profile.s.perfectDodges).toBe(9);
+  });
+  it('遊玩時記錄時間、技能、治療、死亡與完美閃避，報告為易讀純文字', () => {
+    const s = Session.start('rayne', 'adventure'), w = s.world, p = w.player, pr = s.profile; w.enemies.length = 0; w.def = { ...w.def, triggers: [] }; const run = (n: number, i = {}) => { for (let k = 0; k < n; k++) w.update({ ...noInput(), ...i }); }; run(60); w.update({ ...noInput(), sel: 1, skill: true }); run(80); pr.hp = 20; w.update({ ...noInput(), heal: true }); run(60); w.update({ ...noInput(), dash: true }); p.hit(5, p.b.x + 50); p.inv = p.dodgeT = 0; p.dodgeAge = 9; p.hit(99999, p.b.x + 50);
+    expect(pr.s.perLevel[1].time).toBeCloseTo(pr.s.time, 6); expect(pr.s.perLevel[1]).toMatchObject({ deaths: 1, healsUsed: 1 }); expect(pr.s.skillCasts).toEqual([0, 1, 0, 0]); expect(pr.s.perfectDodges).toBe(1);
+    const t = playReport(pr); for (const k of ['雷恩', '冒險模式', '1. ', '旋風斬　1 次（100%）', '完美閃避：1 次']) expect(t).toContain(k); expect(t).not.toMatch(/undefined|NaN|@/);
+  });
+});
+describe('技能直放', () => {
+  const g = globalThis as any; g.addEventListener ??= () => {}; const make = () => { const i = new InputManager(); i.enabled = true; return i; }; afterEach(() => { settings.quickCast = true; });
+  it('預設開啟；舊設定缺值補 true，關閉可保留', () => { expect(sanitize({}).quickCast).toBe(true); expect(sanitize({ quickCast: 'x' }).quickCast).toBe(true); expect(sanitize({ quickCast: false }).quickCast).toBe(false); });
+  it('按下數字鍵同一步選取並施放，按住不重複；關閉時只選取', () => {
+    const i = make(); i.touch.set(1, 's2'); let r = i.read(); expect([r.sel, r.skill]).toEqual([1, true]); r = i.read(); expect([r.sel, r.skill]).toEqual([1, false]); i.touch.clear(); i.read(); i.tap('s2'); expect(i.read().skill).toBe(true); i.tap('skill'); expect(i.read().skill).toBe(true);
+    settings.quickCast = false; i.read(); i.tap('s3'); r = i.read(); expect([r.sel, r.skill]).toEqual([2, false]);
+  });
+  it('點擊技能圖示一律施放；選單開啟時無效', () => { const i = make(); settings.quickCast = false; i.tapSkill(3); const r = i.read(); expect([r.sel, r.skill]).toEqual([3, true]); i.read(); i.enabled = false; i.tapSkill(0); i.enabled = true; expect(i.read().skill).toBe(false); });
+  it('實際施放對應技能', () => { const s = Session.start('rayne', 'story'), w = s.world, i = make(); for (let k = 0; k < 30; k++) { if (w.modal) w.closeModal(); w.update(noInput()); } w.modal = null; i.tap('s3'); w.update(i.read()); for (let k = 0; k < 3; k++) w.update(i.read()); expect(w.player.cds[2]).toBeGreaterThan(0); expect(s.profile.s.skillCasts).toEqual([0, 0, 1, 0]); });
+});

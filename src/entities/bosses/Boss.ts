@@ -1,4 +1,4 @@
-import type { BossDef, BossPhase } from '../../data/enemies/bosses';
+import { OMEGA_SHIELD, type BossDef, type BossPhase } from '../../data/enemies/bosses';
 import type { AttackDef } from '../../data/enemies';
 import { INTRO } from '../../data/tactics';
 import { Enemy } from '../enemies/Enemy';
@@ -68,10 +68,11 @@ export class Omega extends Boss {
   }
   enter(i: number) { super.enter(i); this.transT = 2; this.def = { ...this.def, frontArmor: undefined, def: [20, 13, 13, 10][i] }; if (i === 2) this.raise(); if (i === 3) { this.shieldUp = false; this.exposeT = 0; this.consoles = []; this.w.emit({ t: 'crumble' }); } this.w.emit({ t: 'omegaPhase', i }); }
   raise() {
-    this.shieldUp = true; this.exposed = false; this.cycle++; const w = this.w; this.consoles = w.omegaConsoles().map((c, k) => ({ ...c, done: false, puzzle: new CircuitPuzzle(`護盾控制台 ${['甲', '乙', '丙'][k]}`, '將能源導離護盾。操作期間守護力場會保護你 12 秒。', 3, 3, 900 + this.cycle * 31 + k * 7) }));
-    w.emit({ t: 'toast', text: '護盾展開！破解神殿中三座能源控制台' }); w.emit({ t: 'sfx', id: 'shield' }); w.emit({ t: 'omegaShield', up: true });
+    this.shieldUp = true; this.exposed = false; this.cycle++; const w = this.w; this.consoles = w.omegaConsoles().map((c, k) => ({ ...c, done: false, puzzle: new CircuitPuzzle(`護盾控制台 ${['甲', '乙', '丙'][k]}`, `將能源導離護盾。操作期間守護力場會保護你 ${OMEGA_SHIELD.field} 秒。`, 3, 3, 900 + this.cycle * 31 + k * 7) }));
+    const free = this.cycle >= 2 ? OMEGA_SHIELD.free[w.profile.difficulty] : 0; for (let i = 0; i < free; i++) this.consoles[(this.cycle + i) % this.consoles.length].done = true;
+    w.emit({ t: 'toast', text: free ? `護盾再次展開！${free} 座控制台已停機，再破解 ${this.consoles.length - free} 座` : '護盾展開！破解神殿中三座能源控制台' }); w.emit({ t: 'sfx', id: 'shield' }); w.emit({ t: 'omegaShield', up: true });
   }
-  private breakShield() { this.shieldUp = false; this.exposeT = 10; this.w.clearEnemyShots(); if (this.cur) this.cancel(); this.w.emit({ t: 'toast', text: '護盾瓦解——攻擊胸口核心！' }); this.w.emit({ t: 'sfx', id: 'shieldBreak' }); this.w.feel('break', this.b.x, this.cy); this.w.emit({ t: 'omegaShield', up: false }); this.b.vx = 0; }
+  private breakShield() { this.shieldUp = false; this.exposeT = OMEGA_SHIELD.expose[this.w.profile.difficulty]; this.w.clearEnemyShots(); if (this.cur) this.cancel(); this.w.emit({ t: 'toast', text: '護盾瓦解——攻擊胸口核心！' }); this.w.emit({ t: 'sfx', id: 'shieldBreak' }); this.w.feel('break', this.b.x, this.cy); this.w.emit({ t: 'omegaShield', up: false }); this.b.vx = 0; }
   protected pickAnim() { if (this.transT > 0) this.setAnim('phase'); else if (this.exposeT > 0) this.setAnim('stun'); else super.pickAnim(); }
   protected weakness(o: { x: number; heavy?: boolean; emp?: boolean; skill?: boolean }) {
     const w = this.w; if (this.transT > 0) return { k: 0.02, weak: false, blocked: true }; if (this.shieldUp) return { k: 0.004, weak: false, blocked: true };

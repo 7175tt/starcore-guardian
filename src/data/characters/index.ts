@@ -9,6 +9,7 @@ export interface CharDef {
   id: CharId; name: string; en: string; title: string; role: string; weapon: string; special: string; difficulty: string;
   hp: number; atk: number; def: number; speed: number; ep: number; crit: number; dodgeCd: number; dodgeV: number; guard: number; /** 地面加速度：越低越沉重 */ accel: number;
   bio: string; style: string; weakness: string; color: string; accent: string;
+  /** 專屬被動特質；數值在 core.ts 的 PASSIVE */ passive: { name: string; desc: string };
   combo: Move[]; air: Move; heavy: Move; charged: Move; skills: SkillDef[]; combatRange: number;
 }
 const m = (t: number, x: number, w: number, mult: number, kb = 160, stun = 0.2, o: object = {}): HitSpec => ({ t, type: 'melee', x, y: 0, w, h: 90, m: mult, kb, stun, ...o });
@@ -20,6 +21,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     hp: 150, atk: 28, def: 25, speed: 255, ep: 90, crit: 0.05, dodgeCd: 0.85, dodgeV: 620, accel: 2600, guard: 0.88,
     bio: '曙光聯邦重裝部隊隊長。在鐵鏽原防線上，他獨自守住閘門四十分鐘，讓整座城市得以撤離。他相信盾牌的意義不在於自己不倒，而在於身後的人能站著。',
     style: '厚重的一擊與堅固防禦，正面承受並粉碎敵人。', weakness: '移動與出招緩慢，面對空中敵人須把握時機。', color: '#ff8a3c', accent: '#ffd08a', combatRange: 95,
+    passive: { name: '重甲霸體', desc: '地面攻擊時不會被輕擊打斷，霸體生效時受到的傷害減少 15%。重擊仍會造成硬直。' },
     combo: [
       { dur: 0.42, cancel: 0.3, lunge: 150, anim: 'attack1', hits: [m(0.14, 55, 110, 1)] },
       { dur: 0.42, cancel: 0.3, lunge: 150, anim: 'attack2', hits: [m(0.14, 55, 110, 1.1)] },
@@ -38,6 +40,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     hp: 95, atk: 23, def: 10, speed: 365, ep: 100, crit: 0.15, dodgeCd: 0.42, dodgeV: 820, accel: 4300, guard: 0.6,
     bio: '聯邦特種部隊「夜燕」成員，擅長潛入與近距離突襲。她從不留下腳印，也從不提起代號之前的名字。出發前夜，她第一次在任務簿上簽下了本名。',
     style: '以連擊、瞬移與閃避撕開破綻，節奏極快。', weakness: '生命與防禦偏低，失誤的代價高昂。', color: '#ff4fa0', accent: '#ffb3dc', combatRange: 72,
+    passive: { name: '影步連攜', desc: '觸發完美閃避時，所有技能的冷卻額外縮短 1.5 秒。' },
     combo: [
       { dur: 0.24, cancel: 0.16, lunge: 170, anim: 'attack1', hits: [m(0.07, 45, 88, 0.72, 90, 0.18)] },
       { dur: 0.24, cancel: 0.16, lunge: 170, anim: 'attack2', hits: [m(0.07, 45, 88, 0.72, 90, 0.18)] },
@@ -57,6 +60,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     hp: 105, atk: 30, def: 12, speed: 300, ep: 100, crit: 0.12, dodgeCd: 0.75, dodgeV: 660, accel: 3200, guard: 0.6,
     bio: '擁有豐富星際作戰經驗的精英射手，習慣在開口之前先數完房間裡所有的弱點。他隨身帶著一枚空彈殼——那是他唯一一次決定不扣下扳機的紀念。',
     style: '以距離與精準蓄力瓦解目標，命中弱點傷害更高。', weakness: '貼身時火力下降，需靠陷阱與閃避拉開距離。', color: '#3ca8ff', accent: '#a5dcff', combatRange: 430,
+    passive: { name: '狙擊鎖定', desc: '遠距離射擊命中時，暴擊率額外 +12%，並回復 3 點能量。' },
     combo: [
       { dur: 0.34, cancel: 0.24, anim: 'attack1', hits: [s(0.05, 0.62, 1150, { life: 0.62 })] },
       { dur: 0.34, cancel: 0.24, anim: 'attack2', hits: [s(0.05, 0.62, 1150, { life: 0.62 })] },
@@ -75,6 +79,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     hp: 110, atk: 18, def: 15, speed: 325, ep: 125, crit: 0.08, dodgeCd: 0.65, dodgeV: 690, accel: 3400, guard: 0.7,
     bio: '聯邦最年輕的首席工程師，對遠古科技有近乎執著的好奇。諾瓦堅信每一台機器都在試著說話，只是多數人從來沒有停下來聽。',
     style: '以無人機、電磁干擾與屏障控制戰場，解謎時多一則提示。', weakness: '基礎攻擊力最低，依賴能量管理。', color: '#35e0a8', accent: '#b5ffe6', combatRange: 330,
+    passive: { name: '戰術循環', desc: '技能或無人機命中敵人時回復 2 點能量（每 0.4 秒最多一次）。' },
     combo: [
       { dur: 0.24, cancel: 0.16, anim: 'attack1', hits: [s(0.04, 0.66, 900, { life: 0.52, kind: 'pulse' })] },
       { dur: 0.24, cancel: 0.16, anim: 'attack2', hits: [s(0.04, 0.66, 900, { life: 0.52, kind: 'pulse' })] },

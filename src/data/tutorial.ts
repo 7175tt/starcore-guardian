@@ -9,7 +9,7 @@ export const TUTORIAL: TutStep[] = [
   { id: 'heavy', title: '重攻擊', text: '按 {heavy} 重擊；按住再放開可蓄力。', again: '按一下 {heavy} 就會出招，威力大但動作較慢。' },
   { id: 'dodge', title: '閃避', text: '按 {dash} 閃避。被打中前一刻閃開會放慢時間。', again: '按 {dash}，會朝移動或面向的方向衝刺，途中不會受傷。' },
   { id: 'guard', title: '防禦與反擊', text: '按住 {guard} 防禦。被打中前一刻才防禦，敵人會暈眩。', again: '按住 {guard} 不放半秒鐘。防禦會消耗能量。' },
-  { id: 'skill', title: '特殊技能', text: '按 {skill} 施放「{skillname}」。{sel}可切換技能。', again: '技能消耗藍色能量並有冷卻時間。能量足夠時按 {skill}。' },
+  { id: 'skill', title: '特殊技能', text: '按 {skill} 施放「{skillname}」。{sel}技能。', again: '技能消耗藍色能量並有冷卻時間。能量足夠時按 {skill}。' },
   { id: 'gear', title: '機關', text: '前方閘門鎖住了。拉下拉桿，按 {interact} 啟動。', again: '拉桿在閘門左側。靠近後按 {interact}。' },
   { id: 'cp', title: '檢查點', text: '碰觸發光的能量柱，會存檔並恢復生命。', again: '繼續向右，走過能量柱就會自動啟動。' },
   { id: 'fight', title: '首場戰鬥', text: '前方有爬行獸。擊倒牠！', again: '等牠撲空後再攻擊。受傷時按 {heal} 使用恢復裝置。' },

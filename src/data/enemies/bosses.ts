@@ -1,6 +1,9 @@
+import type { Difficulty } from '../../config/constants';
 import type { AttackDef, EnemyDef } from './index';
 export interface BossPhase { at: number; name: string; speed: number; gap: number; attacks: string[]; line?: string;
   /** 衝撞後沿路留下延遲爆發的落點數 */ trail?: number; /** 每隔幾秒在玩家腳下展開減速力場 */ field?: number; /** 雙核／相位切換間隔（秒） */ swap?: number; /** 覆寫正面減傷（1＝裝甲碎裂） */ armor?: number; /** 招架機率倍率；招架結束後立即出手 */ guard?: number; /** 切換相位時在原地留下裂隙 */ rift?: boolean; /** 飛行高度倍率：越低越貼地 */ alt?: number }
+/** 奧米伽護盾循環。field：操作控制台時守護力場的秒數；low：剩餘低於此秒數時警示；expose：破盾後核心外露秒數；free：再次展開時已停機的控制台數 */
+export const OMEGA_SHIELD: { field: number; low: number; expose: Record<Difficulty, number>; free: Record<Difficulty, number> } = { field: 12, low: 3.5, expose: { story: 14, adventure: 11, guardian: 10 }, free: { story: 1, adventure: 1, guardian: 0 } };
 export interface BossDef extends EnemyDef { title: string; intro: string[]; outro: string[]; phases: BossPhase[]; reward: string; music: string; mechanic?: 'dual' | 'phase' | 'gravity' | 'seal' | 'omega'; hint: string }
 const A = (id: string, name: string, type: AttackDef['type'], max: number, windup: number, active: number, recover: number, m: number, cd: number, o: Partial<AttackDef> = {}): AttackDef => ({ id, name, type, max, windup, active, recover, m, cd, exposed: true, ...o });
 const base = { detect: 9999, near: 90, far: 200, poise: 99, mech: true };

@@ -7,7 +7,7 @@ import { aheadMB, artBase, artPick, artUrl, badArt, fetchArt, prefetch } from '.
 import { artScale, INFLIGHT_MB, KEEP_MB, PARALLEL, texBytes, type TexRec } from '../art/budget';
 import { neededArt, omegaForm } from '../art/need';
 import { bossOnly } from '../vfx/deps';
-import { HITLIGHT, RIM, rimOf } from '../data/readability';
+import { HITLIGHT, RIM, rimOf, STATE_TEXT } from '../data/readability';
 import { materialOf } from '../vfx/ImpactEffects';
 import { CHAR_VFX } from '../data/vfx';
 import { hex } from '../utils/color';
@@ -293,6 +293,7 @@ export class GameScene extends Phaser.Scene {
   private effects(w: World, dt: number) {
     for (const [k, s] of this.squash) if ((s.t += dt) > 0.14) this.squash.delete(k); this.flash = Math.max(0, this.flash - dt * 3); this.nums.viewH = this.rig.h; this.nums.update(dt); this.kick.t += dt; this.vfx.tier = this.tier; this.vfx.update(dt); { const v = this.cameras.main.worldView, R = this.vr, T0 = w.time; R.drawWorldEffects(v, T0, dt, settings.motion); R.drawProjectileEffects(); R.drawCharacterEffects(w, T0); R.drawBossEffects(w, T0, dt, settings.motion); R.drawImpactEffects(w, v); R.endFrame(); } for (const [id, i] of this.overlays) if (!this.live.has(w.enemies.find((e) => e.id === id))) { i.destroy(); this.overlays.delete(id); }
   }
+  /** 狀態文字：與附近仍在顯示的文字重疊時，由 DamageText 往上錯開 */
   private float(x: number, y: number, s: string, c: string, size = 22, d = 0.75) { this.nums.say(x, y, s, c, size, d); }
   /** 有方向的鏡頭衝擊：沿打擊方向推出後彈回 */
   private push(x: number, y: number, a: number, d = 0.2) { if (Math.hypot(x, y) * a < Math.hypot(this.kick.x, this.kick.y) * (1 - Math.min(1, this.kick.t / this.kick.d))) return; this.kick = { x: x * a, y: y * a, t: 0, d }; }
@@ -307,9 +308,9 @@ export class GameScene extends Phaser.Scene {
       case 'pdmg': this.float(x, y - 40, '-' + e.n, '#ff6a5c', 26); if (e.n > p.d.hp * 0.15) { this.flash = 0.4; this.flashC = 0xff3030; } break;
       case 'dmg': this.nums.hit(e.e ?? 0, x, y, e, Math.max(FEEL[e.k as FeelKind]?.text ?? 22, e.crit ? FEEL.crit.text : 0)); break;
       case 'hit': { const f = FEEL[e.k as FeelKind], m = e.crit ? FEEL.crit : f; if (settings.motion) this.punch = Math.max(this.punch, f.zoom, m.zoom); this.squash.set(e.id, { t: 0, a: Math.max(f.squash, m.squash), d: e.dir }); if (e.k === 'heavy' || e.k === 'charged' || e.crit) this.push(e.dir || 1, 0.25, e.k === 'charged' ? 10 : 6, 0.2); break; }
-      case 'perfect': this.float(p.b.x, p.b.y - 122, e.text, '#fff0a0', 26, 1); break; case 'alert': this.float(x, y - 16, e.q ? '?' : '!', e.q ? '#ffe08a' : '#ff7060', 28, 0.6); break; case 'levelup': this.float(p.b.x, p.b.y - 130, `等級提升 ${e.lvl}`, '#ffe080', 28, 1.6); break;
+      case 'perfect': this.float(p.b.x, p.b.y - STATE_TEXT.high.perfect, e.text, '#fff0a0', 26, 1); break; case 'alert': this.float(x, y - 16, e.q ? '?' : '!', e.q ? '#ffe08a' : '#ff7060', 28, 0.6); break; case 'levelup': this.float(p.b.x, p.b.y - STATE_TEXT.high.levelup, `等級提升 ${e.lvl}`, '#ffe080', 28, 1.6); break;
       case 'phaseShift': this.flash = 0.35; this.flashC = e.p ? 0x8f7bff : 0xffc94d; break; case 'opened': this.rig.show(w, this.aspect, x, y - 60); break; case 'bossIntro': { const b = w.boss!; this.rig.watchBoss(b.introT * 0.75); this.shake = b.quick ? 5 : 12; break; } case 'bossGo': if (settings.motion) this.punch = Math.max(this.punch, 0.05); this.shake = Math.max(this.shake, 7); break;
-      case 'omegaPhase': this.rig.watchBoss(1.4); break; case 'bossDead': this.rig.watchBoss(2.2); break; case 'stunned': this.float(x, y - 14, '破綻！', '#ffe080', 24, 0.9); break; case 'windup': audio.sfx(w.boss && e.e === w.boss.id ? (e.heavy ? 'bossCharge' : 'bossWarn') : e.heavy ? 'charge' : 'warn', { x: w.enemies.find((n) => n.id === e.e)?.b.x, lx: p.b.x }); break;
+      case 'omegaPhase': this.rig.watchBoss(1.4); break; case 'bossDead': this.rig.watchBoss(2.2); break; case 'stunned': this.float(x, y - STATE_TEXT.high.stunned, '破綻！', '#ffe080', 24, 0.9); break; case 'windup': audio.sfx(w.boss && e.e === w.boss.id ? (e.heavy ? 'bossCharge' : 'bossWarn') : e.heavy ? 'charge' : 'warn', { x: w.enemies.find((n) => n.id === e.e)?.b.x, lx: p.b.x }); break;
     }
   }
 }

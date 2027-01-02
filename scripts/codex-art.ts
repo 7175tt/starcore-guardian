@@ -2,13 +2,14 @@
    npm run art -- status                 檢查 Codex 登入與進度
    npm run art -- prompt rayne_idle      只輸出提示詞
    npm run art -- gen [--group 2] [--pri P0] [--only 正則] [--limit N] [--force]   依製作順序產圖（可中斷續跑）
+   npm run art -- status|gen --slice level1   只處理「第 1 關以雷恩遊玩」所需的最小子集（可與 --group、--pri、--only 併用）
    npm run art -- post <key>             重新後製 art-raw/<key>.png
    npm run art -- recut [正則]            標記為「重切」的項目用 art-raw 原始圖重新切格（不耗額度；gen 也會先嘗試）
    npm run art -- accept <正則> | reject <key> "原因"   人工（視覺）驗收；reject 後 gen 會帶著原因重畫
    npm run art -- fit                    重新量測大小與腳底校正（gen 結束時自動執行）
    npm run art -- manifest               重寫 ASSET_MANIFEST.md */
 import { spawnSync } from 'node:child_process'; import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'; import { dirname, resolve } from 'node:path'; import sharp from 'sharp';
-import { BY_KEY, CATALOG, FOOT, THEMES, type AssetSpec } from '../src/art/catalog'; import { cut, lay } from './cut'; import { HUE, vfxIssues } from './vfx-check'; import { ENEMIES } from '../src/data/enemies'; import { BOSSES } from '../src/data/enemies/bosses';
+import { BY_KEY, CATALOG, FOOT, THEMES, type AssetSpec } from '../src/art/catalog'; import { SLICES, sliceArt } from '../src/art/slice'; import { cut, lay } from './cut'; import { HUE, vfxIssues } from './vfx-check'; import { ENEMIES } from '../src/data/enemies'; import { BOSSES } from '../src/data/enemies/bosses';
 
 const ROOT = resolve(import.meta.dirname, '..'), LOG = resolve(ROOT, 'docs/art/codex-log.jsonl'), RAW = resolve(ROOT, 'art-raw'), BIN = process.env.CODEX_BIN ?? 'codex';
 interface Rec { key: string; at: string; step: 'gen' | 'post' | 'accept' | 'reject' | 'fail'; note?: string }
@@ -111,6 +112,7 @@ const RECUT = /^重切：/;
 async function recut(a: AssetSpec) { process.stdout.write(`${a.key} 重切 … `); if (!existsSync(resolve(RAW, a.key + '.png'))) { console.log('找不到 art-raw 原始圖，需重畫'); return false; } const b = await post(a); console.log(b.length ? '✗ ' + b.join('；') + '（需重畫）' : '✓'); log(a.key, b.length ? 'fail' : 'post', b.join('；') || undefined); return !b.length; }
 async function main() {
   const [cmd = 'status', ...r] = process.argv.slice(2), opt = (n: string) => { const i = r.indexOf('--' + n); return i < 0 ? undefined : r[i + 1]; }; const find = (k?: string) => { const a = BY_KEY.get(k ?? ''); if (!a) { console.error('未知資源 ID：' + k); process.exit(2); } return a; };
+  const sl = r.includes('--slice') ? opt('slice') ?? '' : undefined; if (sl !== undefined && !SLICES[sl]) { console.error(`未知的切片「${sl}」，可用：${Object.keys(SLICES).join('、')}`); process.exit(2); } const pool = sl ? new Set(sliceArt(sl)) : null;
   if (cmd === 'prompt') return console.log(prompt(find(r[0])));
   if (cmd === 'post') { const b = await post(find(r[0])); log(r[0], b.length ? 'fail' : 'post', b.join('；') || undefined); return console.log(b.length ? '✗ ' + b.join('；') : '✓ 完成'); }
   if (cmd === 'accept') { const q = new RegExp(`^(${r[0]})$`); for (const a of CATALOG) if (q.test(a.key) && existsSync(resolve(ROOT, a.path))) { const e = last(a.key); if (e && (e.step === 'fail' || e.step === 'reject')) { console.log(`✗ ${a.key} 尚未通過檢查，不能驗收：${e.note}`); continue; } log(a.key, 'accept'); console.log('✓ ' + a.key); } return manifest(); }
@@ -119,10 +121,11 @@ async function main() {
   if (cmd === 'manifest') return manifest();
   if (cmd === 'fit') return fit();
   if (cmd === 'gen') {
-    const no = login(); if (no) { console.error('✗ ' + no); process.exit(3); } const l = recs(), re = opt('only') ? new RegExp(opt('only')!) : /./, force = r.includes('--force'); const todo = CATALOG.filter((a) => (!opt('group') || a.group === +opt('group')!) && (!opt('pri') || (a.pri ?? 'P0') === opt('pri')) && re.test(a.key) && (force || !existsSync(resolve(ROOT, a.path)) || ['reject', 'fail'].includes(last(a.key, l)?.step ?? ''))).sort((a, b) => a.group - b.group || (a.pri ?? 'P0').localeCompare(b.pri ?? 'P0')).slice(0, +(opt('limit') ?? 1e9)); console.log(`待產製 ${todo.length} 項`); mkdirSync(RAW, { recursive: true }); let streak = 0;
+    const no = login(); if (no) { console.error('✗ ' + no); process.exit(3); } const l = recs(), re = opt('only') ? new RegExp(opt('only')!) : /./, force = r.includes('--force'); const todo = CATALOG.filter((a) => (!pool || pool.has(a)) && (!opt('group') || a.group === +opt('group')!) && (!opt('pri') || (a.pri ?? 'P0') === opt('pri')) && re.test(a.key) && (force || !existsSync(resolve(ROOT, a.path)) || ['reject', 'fail'].includes(last(a.key, l)?.step ?? ''))).sort((a, b) => a.group - b.group || (a.pri ?? 'P0').localeCompare(b.pri ?? 'P0')).slice(0, +(opt('limit') ?? 1e9)); console.log(`${sl ? `切片 ${sl}：` : ''}待產製 ${todo.length} 項`); mkdirSync(RAW, { recursive: true }); let streak = 0;
     for (const a of todo) { let e = last(a.key); if (e?.step === 'reject' && RECUT.test(e.note ?? '')) { if (await recut(a)) continue; e = last(a.key); } let fix = e && (e.step === 'reject' || e.step === 'fail') && !e.note?.startsWith('Codex 未產出') && !RECUT.test(e.note ?? '') ? e.note ?? '' : '', done = false; for (let t = 0; t < 2 && !done; t++) { const raw = resolve(RAW, a.key + '.png'), before = existsSync(raw) ? readFileSync(raw) : null; process.stdout.write(`${a.key} … `); const x = codex(['exec', '--skip-git-repo-check', '-s', 'workspace-write', '-C', '.', ...refOf(a).flatMap((f) => ['-i', f]), '-'], prompt(a, fix)); const fresh = existsSync(raw) && !(before && before.equals(readFileSync(raw))); if (x.status || !fresh) { const why = (x.stderr || x.stdout || String(x.error ?? '')).trim().split('\n').slice(-2).join(' ').slice(0, 240); const lim = /usage limit[^\n]*/i.exec((x.stderr ?? '') + (x.stdout ?? '')); if (lim) { console.log('✗ 額度用完'); console.error('Codex 額度用完，已停止：' + lim[0].slice(0, 240) + '\n恢復後重新執行同一指令即可續跑。'); await fit(); manifest(); process.exit(4); } log(a.key, 'fail', 'Codex 未產出檔案：' + why); console.log('✗ ' + why); break; } log(a.key, 'gen', fix || undefined); const b = await post(a); if (b.length) { fix = b.join('；'); log(a.key, 'fail', fix); console.log('✗ ' + fix); } else { log(a.key, 'post'); console.log('✓'); done = true; } } streak = done ? 0 : streak + 1; if (streak >= 3) { console.error('連續三項失敗，已停止。請檢查上方訊息後重新執行（會自動續跑）。'); break; } }
     await fit(); return manifest();
   }
-  const no = login(); console.log(no ? '✗ ' + no : '✓ Codex CLI 可用'); for (let g = 2; g < ORDER.length; g++) { const q = CATALOG.filter((a) => a.group === g); console.log(`${g}. ${ORDER[g]}　${q.filter((a) => existsSync(resolve(ROOT, a.path))).length}/${q.length}`); }
+  const no = login(); console.log(no ? '✗ ' + no : '✓ Codex CLI 可用'); if (pool) { const l = recs(), A = [...pool], real = A.filter((a) => existsSync(resolve(ROOT, a.path))), ok = real.filter((a) => last(a.key, l)?.step === 'accept'), left = A.filter((a) => !ok.includes(a)); console.log(`切片 ${sl}（${SLICES[sl!].name}）　正式圖檔 ${real.length} / ${A.length}　驗收完成 ${ok.length} / ${A.length}`); if (left.length) console.log('未完成：' + left.map((a) => a.key).join('、')); }
+  for (let g = 2; g < ORDER.length; g++) { const q = CATALOG.filter((a) => a.group === g && (!pool || pool.has(a))); if (q.length) console.log(`${g}. ${ORDER[g]}　${q.filter((a) => existsSync(resolve(ROOT, a.path))).length}/${q.length}`); }
 }
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) await main();

@@ -1,4 +1,4 @@
-import { T } from '../../config/constants';
+import { LEVELS, T } from '../../config/constants';
 import { addExtras } from './extras';
 import { Builder, type LevelDef } from './schema';
 
@@ -166,7 +166,7 @@ function level8() {
 }
 const makers = [level1, level2, level3, level4, level5, level6, level7, level8]; const cache: LevelDef[] = [];
 export const getLevel = (id: number): LevelDef => (cache[id] ??= addExtras(makers[id - 1]()));
-export const LEVEL_COUNT = 8;
+export const LEVEL_COUNT = LEVELS;
 export const LEVEL_NAMES = ['破碎的降落區', '鋼鐵防禦走廊', '失控的生物研究中心', '零重力能源區', '機甲武士軍團要塞', '神秘的異次元空間', '遠古文明核心', '最終守護者之殿'];
 /** 全遊戲可收集總數（完成度統計用） */
 export function totals() { let secrets = 0, chests = 0, logs = 0, puzzles = 0; for (let i = 1; i <= 8; i++) { const l = getLevel(i); secrets += l.secrets.length; for (const p of l.props) { if (p.kind === 'chest') chests++; if (p.log) logs++; if (p.puzzle && !p.id.startsWith('oc') || p.kind === 'socket') puzzles++; } puzzles += l.syncs.length; } return { secrets, chests, logs, puzzles }; }

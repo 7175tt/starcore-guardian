@@ -25,6 +25,9 @@ export const FEEL: Record<FeelKind, Feel> = {
 /** 停頓後的冷卻倍數：冷卻期內同級或較輕的命中不再停頓，避免多段攻擊把畫面卡住（停頓最多佔約 1/4 時間） */
 export const STOP_COOLDOWN = 3;
 
+/** 反擊強化命中（每次出招只計第一下）：在原本的停頓上追加的影格數，與額外爆散的半徑、碎片數 */
+export const COUNTER_HIT = { stop: 2, r: 78, parts: 16 };
+
 /** 連擊評級 */
 export const RANKS = ['D', 'C', 'B', 'A', 'S', 'SS'] as const;
 export const RANK_AT = [0, 60, 140, 260, 420, 620];

@@ -23,6 +23,7 @@ export const moveAccel = (accel: number, ground: boolean, turning: boolean) => (
 export const PERFECT_WINDOW = 0.17;
 /** 生命低於此比例時提醒 */
 export const LOW_HP = 0.28;
+/** 關卡數 */ export const LEVELS = 8;
 export const MAX_LEVEL = 20;
 export const SAVE_VERSION = 2;
 

@@ -1,5 +1,5 @@
 import type { GameEvent } from '../core/types';
-import { FEEL, type FeelKind } from '../data/feedback';
+import { COUNTER_HIT, FEEL, type FeelKind } from '../data/feedback';
 import { BOSS_VFX } from '../data/vfx/bosses';
 import { fx, PAL, spray } from '../data/vfx/common';
 import { FOE_VFX, IMPACT, type Material } from '../data/vfx/enemies';
@@ -15,6 +15,7 @@ export function impact(m: VfxManager, e: GameEvent, x: number, y: number) {
   const k = e.k as FeelKind, f = FEEL[k], mat: Material = e.guard ? 'shield' : materialOf(e.kind), id = m.w!.player.def.id, big = k === 'heavy' || k === 'charged', light = k === 'light', R = Math.max(f.star, e.crit ? FEEL.crit.star : 0), multi = e.mv === 'skill1' && id === 'rayne' || e.mv === 'skill0' && id !== 'rayne' && id !== 'nova', r = R * (multi ? 0.72 : 1), dir = e.dir || 1, /* 連續命中同一目標時逐次降低亮度，輪廓才不會被持續的爆光蓋住；暴擊與蓄力維持原樣 */ dim = e.e === undefined ? 1 : e.crit || k === 'charged' ? 1 : m.hotness(e.e);
   m.spawn(M[mat].star, x, y, { dir, r: k === 'charged' ? r * 0.55 : big ? r * 0.65 : r, pal: e.block ? PAL.shield : undefined, dim }); for (const b of IMPACT[mat].parts(Math.round((e.crit ? Math.max(f.parts, FEEL.crit.parts) : f.parts) * (multi ? 0.6 : 1)))) m.burst(b, x, y, dir); if (light) return;
   if (big && !e.block) { m.spawn(M[mat].ring, x, y, { r: R * 1.15 }); if (id === 'rayne') { m.spawn(HEAVY, x, y, { dir, r: R * 1.15 }); m.burst(spray('ember', 10, 360, 0.5, 3.4, PAL.rayne.main, { a: 0, spread: 1.1 }), x, y, dir); } }
+  if (e.boost) { m.spawn(CRIT, x, y, { dir, r: COUNTER_HIT.r }); m.burst(spray('spark', COUNTER_HIT.parts, 420, 0.42, 3, PAL.gold.main, { a: 0, spread: 1.6 }), x, y, dir); }
   if (e.crit) m.spawn(CRIT, x, y, { dir, r: R * 1.2 }); if (e.weak) m.spawn(WEAK, x, y, { r: R * 0.95 });
   if (id === 'aria') m.spawn(CUT, x, y, { dim, dir, len: R * 2.6, rot: m.rnd() * 1.6 - 0.8 }); else if (id === 'kairo' && e.mv !== 'skill2') m.spawn(PIERCE, x, y, { dim, dir, len: big ? R * 3.4 : R * 2 }); else if (id === 'kairo') { m.spawn(ORB, x, y, { r: 40, dim }); m.spawn(ORB2, x, y, { r: 58, delay: 0.1, dim }); } else if (id === 'nova') m.spawn(GLITCH, x, y, { dim, dir, r: R * 0.7 });
 }

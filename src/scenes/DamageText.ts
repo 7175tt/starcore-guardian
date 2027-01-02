@@ -1,9 +1,9 @@
 import type Phaser from 'phaser';
 import { settings } from '../systems/settings';
 import { CAM } from '../data/camera';
-import { TEXT } from '../data/readability';
+import { STATE_TEXT, TEXT } from '../data/readability';
 import type { GameEvent } from '../core/types';
-import { place, zoomScale, type Box } from './textLayout';
+import { lift, place, zoomScale, type Box } from './textLayout';
 const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', BASE = 28;
 type Zone = 'dmg' | 'state' | 'name' | 'sum';
 interface Num { o: Phaser.GameObjects.Text; t: number; d: number; x: number; y: number; s: number; id: number; zone: Zone; side: 1 | -1; /** 目前偏移 */ dx: number; dy: number; sum: number; n: number; rank: number; box: Box }
@@ -19,7 +19,7 @@ export class DamageText {
   }
   private get k() { return zoomScale(this.viewH, CAM.view.std); }
   private put(zone: Zone, x: number, y: number, txt: string, c: string, size: number, d: number, rank: number, side: 1 | -1 = 1): Num | null {
-    const n = this.take(rank); if (!n) return null; const k = this.k; n.s = size / BASE; n.o.setText(txt).setColor(c).setAlpha(1).setVisible(true).setScale(n.s * k); const b: Box = { x, y, w: n.o.width * n.s * k, h: (n.o.height - 6) * n.s * k }; this.live.length = 0; for (const q of this.all) if (q !== n && q.t < q.d * 0.85) this.live.push(q.box);
+    const n = this.take(rank); if (!n) return null; const k = this.k; n.s = size / BASE; n.o.setText(txt).setColor(c).setAlpha(1).setVisible(true).setScale(n.s * k); const b: Box = { x, y, w: n.o.width * n.s * k, h: (n.o.height - 6) * n.s * k }; this.live.length = 0; for (const q of this.all) if (q !== n && q.t < q.d * 0.85) this.live.push(q.box); if (zone === 'state') b.y = lift(this.live, x, y, { ...STATE_TEXT, dy: STATE_TEXT.dy * k }, b.w, b.h);
     const p = place(this.live, b, side, zone === 'name'); b.x = p.x; b.y = p.y; n.box = b; n.x = p.x; n.y = p.y; n.t = 0; n.d = d; n.id = -1; n.zone = zone; n.side = p.side; n.dx = n.dy = 0; n.rank = rank; n.sum = n.n = 0; n.o.setPosition(p.x, p.y); return n;
   }
   /** 狀態與提示（主角頭上、場景物件上） */

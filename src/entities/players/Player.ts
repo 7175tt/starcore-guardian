@@ -2,7 +2,7 @@ import { ATTACK_BUFFER, BUFFER, COMBO_WINDOW, CORNER, COYOTE, moveAccel, HEAVY_B
 import { CHARACTERS, type CharDef, type HitSpec, type Move } from '../../data/characters';
 import { makeBody, noInput, type Body, type InputState } from '../../core/types';
 import { collides, moveBody } from '../../systems/physics';
-import { CORE, CORE_K } from '../../data/characters/core';
+import { CORE, CORE_K, PASSIVE } from '../../data/characters/core';
 import { AFFIXES } from '../../data/items/affixes';
 import { Procs } from '../../systems/procs';
 import { derive, mitigate, type Derived, type Profile } from '../../systems/profile';
@@ -19,6 +19,7 @@ export class Player {
   dodgeT = 0; dodgeCd = 0; dodgeDir = 1; dodgeAge = 9; inv = 0; hurtT = 0; guard = false; guardAge = 9; guardBreak = 0; crouch = false; /** 按住上／下查看：-1、0、1（僅供攝影機） */ look = 0;
   cds = [0, 0, 0, 0]; sel = 0; shield = 0; shieldMax = 0; shieldT = 0; echoT = 0; droneT = 0; droneCd = 0; counterT = 0; dodgeBuffT = 0; fuel = 1; healT = 0; winT = 0; landT = 0; carrying: string | null = null; dashHits = new Set<any>(); prevInteract = false;
   /** 角色核心資源（不屈／殘影／專注／超載） */ core = 0; coreT = 0; /** 必定暴擊的出招序號 */ sureSeq = -1; private coreSeq = -1; overT = 0; private spent = 0; procs = new Procs(this);
+  /** 諾瓦被動的內建冷卻 */ private passT = 0; /** 受反擊強化的出招序號，與已計過第一下命中的序號 */ private boostSeq = -1; private boostDone = -1;
   /** 出招序號，供連擊評級辨識同一次出招 */ seq = 0; safe = { x: 0, y: 0, g: 1 as 1 | -1 }; stat = { melee: 0, ranged: 0 };
   constructor(public w: World, public p: Profile, x: number, y: number) { this.def = CHARACTERS[p.char]; this.d = derive(p); this.b = makeBody(x, y, 36, 84); this.safe = { x, y, g: 1 }; }
   refresh() { const old = this.d; this.d = derive(this.p); if (this.d.hp > old.hp) this.p.hp += this.d.hp - old.hp; this.p.hp = Math.min(this.p.hp, this.d.hp); this.p.ep = Math.min(this.p.ep, this.d.ep); }
@@ -27,6 +28,16 @@ export class Player {
   onHit(mv: string | undefined, seq: number | undefined, dist: number) {
     if (!mv || mv === 'drone' || mv === 'trap' || seq === undefined) return; if (mv.startsWith('skill')) this.procs.skillHit(+mv.slice(5)); if (seq === this.coreSeq) return; this.coreSeq = seq; const id = this.def.id; if (id === 'aria') this.gainCore(1); else if (id === 'kairo' && seq !== this.sureSeq) { if (dist > CORE_K.kairoFar) this.gainCore(1); else if (dist < CORE_K.kairoNear) this.gainCore(-1); }
   }
+  /** 專屬被動：本次命中額外的暴擊率（凱洛遠距射擊） */
+  passiveCrit(shot: boolean, mv: string | undefined, dist: number) { return this.def.id === 'kairo' && shot && !!mv && dist > PASSIVE.kairoFar ? PASSIVE.kairoCrit : 0; }
+  /** 專屬被動：造成傷害後的能量回復（凱洛遠距射擊、諾瓦技能與無人機） */
+  passiveHit(shot: boolean, skill: boolean, mv: string | undefined, dist: number) {
+    let n = 0; if (this.passiveCrit(shot, mv, dist)) n = PASSIVE.kairoEp; else if (this.def.id === 'nova' && skill && this.passT <= 0) { n = PASSIVE.novaEp; this.passT = PASSIVE.novaCd; } if (n) this.p.ep = Math.min(this.d.ep, this.p.ep + n);
+  }
+  /** 這一擊是否為反擊強化後的第一下命中 */
+  takeBoost(mv: string | undefined, seq: number | undefined) { if (seq === undefined || seq !== this.boostSeq || seq === this.boostDone || mv === 'dash') return false; this.boostDone = seq; return true; }
+  /** 反擊與閃避增益合計的傷害倍率；沒有時為 1 */
+  get boost() { return (this.counterT > 0 ? CORE_K.counter : 1) * (this.dodgeBuffT > 0 ? CORE_K.counter : 1); }
   get cx() { return this.b.x; }
   get cy() { return this.b.y - this.b.h / 2; }
   get busy() { return !!this.move && this.moveT < this.move.cancel; }
@@ -37,7 +48,7 @@ export class Player {
     if (this.dead) { b.vx = approach(b.vx, 0, 900 * dt); b.vy = Math.min(MAX_FALL, b.vy + GRAVITY * dt); moveBody(w, b, dt); this.setAnim('die'); return; }
     // ---- 計時器 ----
     for (const k of ['dodgeCd', 'inv', 'counterT', 'dodgeBuffT', 'echoT', 'comboT', 'healT', 'landT', 'winT', 'guardBreak'] as const) if (this[k] > 0) this[k] -= dt;
-    this.procs.tick(dt); if (this.overT > 0) this.overT -= dt; if (this.core > 0 && (this.coreT -= dt) <= 0) { this.core--; this.coreT = CORE[this.def.id].drop; }
+    if (this.passT > 0) this.passT -= dt; this.procs.tick(dt); if (this.overT > 0) this.overT -= dt; if (this.core > 0 && (this.coreT -= dt) <= 0) { this.core--; this.coreT = CORE[this.def.id].drop; }
     this.guardAge += dt; this.dodgeAge += dt; for (let i = 0; i < 4; i++) if (this.cds[i] > 0) this.cds[i] -= dt;
     if (this.shieldT > 0 && (this.shieldT -= dt) <= 0) this.shield = 0;
     this.p.ep = Math.min(this.d.ep, this.p.ep + this.d.regen * dt);
@@ -130,12 +141,12 @@ export class Player {
   epCost(i: number) { return this.def.id === 'nova' && this.core >= CORE.nova.max ? 0 : Math.round(this.def.skills[i].ep * (this.procs.has('thrift') ? 1 - AFFIXES.thrift.v : 1)); }
   cast(i: number) {
     const s = this.def.skills[i]; if (this.cds[i] > 0) { this.w.emit({ t: 'deny', why: '技能冷卻中' }); return; } const over = this.def.id === 'nova' && this.core >= CORE.nova.max, cost = this.epCost(i); if (this.p.ep < cost) { this.w.emit({ t: 'deny', why: '能量不足' }); return; }
-    this.p.ep -= cost; if (over) { this.core = 0; this.overT = CORE_K.novaDrone; if (this.droneT > 0) this.droneT += CORE_K.novaDrone; } else if (this.def.id === 'nova') this.gainCore(1); this.procs.cast(); this.cds[i] = s.cd * (this.d.fx.has('cdr') ? 0.75 : 1); this.start(s.move, 'skill' + i); this.w.emit({ t: 'cast', name: s.name });
+    this.p.ep -= cost; if (over) { this.core = 0; this.overT = CORE_K.novaDrone; if (this.droneT > 0) this.droneT += CORE_K.novaDrone; } else if (this.def.id === 'nova') this.gainCore(1); this.procs.cast(); this.p.s.skillCasts[i]++; this.cds[i] = s.cd * (this.d.fx.has('cdr') ? 0.75 : 1); this.start(s.move, 'skill' + i); this.w.emit({ t: 'cast', name: s.name });
   }
   /** 計算本次攻擊倍率：反擊、閃避增益、蓄力等 */
   private power(skill: boolean) {
     let k = this.d.atk; if (skill) k *= this.d.skill * (1 + this.p.skillLv[+this.moveKind.slice(5)] * 0.15);
-    if (this.counterT > 0) { k *= 1.6; } if (this.dodgeBuffT > 0) { k *= 1.6; } if (this.def.id === 'aria') k *= 1 + this.core * CORE_K.ariaHit; if (this.spent) k *= 1 + this.spent * CORE_K.rayneHeavy; if (this.sureSeq === this.seq) k *= CORE_K.kairoShot; return k * this.procs.power(this.moveKind);
+    if (this.boost > 1) { k *= this.boost; this.boostSeq = this.seq; } if (this.def.id === 'aria') k *= 1 + this.core * CORE_K.ariaHit; if (this.spent) k *= 1 + this.spent * CORE_K.rayneHeavy; if (this.sureSeq === this.seq) k *= CORE_K.kairoShot; return k * this.procs.power(this.moveKind);
   }
   private fire(h0: HitSpec) {
     const h: HitSpec = h0.type !== 'call' && h0.heavy && this.procs.has('crush') && !this.moveKind.startsWith('skill') ? { ...h0, stun: h0.stun * 1.35 } : h0;
@@ -161,7 +172,7 @@ export class Player {
   }
   addShield(n: number, t: number) { this.shield = Math.max(this.shield, n); this.shieldMax = Math.max(this.shield, 1); this.shieldT = t; this.w.emit({ t: 'sfx', id: 'shield' }); }
   heal(n: number) { n *= 1 + this.procs.set('life'); this.p.hp = Math.min(this.d.hp, this.p.hp + n); this.w.emit({ t: 'heal', x: this.b.x, y: this.cy, n: Math.round(n) }); }
-  useHeal() { if (this.dead || this.healT > 0 || this.hurtT > 0) return; if (this.p.heals <= 0) return this.w.emit({ t: 'deny', why: '沒有生命恢復裝置' }); if (this.p.hp >= this.d.hp) return this.w.emit({ t: 'deny', why: '生命值已滿' }); this.p.heals--; this.healT = 0.8; this.heal(this.d.hp * 0.45); this.w.emit({ t: 'sfx', id: 'heal' }); }
+  useHeal() { if (this.dead || this.healT > 0 || this.hurtT > 0) return; if (this.p.heals <= 0) return this.w.emit({ t: 'deny', why: '沒有生命恢復裝置' }); if (this.p.hp >= this.d.hp) return this.w.emit({ t: 'deny', why: '生命值已滿' }); this.p.heals--; this.w.levelStat((s) => s.healsUsed++); this.healT = 0.8; this.heal(this.d.hp * 0.45); this.w.emit({ t: 'sfx', id: 'heal' }); }
   useCell() { if (this.p.cells <= 0 || this.p.ep >= this.d.ep) return false; this.p.cells--; this.p.ep = Math.min(this.d.ep, this.p.ep + 60); this.w.emit({ t: 'sfx', id: 'heal' }); return true; }
   useShieldItem() { if (this.p.shields <= 0) return false; this.p.shields--; this.addShield(this.d.hp * 0.5, 12); return true; }
   fallOut() { const b = this.b; b.x = this.safe.x; b.y = this.safe.y; b.g = this.safe.g; b.vx = b.vy = 0; b.ride = null; this.move = null; this.dodgeT = 0; this.w.emit({ t: 'fx', id: 'respawn', x: b.x, y: this.cy }); this.takeRaw(this.d.hp * 0.12, ENV.pit); this.inv = 1.2; }
@@ -173,14 +184,14 @@ export class Player {
   /** 受擊判定：回傳結果供攻擊方決定後續 */
   hit(raw: number, sx: number, o: { heavy?: boolean; kb?: number; unblockable?: boolean; src?: any; by?: HurtBy } = {}): 'miss' | 'dodge' | 'block' | 'parry' | 'hit' {
     if (this.dead) return 'miss'; const w = this.w, by: HurtBy = o.by ?? { who: '未知來源', atk: '攻擊', type: 'melee' };
-    if (this.dodgeT > 0 || this.dodgeAge < 0.26) { if (this.dodgeAge < PERFECT_WINDOW && this.counterT <= 0) { this.counterT = 2.5; this.p.ep = Math.min(this.d.ep, this.p.ep + 12); this.p.s.dodges++; this.procs.perfect(); if (this.def.id === 'aria') this.gainCore(3); w.slowmo(0.35, 0.35); w.combo.bonus(COMBO.perfect); w.feel('perfect', this.b.x, this.cy); w.emit({ t: 'perfect', x: this.b.x, y: this.cy, text: '完美閃避' }); w.emit({ t: 'sfx', id: 'perfect' }); } return 'dodge'; }
+    if (this.dodgeT > 0 || this.dodgeAge < 0.26) { if (this.dodgeAge < PERFECT_WINDOW && this.counterT <= 0) { this.counterT = 2.5; this.p.ep = Math.min(this.d.ep, this.p.ep + 12); this.p.s.dodges++; this.p.s.perfectDodges++; this.procs.perfect(); if (this.def.id === 'aria') { this.gainCore(3); for (let i = 0; i < 4; i++) this.cds[i] = Math.max(0, this.cds[i] - PASSIVE.ariaCd); } w.slowmo(0.35, 0.35); w.combo.bonus(COMBO.perfect); w.feel('perfect', this.b.x, this.cy); w.emit({ t: 'perfect', x: this.b.x, y: this.cy, text: '完美閃避' }); w.emit({ t: 'sfx', id: 'perfect' }); } return 'dodge'; }
     if (this.inv > 0) return 'miss';
     let dmg = mitigate(raw * w.diff.enemyDmg, this.d.def);
     if (this.guard && !o.unblockable && sign(sx - this.b.x) === this.dir) {
-      if (this.def.id === 'rayne') this.gainCore(this.guardAge < PERFECT_WINDOW ? 3 : 1); this.procs.block(); if (this.guardAge < PERFECT_WINDOW) { this.p.s.parries++; this.counterT = 2.5; this.inv = 0.4; if (this.d.fx.has('parryEp')) this.p.ep = Math.min(this.d.ep, this.p.ep + 35); if (o.src?.parried) o.src.parried(); w.slowmo(0.3, 0.3); w.combo.bonus(COMBO.parry); w.feel('parry', this.b.x + this.dir * 30, this.cy); w.emit({ t: 'perfect', x: this.b.x, y: this.cy, text: '完美防禦' }); w.emit({ t: 'sfx', id: 'parry' }); if (this.d.fx.has('thorns')) w.thorns(this); return 'parry'; }
+      if (this.def.id === 'rayne') this.gainCore(this.guardAge < PERFECT_WINDOW ? 3 : 1); this.procs.block(); if (this.guardAge < PERFECT_WINDOW) { this.p.s.parries++; this.p.s.perfectParries++; this.counterT = 2.5; this.inv = 0.4; if (this.d.fx.has('parryEp')) this.p.ep = Math.min(this.d.ep, this.p.ep + 35); if (o.src?.parried) o.src.parried(); w.slowmo(0.3, 0.3); w.combo.bonus(COMBO.parry); w.feel('parry', this.b.x + this.dir * 30, this.cy); w.emit({ t: 'perfect', x: this.b.x, y: this.cy, text: '完美防禦' }); w.emit({ t: 'sfx', id: 'parry' }); if (this.d.fx.has('thorns')) w.thorns(this); return 'parry'; }
       dmg *= (1 - this.def.guard) * (1 - this.procs.set('wall')); const cost = o.heavy ? 14 : 7; if (this.p.ep < cost) { this.guard = false; this.guardBreak = 1; dmg *= 1.5; } this.p.ep = Math.max(0, this.p.ep - cost); this.b.vx = -this.dir * 200; this.inv = 0.18; w.emit({ t: 'sfx', id: 'block' }); w.emit({ t: 'fx', id: 'block', x: this.b.x + this.dir * 24, y: this.cy }); if (this.d.fx.has('thorns')) w.thorns(this); this.takeRaw(dmg, by, true, sx); return 'block';
     }
-    const armored = !!this.move && this.def.id === 'rayne' && this.moveKind !== 'air' && !o.heavy;
+    const armored = !!this.move && this.def.id === 'rayne' && this.moveKind !== 'air' && !o.heavy; if (armored) dmg *= 1 - PASSIVE.rayneCut;
     this.takeRaw(dmg, by, false, sx); if (this.dead) return 'hit'; if (this.def.id === 'aria') this.core = 0; if (armored) this.gainCore(1);
     this.inv = 0.75; if (!armored) { this.hurtT = o.heavy ? 0.34 : 0.2; this.b.vx = -sign(sx - this.b.x) * (o.kb ?? (o.heavy ? 380 : 240)); this.b.vy = -170 * this.b.g; this.dodgeT = 0; }
     if (this.carrying) this.w.dropBattery(this); w.emit({ t: 'sfx', id: 'hurt' }); w.feel(o.heavy ? 'hurtHeavy' : 'hurt', this.b.x, this.cy); w.comboHurt(); return 'hit';

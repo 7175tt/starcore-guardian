@@ -13,6 +13,8 @@ import { makePuzzle } from '../../src/puzzles/models';
 import { getLevel } from '../../src/data/levels';
 import { PROP_ART } from '../../src/data/levels/schema';
 import { solveStep } from '../bot';
+import { PASSIVE } from '../../src/data/characters/core';
+import { Combo } from '../../src/systems/combo';
 
 const start = (c: any = 'rayne', d: any = 'adventure') => { const s = Session.start(c, d), w = s.world; w.enemies.length = 0; w.def = { ...w.def, triggers: [] }; for (let i = 0; i < 30; i++) w.update(noInput()); w.modal = null; return { s, w, p: w.player }; };
 const run = (w: any, n: number, i: Partial<InputState> = {}) => { for (let k = 0; k < n; k++) { w.update({ ...noInput(), ...i }); } };
@@ -55,4 +57,41 @@ describe('內容與資源完整性', () => {
   it('結局以指定文字收尾', () => { expect(ENDING[ENDING.length - 1].text).toBe('即使只剩下一個人，只要希望仍在，守護的使命就不會結束。'); });
   it('每項美術都有完整描述，不會送出空白提示', () => { for (const a of CATALOG) expect(`${a.name}${a.desc}${a.use}`, a.key).not.toMatch(/undefined|null|NaN/); });
   it('正式程式不含測試鉤子，且不引用測試碼', () => { const src = (d: string): string => readdirSync(d, { withFileTypes: true }).map((f) => (f.isDirectory() ? src(d + '/' + f.name) : readFileSync(d + '/' + f.name, 'utf8'))).join('\n'); expect(/tests\/|debugMode|godMode|window\.app/.test(src('src'))).toBe(false); expect(existsSync('index.html')).toBe(true); });
+});
+describe('專屬被動', () => {
+  const still = (w: any, kind: any, dx: number) => { const e = foe(w, kind, dx); e.passive = true; e.hp = e.maxHp = 1e6; return e; };
+  it('每位角色都有名稱與說明，說明中的數值與資料一致', () => { for (const c of CHAR_IDS) { const q = CHARACTERS[c].passive; expect(q.name.length).toBeGreaterThan(1); expect(q.desc.length).toBeGreaterThan(8); } expect(CHARACTERS.rayne.passive.desc).toContain(`${PASSIVE.rayneCut * 100}%`); expect(CHARACTERS.aria.passive.desc).toContain(`${PASSIVE.ariaCd} 秒`); expect(CHARACTERS.kairo.passive.desc).toContain(`+${PASSIVE.kairoCrit * 100}%`); expect(CHARACTERS.kairo.passive.desc).toContain(`${PASSIVE.kairoEp} 點`); expect(CHARACTERS.nova.passive.desc).toContain(`${PASSIVE.novaEp} 點`); expect(CHARACTERS.nova.passive.desc).toContain(`${PASSIVE.novaCd} 秒`); });
+  it('雷恩：地面攻擊硬扛輕擊且減傷 15%；重擊、空中攻擊與其他角色不適用', () => {
+    const take = (c: any, kind: 'combo0' | 'air' | null, heavy = false) => { const { s, p } = start(c); if (kind) p.start(kind === 'air' ? p.def.air : p.def.combo[0], kind); const h = s.profile.hp; expect(p.hit(40, p.b.x + 50, { heavy })).toBe('hit'); return { n: h - s.profile.hp, stun: p.hurtT }; };
+    const base = take('rayne', null), arm = take('rayne', 'combo0'); expect(base.stun).toBeGreaterThan(0); expect(arm.stun).toBeLessThanOrEqual(0); expect(arm.n / base.n).toBeCloseTo(0.85, 5);
+    for (const q of [take('rayne', 'combo0', true), take('rayne', 'air')]) { expect(q.stun).toBeGreaterThan(0); expect(q.n).toBeCloseTo(base.n, 5); } const k = take('kairo', 'combo0'), k0 = take('kairo', null); expect(k.stun).toBeGreaterThan(0); expect(k.n).toBeCloseTo(k0.n, 5);
+  });
+  it('艾莉亞：完美閃避使所有技能冷卻縮短 1.5 秒且不低於 0；一般閃避與其他角色不變', () => {
+    const go = (c: any, perfect = true) => { const { w, p } = start(c); w.update({ ...noInput(), dash: true }); if (!perfect) p.dodgeAge = 0.2; p.cds = [5, 1, 0, 3]; expect(p.hit(20, p.b.x + 50)).toBe('dodge'); return p.cds; };
+    expect(go('aria')).toEqual([3.5, 0, 0, 1.5]); expect(go('aria', false)).toEqual([5, 1, 0, 3]); expect(go('rayne')).toEqual([5, 1, 0, 3]);
+  });
+  it('凱洛：只有遠距射擊命中才回復 3 EP 並提高暴擊率', () => {
+    const ep = (c: any, dx: number, o: object) => { const { s, w, p } = start(c), e = still(w, 'lmech', dx); s.profile.ep = 20; w.hurtEnemy(e, 5, { x: p.b.x, kb: 0, stun: 0, mv: 'combo0', seq: 1, ...o }); return s.profile.ep - 20; };
+    expect(ep('kairo', 300, { shot: true })).toBe(3); expect(ep('kairo', 200, { shot: true })).toBe(0); expect(ep('kairo', 300, {})).toBe(0); expect(ep('kairo', 300, { shot: true, mv: undefined })).toBe(0); expect(ep('nova', 300, { shot: true })).toBe(0);
+    const rate = (dx: number) => { const { w, p } = start('kairo'), e = still(w, 'lmech', dx); let n = 0; for (let i = 0; i < 4000; i++) { e.hp = 1e6; w.events.length = 0; w.hurtEnemy(e, 5, { x: p.b.x, kb: 0, stun: 0, mv: 'combo0', seq: i, shot: true }); if (w.events.some((q: any) => q.t === 'dmg' && q.crit)) n++; } return n / 4000; };
+    expect(rate(300) - rate(200)).toBeGreaterThan(0.08); expect(rate(300) - rate(200)).toBeLessThan(0.16);
+    const { s, w, p } = start('kairo'); still(w, 'lmech', 330); s.profile.ep = 20; p.d.regen = 0; p.start(p.def.combo[0], 'combo0'); run(w, 40); expect(s.profile.ep).toBe(23);
+  });
+  it('諾瓦：技能與無人機命中回復 2 EP，0.4 秒內只算一次；普攻不回復', () => {
+    const { s, w, p } = start('nova'), e = still(w, 'lmech', 200); p.d.regen = 0; s.profile.ep = 20; const hit = (o: object) => w.hurtEnemy(e, 5, { x: p.b.x, kb: 0, stun: 0, seq: 1, ...o });
+    hit({ mv: 'combo0' }); expect(s.profile.ep).toBe(20); for (let i = 0; i < 5; i++) hit({ mv: 'skill0', skill: true }); expect(s.profile.ep).toBe(22); w.stop = 0; run(w, 12); hit({ mv: 'skill0', skill: true }); expect(s.profile.ep).toBe(22); w.stop = 0; run(w, 16); hit({ mv: 'drone', skill: true }); expect(s.profile.ep).toBe(24);
+    s.profile.ep = p.d.ep; w.stop = 0; run(w, 30); hit({ mv: 'skill0', skill: true }); expect(s.profile.ep).toBe(p.d.ep);
+  });
+});
+describe('反擊強化與連續命中', () => {
+  it('強化的那次出招只有第一下命中帶額外回饋，傷害倍率維持 1.6', () => { const { w, p } = start('aria'), e = foe(w, 'lmech', 45); e.passive = true; e.hp = e.maxHp = 1e6; expect(p.boost).toBe(1); p.counterT = 2.5; expect(p.boost).toBe(1.6); p.dir = 1; p.start(p.def.combo[3], 'combo3'); const ev: any[] = []; for (let i = 0; i < 40; i++) { w.update(noInput()); ev.push(...w.events.splice(0).filter((q: any) => q.t === 'hit')); } expect(ev.length).toBe(2); expect(ev.map((q) => q.boost)).toEqual([true, false]); expect(p.counterT).toBeLessThanOrEqual(0); });
+  it('連續命中數：3 秒未命中或受擊歸零，評級仍依原規則保留', () => { const c = new Combo(); for (let i = 0; i < 6; i++) c.hit('combo0', i, 'normal', false, false); expect(c.hits).toBe(6); c.hurt('adventure'); expect([c.hits, c.n]).toEqual([0, 3]); c.hit('combo0', 9, 'normal', false, false); expect(c.hits).toBe(1); for (let i = 0; i < 181; i++) c.tick(1 / 60); expect([c.hits, c.n]).toEqual([0, 0]); });
+});
+describe('奧米伽護盾循環', () => {
+  it.each([['story', 14, 1], ['adventure', 11, 1], ['guardian', 10, 0]] as const)('%s：核心外露 %d 秒；再次展開時 %d 座控制台已停機', (d, sec, free) => {
+    const s = Session.start('rayne', d); s.profile.unlocked = 8; s.goto(8); const w = s.world, a = w.def.arenas.find((q) => q.boss)!; w.profile.seen.push('omega.in'); w.player.b.x = (a.x0 + 5) * 48; w.player.b.y = a.y * 48; for (let i = 0; i < 10; i++) { if (w.modal) w.closeModal(); w.update(noInput()); }
+    const o = w.boss as Omega; expect(o).toBeInstanceOf(Omega); o.state = 'approach'; o.enter(2); o.transT = 0; expect(o.consoles.filter((c) => c.done)).toHaveLength(0); const tick = () => { s.profile.hp = 9999; w.player.inv = 1; w.stop = 0; w.slowT = 0; if (w.modal) w.closeModal(); w.update(noInput()); };
+    o.consoles.forEach((c) => (c.done = true)); for (let i = 0; i < 5 && o.shieldUp; i++) tick(); expect(o.exposeT).toBeGreaterThan(sec - 0.1); expect(o.exposeT).toBeLessThanOrEqual(sec); for (let i = 0; i < 60 * (sec + 1) && !o.shieldUp; i++) tick(); expect(o.shieldUp).toBe(true); expect(o.cycle).toBe(2); expect(o.consoles.filter((c) => c.done)).toHaveLength(free);
+    for (const c of o.consoles) if (!c.done) { expect(w.usable(w.props.find((p) => p.def.id === c.id)!)).toBe(true); c.done = true; } for (let i = 0; i < 5; i++) tick(); expect(o.shieldUp).toBe(false);
+  });
 });
