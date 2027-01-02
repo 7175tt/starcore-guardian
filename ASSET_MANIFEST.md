@@ -2,7 +2,7 @@
 
 由 `npm run art -- manifest` 自 `src/art/catalog.ts` 與 `docs/art/codex-log.jsonl` 產生，請勿手動編輯。
 
-**總數 599｜已有正式圖檔 599｜驗收完成 572｜未製作 0**
+**總數 599｜已有正式圖檔 599｜驗收完成 599｜未製作 0**
 
 音樂與音效為 WebAudio 即時合成，不使用音檔，因此 `assets/audio/` 不含檔案。
 
@@ -517,18 +517,18 @@
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| fx_slash_aria | 雙刃斬・右刀 | vfx | 普攻第一、三段、空中攻擊 | assets/vfx/aria/slash_aria.png | 256×256×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 整張畫成冰藍與青色並帶雪花冰晶；必須改為洋紅與粉白，刀光極薄銳利，不要雪花、冰晶或煙霧 |
-| fx_aria_slash_reverse | 雙刃斬・左刀反挑 | vfx | 普攻第二段 | assets/vfx/aria/aria_slash_reverse.png | 256×256×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 整張畫成冰藍與青色並帶雪花冰晶；必須改為洋紅與粉白，刀光極薄銳利，不要雪花、冰晶或煙霧 |
-| fx_aria_cross | 交叉終結斬 | vfx | 普攻終結、六連終結、蓄力 | assets/vfx/aria/aria_cross.png | 384×384×7 | PNG | 需重畫 | 無 | 未通過 | 是 | 整張畫成冰藍與青色並帶雪花冰晶；必須改為洋紅與粉白，刀光極薄銳利，不要雪花、冰晶或煙霧 |
-| fx_aria_heavy | 雙刃重擊 | vfx | 重攻擊 | assets/vfx/aria/aria_heavy.png | 384×384×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 整張畫成冰藍與青色並帶雪花冰晶；必須改為洋紅與粉白，刀光極薄銳利，不要雪花、冰晶或煙霧 |
-| fx_aria_charge | 雙刃蓄力 | vfx | 重擊前搖、蓄力 | assets/vfx/aria/aria_charge.png | 128×128×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 整張畫成冰藍與青色並帶雪花冰晶；必須改為洋紅與粉白，刀光極薄銳利，不要雪花、冰晶或煙霧 |
-| fx_aria_flurry | 六連斬刀光 | vfx | 技能一 雙刃連擊（程式逐刀旋轉與縮放） | assets/vfx/aria/aria_flurry.png | 256×256×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 整張畫成冰藍與青色並帶雪花冰晶；必須改為洋紅與粉白，刀光極薄銳利，不要雪花、冰晶或煙霧 |
-| fx_aria_blink_start | 閃現起點 | vfx | 技能二 高速突進起點 | assets/vfx/aria/aria_blink_start.png | 192×192×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 整張畫成冰藍與青色並帶雪花冰晶；必須改為洋紅與粉白，刀光極薄銳利，不要雪花、冰晶或煙霧 |
-| fx_aria_blink_trail | 閃現路徑 | vfx | 技能二 高速突進路徑（依實際距離拉伸） | assets/vfx/aria/aria_blink_trail.png | 512×128×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 整張畫成冰藍與青色並帶雪花冰晶；必須改為洋紅與粉白，刀光極薄銳利，不要雪花、冰晶或煙霧 |
-| fx_aria_blink_end | 閃現終點 | vfx | 技能二 高速突進終點 | assets/vfx/aria/aria_blink_end.png | 192×192×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 整張畫成冰藍與青色並帶雪花冰晶；必須改為洋紅與粉白，刀光極薄銳利，不要雪花、冰晶或煙霧 |
-| fx_aria_rise | 螺旋升空斬 | vfx | 技能三 空中斬擊 | assets/vfx/aria/aria_rise.png | 384×384×8 | PNG | 需重畫 | 無 | 未通過 | 是 | 整張畫成冰藍與青色並帶雪花冰晶；必須改為洋紅與粉白，刀光極薄銳利，不要雪花、冰晶或煙霧 |
-| fx_aria_echo | 殘影啟動 | vfx | 技能四 殘影模式 | assets/vfx/aria/aria_echo.png | 256×256×7 | PNG | 需重畫 | 無 | 未通過 | 是 | 整張畫成冰藍與青色並帶雪花冰晶；必須改為洋紅與粉白，刀光極薄銳利，不要雪花、冰晶或煙霧 |
-| fx_aria_echo_hit | 殘影追斬 | vfx | 殘影追加傷害、雙刃命中痕 | assets/vfx/aria/aria_echo_hit.png | 256×96×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 整張畫成冰藍與青色並帶雪花冰晶；必須改為洋紅與粉白，刀光極薄銳利，不要雪花、冰晶或煙霧 |
+| fx_slash_aria | 雙刃斬・右刀 | vfx | 普攻第一、三段、空中攻擊 | assets/vfx/aria/slash_aria.png | 256×256×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_aria_slash_reverse | 雙刃斬・左刀反挑 | vfx | 普攻第二段 | assets/vfx/aria/aria_slash_reverse.png | 256×256×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_aria_cross | 交叉終結斬 | vfx | 普攻終結、六連終結、蓄力 | assets/vfx/aria/aria_cross.png | 384×384×7 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_aria_heavy | 雙刃重擊 | vfx | 重攻擊 | assets/vfx/aria/aria_heavy.png | 384×384×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_aria_charge | 雙刃蓄力 | vfx | 重擊前搖、蓄力 | assets/vfx/aria/aria_charge.png | 128×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_aria_flurry | 六連斬刀光 | vfx | 技能一 雙刃連擊（程式逐刀旋轉與縮放） | assets/vfx/aria/aria_flurry.png | 256×256×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_aria_blink_start | 閃現起點 | vfx | 技能二 高速突進起點 | assets/vfx/aria/aria_blink_start.png | 192×192×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_aria_blink_trail | 閃現路徑 | vfx | 技能二 高速突進路徑（依實際距離拉伸） | assets/vfx/aria/aria_blink_trail.png | 512×128×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_aria_blink_end | 閃現終點 | vfx | 技能二 高速突進終點 | assets/vfx/aria/aria_blink_end.png | 192×192×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_aria_rise | 螺旋升空斬 | vfx | 技能三 空中斬擊 | assets/vfx/aria/aria_rise.png | 384×384×8 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_aria_echo | 殘影啟動 | vfx | 技能四 殘影模式 | assets/vfx/aria/aria_echo.png | 256×256×7 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_aria_echo_hit | 殘影追斬 | vfx | 殘影追加傷害、雙刃命中痕 | assets/vfx/aria/aria_echo_hit.png | 256×96×5 | PNG | 完成 | 無 | 通過 | 是 |  |
 
 ## 14. 特效：凱洛（11/11）
 
@@ -538,10 +538,10 @@
 | fx_kairo_muzzle_heavy | 重型槍口火光 | vfx | 重攻擊 | assets/vfx/kairo/kairo_muzzle_heavy.png | 256×192×5 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_kairo_tracer | 曳光彈 | vfx | 普攻與技能一的子彈 | assets/vfx/kairo/kairo_tracer.png | 128×64×4 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_kairo_charge | 磁軌充能 | vfx | 技能二前搖、重擊、蓄力 | assets/vfx/kairo/kairo_charge.png | 192×192×8 | PNG | 完成 | 無 | 通過 | 是 |  |
-| fx_kairo_rail_release | 磁軌釋放 | vfx | 技能二 蓄力射擊、蓄力攻擊 | assets/vfx/kairo/kairo_rail_release.png | 384×256×7 | PNG | 需重畫 | 無 | 未通過 | 是 | 第 3、4 格右端被格線垂直切斷；噴流須在格內自然收尖，右側留 6% 以上空白，維持冰藍與白 |
-| fx_kairo_rail_trail | 電離尾跡 | vfx | 磁軌彈殘留軌跡（依長度拉伸） | assets/vfx/kairo/kairo_rail_trail.png | 512×96×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 各格大小與高度不一，第 5、6 格混入碎片；六格光軌必須同長、同高度、垂直置中，不要跨越格線，維持冰藍與白 |
+| fx_kairo_rail_release | 磁軌釋放 | vfx | 技能二 蓄力射擊、蓄力攻擊 | assets/vfx/kairo/kairo_rail_release.png | 384×256×7 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_kairo_rail_trail | 電離尾跡 | vfx | 磁軌彈殘留軌跡（依長度拉伸） | assets/vfx/kairo/kairo_rail_trail.png | 512×96×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_kairo_rail_impact | 磁軌貫穿 | vfx | 槍擊命中 | assets/vfx/kairo/kairo_rail_impact.png | 384×192×6 | PNG | 完成 | 無 | 通過 | 是 |  |
-| fx_kairo_orb_trail | 追蹤彈尾跡 | vfx | 技能三 追蹤能源彈尾跡 | assets/vfx/kairo/kairo_orb_trail.png | 128×64×4 | PNG | 需重畫 | 無 | 未通過 | 是 | 第 3、4 格被切到並混入隔壁影格；四格尾焰大小一致、垂直置中、四周留白，前端在右，維持冰藍與白 |
+| fx_kairo_orb_trail | 追蹤彈尾跡 | vfx | 技能三 追蹤能源彈尾跡 | assets/vfx/kairo/kairo_orb_trail.png | 128×64×4 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_kairo_orb_explosion | 能源彈爆裂 | vfx | 技能三 命中 | assets/vfx/kairo/kairo_orb_explosion.png | 256×256×8 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_kairo_trap_activate | 陷阱觸發 | vfx | 技能四 電磁陷阱 | assets/vfx/kairo/kairo_trap_activate.png | 256×128×8 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_kairo_trap_arc | 電磁電弧 | vfx | 技能四 觸發、電弧 | assets/vfx/kairo/kairo_trap_arc.png | 384×384×8 | PNG | 完成 | 無 | 通過 | 是 |  |
@@ -550,18 +550,18 @@
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| fx_nova_muzzle | 脈衝槍口 | vfx | 普攻、重攻擊 | assets/vfx/nova/nova_muzzle.png | 192×128×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 畫成紫色與洋紅；必須改為薄荷綠與青白，由方格、節點、細電路線與分段弧構成 |
-| fx_nova_pulse_trail | 脈衝尾跡 | vfx | 脈衝彈尾跡 | assets/vfx/nova/nova_pulse_trail.png | 128×64×4 | PNG | 需重畫 | 無 | 未通過 | 是 | 畫成紫色與洋紅；必須改為薄荷綠與青白，由方格、節點、細電路線與分段弧構成；前端（最亮處）必須在右側、向左漸淡，四格必須在同一高度垂直置中 |
-| fx_nova_charge | 電路充能 | vfx | 蓄力、技能前搖 | assets/vfx/nova/nova_charge.png | 192×192×8 | PNG | 需重畫 | 無 | 未通過 | 是 | 畫成紫色與洋紅；必須改為薄荷綠與青白，由方格、節點、細電路線與分段弧構成 |
-| fx_nova_orb | 蓄力脈衝球 | vfx | 蓄力攻擊的投射物 | assets/vfx/nova/nova_orb.png | 192×192×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 畫成紫色與洋紅；必須改為薄荷綠與青白，由方格、節點、細電路線與分段弧構成 |
-| fx_nova_wave | 脈衝波 | vfx | 技能一 脈衝射擊 | assets/vfx/nova/nova_wave.png | 384×384×7 | PNG | 需重畫 | 無 | 未通過 | 是 | 畫成紫色與洋紅；必須改為薄荷綠與青白，由方格、節點、細電路線與分段弧構成 |
-| fx_nova_drone_deploy | 無人機展開 | vfx | 技能二 維修無人機 | assets/vfx/nova/nova_drone_deploy.png | 192×192×8 | PNG | 需重畫 | 無 | 未通過 | 是 | 畫成紫色與洋紅；必須改為薄荷綠與青白，由方格、節點、細電路線與分段弧構成 |
-| fx_nova_drone_fire | 無人機射擊 | vfx | 無人機攻擊 | assets/vfx/nova/nova_drone_fire.png | 96×64×4 | PNG | 需重畫 | 無 | 未通過 | 是 | 畫成紫色與洋紅；必須改為薄荷綠與青白，由方格、節點、細電路線與分段弧構成 |
-| fx_nova_emp | 電磁脈衝場 | vfx | 技能三 電磁干擾（判定為 640×420 矩形） | assets/vfx/nova/nova_emp.png | 640×420×8 | PNG | 需重畫 | 無 | 未通過 | 是 | 畫成紫色與洋紅；必須改為薄荷綠與青白，由方格、節點、細電路線與分段弧構成 |
-| fx_nova_emp_arc | 訊號電弧 | vfx | 技能三、蓄力 | assets/vfx/nova/nova_emp_arc.png | 384×384×7 | PNG | 需重畫 | 無 | 未通過 | 是 | 畫成紫色與洋紅；必須改為薄荷綠與青白，由方格、節點、細電路線與分段弧構成 |
-| fx_nova_barrier | 防禦屏障 | vfx | 技能四 防禦屏障（持續） | assets/vfx/nova/nova_barrier.png | 256×256×8 | PNG | 需重畫 | 無 | 未通過 | 是 | 畫成紫色與洋紅；必須改為薄荷綠與青白，由方格、節點、細電路線與分段弧構成 |
-| fx_nova_barrier_break | 屏障崩解 | vfx | 屏障耗盡 | assets/vfx/nova/nova_barrier_break.png | 384×384×8 | PNG | 需重畫 | 無 | 未通過 | 是 | 畫成紫色與洋紅；必須改為薄荷綠與青白，由方格、節點、細電路線與分段弧構成 |
-| fx_nova_glitch | 訊號故障 | vfx | 脈衝命中 | assets/vfx/nova/nova_glitch.png | 192×192×6 | PNG | 需重畫 | 無 | 未通過 | 是 | 畫成紫色與洋紅；必須改為薄荷綠與青白，由方格、節點、細電路線與分段弧構成 |
+| fx_nova_muzzle | 脈衝槍口 | vfx | 普攻、重攻擊 | assets/vfx/nova/nova_muzzle.png | 192×128×5 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_nova_pulse_trail | 脈衝尾跡 | vfx | 脈衝彈尾跡 | assets/vfx/nova/nova_pulse_trail.png | 128×64×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_nova_charge | 電路充能 | vfx | 蓄力、技能前搖 | assets/vfx/nova/nova_charge.png | 192×192×8 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_nova_orb | 蓄力脈衝球 | vfx | 蓄力攻擊的投射物 | assets/vfx/nova/nova_orb.png | 192×192×6 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_nova_wave | 脈衝波 | vfx | 技能一 脈衝射擊 | assets/vfx/nova/nova_wave.png | 384×384×7 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_nova_drone_deploy | 無人機展開 | vfx | 技能二 維修無人機 | assets/vfx/nova/nova_drone_deploy.png | 192×192×8 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_nova_drone_fire | 無人機射擊 | vfx | 無人機攻擊 | assets/vfx/nova/nova_drone_fire.png | 96×64×4 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_nova_emp | 電磁脈衝場 | vfx | 技能三 電磁干擾（判定為 640×420 矩形） | assets/vfx/nova/nova_emp.png | 640×420×8 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_nova_emp_arc | 訊號電弧 | vfx | 技能三、蓄力 | assets/vfx/nova/nova_emp_arc.png | 384×384×7 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_nova_barrier | 防禦屏障 | vfx | 技能四 防禦屏障（持續） | assets/vfx/nova/nova_barrier.png | 256×256×8 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_nova_barrier_break | 屏障崩解 | vfx | 屏障耗盡 | assets/vfx/nova/nova_barrier_break.png | 384×384×8 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_nova_glitch | 訊號故障 | vfx | 脈衝命中 | assets/vfx/nova/nova_glitch.png | 192×192×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 
 ## 16. 特效：敵人與守衛共用（20/20）
 
