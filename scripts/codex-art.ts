@@ -8,7 +8,7 @@
    npm run art -- fit                    重新量測大小與腳底校正（gen 結束時自動執行）
    npm run art -- manifest               重寫 ASSET_MANIFEST.md */
 import { spawnSync } from 'node:child_process'; import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'; import { dirname, resolve } from 'node:path'; import sharp from 'sharp';
-import { BY_KEY, CATALOG, FOOT, THEMES, type AssetSpec } from '../src/art/catalog'; import { cut, lay } from './cut'; import { ENEMIES } from '../src/data/enemies'; import { BOSSES } from '../src/data/enemies/bosses';
+import { BY_KEY, CATALOG, FOOT, THEMES, type AssetSpec } from '../src/art/catalog'; import { cut, lay } from './cut'; import { HUE, vfxIssues } from './vfx-check'; import { ENEMIES } from '../src/data/enemies'; import { BOSSES } from '../src/data/enemies/bosses';
 
 const ROOT = resolve(import.meta.dirname, '..'), LOG = resolve(ROOT, 'docs/art/codex-log.jsonl'), RAW = resolve(ROOT, 'art-raw'), BIN = process.env.CODEX_BIN ?? 'codex';
 interface Rec { key: string; at: string; step: 'gen' | 'post' | 'accept' | 'reject' | 'fail'; note?: string }
@@ -34,7 +34,7 @@ export function prompt(a: AssetSpec, fix = '') {
 - 世界觀：遙遠未來，曙光聯邦的守護者孤身深入由最終守護者奧米伽掌控的巨大宇宙堡壘，奪回星核；孤獨、壯闊、仍懷希望
 - 內容描述：${a.desc}
 - 美術風格：高品質手繪 2D 動作遊戲美術，寫實比例的半寫實科幻，清楚剪影、細緻裝甲刻線、受控的能量光；遵循 ART_STYLE_GUIDE.md；原創設計，不得模仿既有作品的角色或標誌
-- 色彩：${th ? th.d : '依內容描述；暗部為冷藍灰，能量線為唯一高彩度處'}
+- 色彩：${th ? th.d : vfx && a.who && HUE[a.who] ? `整張以${HUE[a.who].name}為主色（至少七成），中心可為白色；${HUE[a.who].no}` : vfx && a.who === 'kairo' ? '以冰藍與白為主色，不要橙色、黃色與火焰；即使參考圖帶有橙色也不可沿用' : '依內容描述；暗部為冷藍灰，能量線為唯一高彩度處'}
 - 視角與構圖：${vfx ? `正側面 2D 視角；特效${a.facing ?? '朝右'}${a.arc ? `；揮砍由 ${a.arc[0]}° 掃到 ${a.arc[1]}°（0° 為正右方、負值向上，以弧心為準），弧心必須在單格正中央，弧外緣半徑為單格寬度的 40%，垂直壓扁比例 ${a.arc[2]}；程式會依各招式旋轉與翻轉，所有影格的弧心與角度不得移動` : ''}` : a.type === 'sheet' || a.type === 'tiles' ? '正側面 2D 橫向捲軸視角，角色一律面向右方' : a.type === 'bg' ? '正側面、無透視消失點偏移，左右邊緣可無縫銜接，主要平台活動區（下方 40%）保持低對比' : '依內容描述'}
 - 版面：${lay}
 - 光影：${vfx ? '特效自身發光，明暗由核心向外遞減；要有手繪動畫特效的清楚形體與碎裂邊緣，不是模糊光暈或單純圓圈' : '左上主光、右後方輪廓光、能量部位自發光'}
@@ -47,7 +47,7 @@ export function prompt(a: AssetSpec, fix = '') {
 ${vfx ? '- 特效驗收：真正透明、無黑底白底棋盤格；縮小到遊戲尺寸仍能看出形狀與方向；不得抄襲任何既有遊戲的招式特效\n' : ''}完成後以一句話回報是否成功寫入 ${raw}。`;
 }
 /** 參考圖：先立繪或待機，再同角色既有動畫，維持一致性 */
-function refOf(a: AssetSpec) { const o: string[] = []; const has = (p?: string) => { if (p && p !== a.path && !o.includes(p) && existsSync(resolve(ROOT, p))) o.push(p); }; has(a.ref); if (a.type === 'vfx' && a.group >= 12 && a.group <= 15) { has(`assets/characters/${a.who}/attack1.png`); has(BY_KEY.get(a.who === 'kairo' || a.who === 'nova' ? (a.who === 'nova' ? 'fx_nova_muzzle' : 'fx_muzzle') : `fx_slash_${a.who}`)?.path); } if (a.type === 'sheet') has(BY_KEY.get(a.key.replace(/_[^_]+$/, '_idle'))?.path); if (a.key.startsWith('avatar_')) has(BY_KEY.get(a.key.replace('avatar', 'portrait'))?.path); if (a.key === 'cover' || a.key.startsWith('scene_')) if (a.ref && a.key.startsWith('scene_')) return o; else for (const c of ['rayne', 'aria', 'kairo', 'nova']) has(`assets/characters/${c}/portrait.png`); return o; }
+function refOf(a: AssetSpec) { const o: string[] = []; /* 被退回或檢查未過的特效圖不得當參考，否則錯誤的配色會一路傳下去 */ const ok = (p: string) => !['reject', 'fail'].includes(last(CATALOG.find((q) => q.path === p)?.key ?? '')?.step ?? ''); const has = (p?: string, chk = false) => { if (p && (!chk || ok(p)) && p !== a.path && !o.includes(p) && existsSync(resolve(ROOT, p))) o.push(p); }; has(a.ref); if (a.type === 'vfx' && a.group >= 12 && a.group <= 15) { has(`assets/characters/${a.who}/attack1.png`); has(BY_KEY.get(a.who === 'kairo' || a.who === 'nova' ? (a.who === 'nova' ? 'fx_nova_muzzle' : 'fx_muzzle') : `fx_slash_${a.who}`)?.path, true); } if (a.type === 'sheet') has(BY_KEY.get(a.key.replace(/_[^_]+$/, '_idle'))?.path); if (a.key.startsWith('avatar_')) has(BY_KEY.get(a.key.replace('avatar', 'portrait'))?.path); if (a.key === 'cover' || a.key.startsWith('scene_')) if (a.ref && a.key.startsWith('scene_')) return o; else for (const c of ['rayne', 'aria', 'kairo', 'nova']) has(`assets/characters/${c}/portrait.png`); return o; }
 
 type Px = { data: Buffer; w: number; h: number };
 const load = async (p: string, W: number, H: number): Promise<Px> => { const { data, info } = await sharp(p).resize(W, H, { fit: 'fill' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return { data, w: info.width, h: info.height }; };
@@ -67,7 +67,7 @@ export async function post(a: AssetSpec): Promise<string[]> {
     const p = await load(src, g.W, g.H); matte(p, a.matte ?? 'black'); const cw = Math.floor(g.W / g.c), ch = Math.floor(g.H / g.r), k = Math.min(a.w / cw, a.h / ch), W = Math.round(cw * k), H = Math.round(ch * k), full = sharp(p.data, { raw: { width: p.w, height: p.h, channels: 4 } }), cols = a.cols ?? a.frames, ov: sharp.OverlayOptions[] = []; let top = 0, best = 0;
     for (let i = 0; i < a.frames; i++) { const x = (i % g.c) * cw, y = Math.floor(i / g.c) * ch, b = bbox(p, x, y, cw, ch); let e = 0, lum = 0; for (let q = 0; q < cw; q++) for (const r of [0, ch - 1]) if (p.data[((y + r) * p.w + x + q) * 4 + 3] > 60) e++; if (!a.tile) for (let q = 0; q < ch; q++) for (const c of [0, cw - 1]) if (p.data[((y + q) * p.w + x + c) * 4 + 3] > 60) e++; for (let q = 3, n = cw * ch; n--; ) { const j = ((y + Math.floor(n / cw)) * p.w + x + (n % cw)) * 4; lum += p.data[j + q]; } if (b.fill < 0.002 && i < a.frames - 1) bad.push(`第 ${i + 1} 格是空的`); if (b.fill > 0.92 && !a.tile) bad.push(`第 ${i + 1} 格沒有透明背景`); if (e > (cw + ch) * 0.06) bad.push(`第 ${i + 1} 格超出格線`); if (lum > top) { top = lum; best = i; }
       ov.push({ input: await full.clone().extract({ left: x, top: y, width: cw, height: ch }).resize(W, H, { fit: 'fill' }).png().toBuffer(), left: (i % cols) * a.w + Math.round((a.w - W) / 2), top: Math.floor(i / cols) * a.h + Math.round((a.h - H) / 2) }); }
-    if (!a.loop && a.frames > 4 && Math.abs(best - (a.peak ?? 0)) > 3) console.log(`（提醒：最亮格為第 ${best + 1} 格，預期第 ${(a.peak ?? 0) + 1} 格，請於演練場確認）`); await sharp({ create: { width: a.w * cols, height: a.h * Math.ceil(a.frames / cols), channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(ov).png({ compressionLevel: 9, palette: true, quality: 95 }).toFile(out); return bad;
+    if (!a.loop && a.frames > 4 && Math.abs(best - (a.peak ?? 0)) > 3) console.log(`（提醒：最亮格為第 ${best + 1} 格，預期第 ${(a.peak ?? 0) + 1} 格，請於演練場確認）`); await sharp({ create: { width: a.w * cols, height: a.h * Math.ceil(a.frames / cols), channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(ov).png({ compressionLevel: 9, palette: true, quality: 95 }).toFile(out); const fin = await sharp(out).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return [...bad, ...vfxIssues(a, fin.data, fin.info.width)];
   }
   if (a.type === 'sheet') {
     const p = await load(src, g.W, g.H); key(p); const k = cut(p, a.frames, g.c, g.r); if (k.bad.length) return [...bad, ...k.bad]; const L = lay(p, k, a.w, a.h, a.h / (g.H / g.r), FOOT), ov: sharp.OverlayOptions[] = [];
