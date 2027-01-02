@@ -1,7 +1,7 @@
 /* 特效圖的自動檢查：角色配色、尾跡的朝向與對位。產圖後立即檢查，不符就帶著原因重畫 */
 import type { AssetSpec } from '../src/art/catalog';
 /** 角色招式的主色範圍（色相角度）與佔比下限；依角色設定與介面配色 */
-export const HUE: Record<string, { from: number; to: number; name: string; no: string }> = { aria: { from: 285, to: 352, name: '洋紅與粉色', no: '不得出現冰藍、青色、雪花或冰晶' }, nova: { from: 125, to: 190, name: '薄荷綠與青綠', no: '不得出現紫色、洋紅或粉紅' } };
+export const HUE: Record<string, { from: number; to: number; name: string; no: string }> = { aria: { from: 285, to: 352, name: '洋紅與粉色', no: '不得出現冰藍、青色、雪花或冰晶' }, nova: { from: 125, to: 190, name: '薄荷綠與青綠', no: '不得出現紫色、洋紅或粉紅' }, kairo: { from: 180, to: 245, name: '冰藍', no: '不得出現橙色、黃色、紅色、紫色或火焰' } };
 export const HUE_MIN = 0.6;
 /** data 為後製完成的整張圖集（RGBA） */
 export function vfxIssues(a: AssetSpec, data: Uint8Array | Buffer, w: number): string[] {

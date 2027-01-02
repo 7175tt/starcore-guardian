@@ -78,12 +78,14 @@ export class GameScene extends Phaser.Scene {
   private valid(j: LoadJob) { return j === this.job && !j.ctl.signal.aborted && this.session === j.s; }
   /** 載入關卡；回傳是否完成。途中被卸載或改載別的關卡時回傳 false，且不留下任何貼圖 */
   async loadWorld(s: Session, progress: (n: number) => void, lite = false): Promise<boolean> {
-    this.paused = true; const j = this.begin(s); this.clearWorld(); this.session = s; const w = s.world, all = this.need(w, lite), set = new Set(all); this.wanted = set; this.evict(set); let last = performance.now(), done = 0; this.failed = 0; this.peak = this.usedMB(); const rest = () => new Promise((r) => setTimeout(r));
+    this.paused = true; const j = this.begin(s); this.clearWorld(); this.dropForm('omega3'); this.session = s; const w = s.world, all = this.need(w, lite), set = new Set(all); this.wanted = set; this.evict(set); let last = performance.now(), done = 0; this.failed = 0; this.peak = this.usedMB(); const rest = () => new Promise((r) => setTimeout(r));
     /* 畫質已改變：可由現有圖縮小的先處理，立即讓出記憶體；需要更高解析度的重新載入 */ for (const k of all) if (this.misfit(k) && this.shrink(k) && performance.now() - last > 24) { await rest(); if (!this.valid(j)) return false; last = performance.now(); }
     /* 守衛專屬的大型特效圖延後到接近守衛時載入；到位前使用備援 */ const atBoss = this.isBossStart(w), late = lite ? [] : all.filter((k) => (omegaForm(k) || (!atBoss && bossOnly(BY_KEY.get(k)!))) && !this.textures.exists(k)), L = new Set(late); this.late = late; const todo = all.filter((k) => (!this.textures.exists(k) || this.misfit(k)) && !L.has(k));
     let i = 0; await Promise.all(Array.from({ length: PARALLEL[this.tier] }, async () => { while (i < todo.length && this.valid(j)) { const k = todo[i++]; await this.loadOne(j, k); if (!this.valid(j)) return; done++; if (performance.now() - last > 24) { progress(done / todo.length); await rest(); last = performance.now(); } } }));
     /* 載入途中已改載別的關卡、卸載或重建世界：不可蓋掉較新的場景 */ if (!this.valid(j) || s.world !== w) return false; this.evict(set); this.bind(w); progress(1); return true;
   }
+  /** 重試時能否直接重建世界：開場就要用的圖都還在，且沒有殘留後期型態。為 false 時須重新 loadWorld */
+  readyFor(w: World) { const late = new Set(this.late); return ![...this.levelKeys.keys()].some((k) => omegaForm(k) === '3') && this.need(w).every((k) => this.textures.exists(k) || omegaForm(k) || late.has(k) || badArt.has(k)); }
   /** 本次場景需要的圖 */ private wanted = new Set<string>(); /** 解析度與目前畫質不符、等待替換的貼圖 */ private stale = new Set<string>();
   /** 正在下載與解碼的圖片估計量（MB），以及貼圖加上解碼中圖片的最高值 */ private inflight = 0; peak = 0;
   private usedMB() { let n = 0; for (const r of this.levelKeys.values()) n += r.bytes; return n / 1048576; }

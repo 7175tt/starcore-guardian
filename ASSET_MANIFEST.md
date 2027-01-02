@@ -2,7 +2,7 @@
 
 由 `npm run art -- manifest` 自 `src/art/catalog.ts` 與 `docs/art/codex-log.jsonl` 產生，請勿手動編輯。
 
-**總數 599｜已有正式圖檔 599｜驗收完成 599｜未製作 0**
+**總數 599｜已有正式圖檔 599｜驗收完成 592｜未製作 0**
 
 音樂與音效為 WebAudio 即時合成，不使用音檔，因此 `assets/audio/` 不含檔案。
 
@@ -359,7 +359,7 @@
 | prop_trap | 凱洛的電磁陷阱 | image | 機關與設備 | assets/puzzles/trap.png | 96×40 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_bolt | 電漿彈 | image | 戰鬥特效 | assets/effects/bolt.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_rail | 磁軌彈 | image | 戰鬥特效 | assets/effects/rail.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
-| fx_orb | 追蹤能源彈 | image | 戰鬥特效 | assets/effects/orb.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_orb | 追蹤能源彈 | image | 戰鬥特效 | assets/effects/orb.png | 96×64 | PNG | 需重畫 | 無 | 未通過 | 是 | 整顆為紫色，與凱洛的冰藍尾跡不一致；必須改為冰藍電漿球、核心白亮，朝右，不得有紫色 |
 | fx_pulse | 脈衝彈 | image | 戰鬥特效 | assets/effects/pulse.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_pulsewave | 寬幅脈衝波 | image | 戰鬥特效 | assets/effects/pulsewave.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_slashwave | 劍氣波 | image | 戰鬥特效 | assets/effects/slashwave.png | 96×64 | PNG | 完成 | 無 | 通過 | 是 |  |
@@ -534,16 +534,16 @@
 
 | ID | 名稱 | 類型 | 使用處 | 路徑 | 尺寸 | 格式 | 製作狀態 | Codex 紀錄 | 驗收 | 已整合 | 已知問題 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| fx_muzzle | 電漿槍口火光 | vfx | 普攻、技能一 電漿射擊 | assets/vfx/kairo/muzzle.png | 192×128×4 | PNG | 完成 | 無 | 通過 | 是 |  |
-| fx_kairo_muzzle_heavy | 重型槍口火光 | vfx | 重攻擊 | assets/vfx/kairo/kairo_muzzle_heavy.png | 256×192×5 | PNG | 完成 | 無 | 通過 | 是 |  |
-| fx_kairo_tracer | 曳光彈 | vfx | 普攻與技能一的子彈 | assets/vfx/kairo/kairo_tracer.png | 128×64×4 | PNG | 完成 | 無 | 通過 | 是 |  |
-| fx_kairo_charge | 磁軌充能 | vfx | 技能二前搖、重擊、蓄力 | assets/vfx/kairo/kairo_charge.png | 192×192×8 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_muzzle | 電漿槍口火光 | vfx | 普攻、技能一 電漿射擊 | assets/vfx/kairo/muzzle.png | 192×128×4 | PNG | 需重畫 | 無 | 未通過 | 是 | 以橙色與黃色為主；必須改為冰藍與白，核心白亮、帶細電弧與電離絲，不要橙色、黃色、紅色與火焰；火光由左緣向右，右端自然收尖 |
+| fx_kairo_muzzle_heavy | 重型槍口火光 | vfx | 重攻擊 | assets/vfx/kairo/kairo_muzzle_heavy.png | 256×192×5 | PNG | 需重畫 | 無 | 未通過 | 是 | 以橙色與黃色為主；必須改為冰藍與白，核心白亮、帶細電弧與電離絲，不要橙色、黃色、紅色與火焰；三叉主舌向右自然收尖，第 1 格右側不得被切平，留 6% 以上空白 |
+| fx_kairo_tracer | 曳光彈 | vfx | 普攻與技能一的子彈 | assets/vfx/kairo/kairo_tracer.png | 128×64×4 | PNG | 需重畫 | 無 | 未通過 | 是 | 以橙色與黃色為主；必須改為冰藍與白，核心白亮、帶細電弧與電離絲，不要橙色、黃色、紅色與火焰；四格彈體大小一致、同一高度垂直置中，朝右，只有尾絲變化 |
+| fx_kairo_charge | 磁軌充能 | vfx | 技能二前搖、重擊、蓄力 | assets/vfx/kairo/kairo_charge.png | 192×192×8 | PNG | 需重畫 | 無 | 未通過 | 是 | 以橙色與黃色為主；必須改為冰藍與白，核心白亮、帶細電弧與電離絲，不要橙色、黃色、紅色與火焰；由電弧與光絲吸入中心，不要太陽狀的橙色核心，八格中心點固定 |
 | fx_kairo_rail_release | 磁軌釋放 | vfx | 技能二 蓄力射擊、蓄力攻擊 | assets/vfx/kairo/kairo_rail_release.png | 384×256×7 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_kairo_rail_trail | 電離尾跡 | vfx | 磁軌彈殘留軌跡（依長度拉伸） | assets/vfx/kairo/kairo_rail_trail.png | 512×96×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_kairo_rail_impact | 磁軌貫穿 | vfx | 槍擊命中 | assets/vfx/kairo/kairo_rail_impact.png | 384×192×6 | PNG | 完成 | 無 | 通過 | 是 |  |
 | fx_kairo_orb_trail | 追蹤彈尾跡 | vfx | 技能三 追蹤能源彈尾跡 | assets/vfx/kairo/kairo_orb_trail.png | 128×64×4 | PNG | 完成 | 無 | 通過 | 是 |  |
-| fx_kairo_orb_explosion | 能源彈爆裂 | vfx | 技能三 命中 | assets/vfx/kairo/kairo_orb_explosion.png | 256×256×8 | PNG | 完成 | 無 | 通過 | 是 |  |
-| fx_kairo_trap_activate | 陷阱觸發 | vfx | 技能四 電磁陷阱 | assets/vfx/kairo/kairo_trap_activate.png | 256×128×8 | PNG | 完成 | 無 | 通過 | 是 |  |
+| fx_kairo_orb_explosion | 能源彈爆裂 | vfx | 技能三 命中 | assets/vfx/kairo/kairo_orb_explosion.png | 256×256×8 | PNG | 需重畫 | 無 | 未通過 | 是 | 以橙色與黃色為主；必須改為冰藍與白，核心白亮、帶細電弧與電離絲，不要橙色、黃色、紅色與火焰；前 3 格內縮的能源球與爆開後的中心都要是冰藍與白，碎片也不得為橙色 |
+| fx_kairo_trap_activate | 陷阱觸發 | vfx | 技能四 電磁陷阱 | assets/vfx/kairo/kairo_trap_activate.png | 256×128×8 | PNG | 需重畫 | 無 | 未通過 | 是 | 以橙色與黃色為主；必須改為冰藍與白，核心白亮、帶細電弧與電離絲，不要橙色、黃色、紅色與火焰；貼地掃描圈與電極都要是冰藍發光線條，不要金黃色面板 |
 | fx_kairo_trap_arc | 電磁電弧 | vfx | 技能四 觸發、電弧 | assets/vfx/kairo/kairo_trap_arc.png | 384×384×8 | PNG | 完成 | 無 | 通過 | 是 |  |
 
 ## 15. 特效：諾瓦（12/12）

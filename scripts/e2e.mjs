@@ -1,8 +1,8 @@
-/* 瀏覽器端對端測試。用法：node scripts/e2e.mjs [ui touch audio single perf puzzles:0..2 levels:1,2 ending]（省略＝全部，平行執行）
+/* 瀏覽器端對端測試。用法：node scripts/e2e.mjs [ui touch audio single perf retry puzzles:0..2 levels:1,2 ending]（省略＝全部，平行執行）
    ui／touch 以正式建置（dist）用真實鍵盤與觸控操作；puzzles／levels／ending 以開發伺服器的測試頁由機器人產生輸入。 */
 import { createRequire } from 'node:module'; import { spawn } from 'node:child_process'; import { mkdirSync, existsSync, readFileSync } from 'node:fs'; import { resolve } from 'node:path';
 const req = createRequire(import.meta.url); let pw; try { pw = req('playwright'); } catch { pw = createRequire('/')('playwright'); } const { chromium, devices } = pw;
-const OUT = process.env.OUT ?? 'test-results/e2e'; mkdirSync(OUT, { recursive: true }); const args = process.argv.slice(2); const want = args.length ? args : ['ui', 'touch', 'modes', 'hud', 'audio', 'single', 'perf', 'puzzles:0', 'puzzles:1', 'puzzles:2', 'levels:1,5', 'levels:2,6', 'levels:3,7', 'levels:4', 'ending'];
+const OUT = process.env.OUT ?? 'test-results/e2e'; mkdirSync(OUT, { recursive: true }); const args = process.argv.slice(2); const want = args.length ? args : ['ui', 'touch', 'modes', 'hud', 'audio', 'single', 'perf', 'retry', 'puzzles:0', 'puzzles:1', 'puzzles:2', 'levels:1,5', 'levels:2,6', 'levels:3,7', 'levels:4', 'ending'];
 if (!existsSync('dist/index.html')) { console.error('請先執行 npm run build'); process.exit(2); }
 const D = 5310 + (process.pid % 300) * 2, P = D + 1; const kids = [spawn('npx', ['vite', '--port', D, '--strictPort'], { stdio: 'ignore', detached: true }), spawn('npx', ['vite', 'preview', '--port', P, '--strictPort'], { stdio: 'ignore', detached: true })]; const stop = () => kids.forEach((k) => { try { process.kill(-k.pid); } catch { /* 已結束 */ } }); process.on('exit', stop);
 const up = async (u) => { for (let i = 0; i < 80; i++) { try { if ((await fetch(u)).ok) return; } catch { /* 等待啟動 */ } await new Promise((r) => setTimeout(r, 250)); } throw new Error('伺服器未啟動 ' + u); };
@@ -99,6 +99,17 @@ const T = {
   /** 單檔 HTML 以 file:// 直接開啟，並量測邏輯與畫面更新成本 */
   async single() {
     if (!existsSync('dist-single/index.html')) return ok(false, '單檔版不存在，請先 npm run build:single'); const { b, p } = await open(); const net = []; p.on('request', (q) => { if (/^https?:/.test(q.url())) net.push(q.url()); }); await p.goto('file://' + resolve('dist-single/index.html')); await B(p, '新遊戲').click(); await B(p, '以此角色出發').click(); await B(p, '確認出發').click(); await p.getByText('略過').click(); await inGame(p); ok(true, '單檔版由 file:// 開啟並進入第 1 關'); ok(!net.length, '單檔版不需任何網路連線', net[0]); await p.waitForTimeout(500); await p.reload(); await B(p, /繼續遊戲/).waitFor(); ok(await B(p, /繼續遊戲/).isEnabled(), '單檔版存檔可保留'); ok(!p.errs.length, '單檔版無執行期錯誤', p.errs[0]); await b.close();
+  },
+  /** 奧米伽換型後倒下再重試：已釋放的第一型態必須補回，不得顯示缺圖方塊 */
+  async retry() {
+    for (const ph of [0, 1, 2]) {
+      const { b, p } = await open(); await p.goto(dev + '/tests/e2e/harness.html'); await p.waitForFunction(() => window.ready); await p.evaluate(async () => { window.auto = false; const { Session } = await import('/src/core/Session.ts'), { newProfile } = await import('/src/systems/profile.ts'), q = newProfile('rayne', 'story'); q.level = q.unlocked = 8; q.checkpoint = 'L8.cpB'; await app.play(new Session(q)); });
+      const meet = () => p.waitForFunction(() => { const w = app.session.world, P = w.player; w.modal = null; w.queue.length = 0; if (w.boss && app.scene.sp.get(w.boss)) return true; const a = w.def.arenas.find((q) => q.boss); P.b.x = P.b.px = (w.boss ? w.boss.b.x / 48 - 6 : a.x0 + 4) * 48; P.b.y = P.b.py = a.y * 48; return false; }, null, { polling: 100, timeout: 30000 });
+      const look = () => p.evaluate(() => { const S = app.scene, o = app.session.world.boss; return { phase: o.phase, key: S.sp.get(o).texture.key, has: ['omega', 'omega2', 'omega3'].map((f) => S.textures.exists(f + '_idle')) }; });
+      await meet(); for (let i = 1; i <= ph; i++) { await p.evaluate((i) => app.session.world.boss.enter(i), i); await p.waitForFunction((i) => app.scene.textures.exists(['omega', 'omega2', 'omega3'][i] + '_idle') && !app.scene.textures.exists(['omega', 'omega2', 'omega3'][i - 1] + '_idle'), i, { timeout: 30000 }); }
+      await p.evaluate(() => { const w = app.session.world; app.session.profile.hp = 0; w.player.dead = true; w.onPlayerDeath(); }); await B(p, /立即重試/).click({ timeout: 20000 }); await p.waitForFunction(() => !document.querySelector('.loading') && !document.querySelector('.dead') && app.session.world.boss == null, null, { timeout: 30000 }); await meet(); await p.waitForTimeout(600); const r = await look(); await shot(p, `retry_${ph + 1}`);
+      ok(r.phase === 0 && /^omega_/.test(r.key) && r.has[0] && !r.has[2], `奧米伽第 ${ph + 1} 階段倒下後重試，第一型態正常顯示`, JSON.stringify(r)); ok(!p.errs.length, `重試（第 ${ph + 1} 階段）無執行期錯誤`, p.errs[0]); await b.close();
+    }
   },
   async levels(list, end = false) {
     const chars = ['rayne', 'aria', 'kairo', 'nova']; for (const lv of list) {
