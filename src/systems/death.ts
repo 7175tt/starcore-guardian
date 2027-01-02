@@ -1,7 +1,7 @@
-import { TIP, type HurtType } from '../data/deathtips';
+import { HEAVY_TIP, TIP, type HurtType } from '../data/deathtips';
 import type { World } from '../core/World';
 /** 傷害來源；由造成傷害的一方在當下提供，不事後猜測 */
-export interface HurtBy { who: string; atk: string; type: HurtType; weak?: string; boss?: boolean }
+export interface HurtBy { who: string; atk: string; type: HurtType; weak?: string; boss?: boolean; /** 重擊 */ heavy?: boolean }
 export interface HurtRec extends HurtBy { t: number; n: number; blocked: boolean }
 export interface DeathInfo {
   last: HurtRec; level: number; levelName: string; /** 0＝關卡起點 */ cp: number; cps: number; /** 本次交戰持續秒數；0 代表並非戰鬥中 */ fight: number;
@@ -11,7 +11,7 @@ export const RECENT = 6;
 export const ENV = { pit: { who: '墜落', atk: '跌入深坑', type: 'pit' }, laser: { who: '堡壘防禦系統', atk: '雷射', type: 'laser' } } satisfies Record<string, HurtBy>;
 export function explain(w: World): DeathInfo {
   const last = w.hurts[w.hurts.length - 1] ?? { ...ENV.pit, t: w.time, n: 0, blocked: false }, cps = w.def.props.filter((p) => p.kind === 'checkpoint'), rec = w.hurts.filter((h) => w.time - h.t <= RECENT), p = w.profile, b = w.boss && !w.boss.dead ? w.boss : null;
-  const tips = [TIP[last.type]]; const from = [...new Set(rec.map((h) => h.who))];
+  const tips = [TIP[last.type]]; if (last.heavy) tips.push(HEAVY_TIP); const from = [...new Set(rec.map((h) => h.who))];
   if (b) tips.push(b.bd.hint); else if (last.weak) tips.push(`${last.who}的弱點：${last.weak}`);
   if (rec.filter((h) => h.blocked).length >= 2) tips.push('能量耗盡時防禦會被擊破，傷害反而提高。別連續硬擋。');
   if (from.length > 1) tips.push('你同時受到多名敵人攻擊。先退到一側，或優先解決遠程敵人。');

@@ -1,6 +1,6 @@
 import { ITEMS, type ItemDef, type Slot } from '../data/items';
 import { AFFIXES, AFFIX_IDS, SCHOOLS, type AffixId, type School, type StatW } from '../data/items/affixes';
-import { derive, type Derived, type GearInst, type Profile } from './profile';
+import { compareGear, type GearInst, type GearStat, type Profile } from './profile';
 /** 裝備管理：詞條刻印、比較、鎖定、分解、排序、篩選與推薦配置 */
 export const slotAffixes = (s: Slot) => AFFIX_IDS.filter((a) => AFFIXES[a].slots.includes(s));
 export const IMPRINT = { crystals: 80, parts: 4 };
@@ -13,10 +13,9 @@ export const toggleLock = (p: Profile, id: string) => { const g = p.bag.find((b)
 export const canDismantle = (p: Profile, g: GearInst) => ITEMS[g.id].rarity > 0 && !g.lock && !Object.values(p.equip).includes(g.id);
 export const dismantleGain = (g: GearInst) => ({ crystals: 20 + ITEMS[g.id].rarity * 20 + g.plus * 15, parts: 1 + ITEMS[g.id].rarity + Math.floor(g.plus / 2) });
 export function dismantle(p: Profile, id: string): boolean { const g = p.bag.find((b) => b.id === id); if (!g || !canDismantle(p, g)) return false; const r = dismantleGain(g); p.crystals += r.crystals; p.parts += r.parts; if (!p.codex.includes(id)) p.codex.push(id); p.bag = p.bag.filter((b) => b !== g); return true; }
-type Num = Exclude<{ [K in keyof Derived]: Derived[K] extends number ? K : never }[keyof Derived], undefined>;
-export const CMP: [Num, string, (v: number) => string][] = [['atk', '攻擊', (v) => v.toFixed(0)], ['def', '防禦', (v) => v.toFixed(0)], ['hp', '生命', (v) => v.toFixed(0)], ['ep', '能量', (v) => v.toFixed(0)], ['regen', '能量恢復', (v) => v.toFixed(1)], ['crit', '暴擊', (v) => Math.round(v * 100) + '%'], ['skill', '技能傷害', (v) => Math.round(v * 100) + '%'], ['speed', '速度', (v) => v.toFixed(0)], ['dodgeCd', '閃避冷卻', (v) => v.toFixed(2) + ' 秒'], ['mech', '對機械', (v) => Math.round(v * 100) + '%'], ['bio', '對生物', (v) => Math.round(v * 100) + '%']];
-/** 換上某裝備後的能力變化；只列出有差異者。good 表示變好 */
-export function compare(p: Profile, id: string) { const a = derive(p), b = derive({ ...p, equip: { ...p.equip, [ITEMS[id].slot]: id } }); return CMP.filter(([k]) => Math.abs(b[k] - a[k]) > 1e-3).map(([k, name, f]) => ({ name, from: f(a[k]), to: f(b[k]), good: k === 'dodgeCd' ? b[k] < a[k] : b[k] > a[k] })).filter((d) => d.from !== d.to); }
+export const CMP: [GearStat, string, (v: number) => string][] = [['atk', '攻擊', (v) => v.toFixed(0)], ['def', '防禦', (v) => v.toFixed(0)], ['hp', '生命', (v) => v.toFixed(0)], ['ep', '能量', (v) => v.toFixed(0)], ['regen', '能量恢復', (v) => v.toFixed(1)], ['crit', '暴擊', (v) => Math.round(v * 100) + '%'], ['skill', '技能傷害', (v) => Math.round(v * 100) + '%'], ['speed', '速度', (v) => v.toFixed(0)], ['dodgeCd', '閃避冷卻', (v) => v.toFixed(2) + ' 秒'], ['mech', '對機械', (v) => Math.round(v * 100) + '%'], ['bio', '對生物', (v) => Math.round(v * 100) + '%']];
+/** compareGear 的顯示用版本：只列出畫面上看得出差異者。good 表示變好，delta 為含正負號的差值 */
+export function compare(p: Profile, id: string) { const { stats } = compareGear(p, id); return CMP.map(([k, name, f]) => { const q = stats[k], up = q.diff > 0; return { name, from: f(q.from), to: f(q.to), up, good: k === 'dodgeCd' ? !up : up, delta: (up ? '+' : '−') + f(Math.abs(q.diff)) }; }).filter((d) => d.from !== d.to); }
 export type SortKey = 'rarity' | 'plus' | 'name';
 export type FilterKey = 'all' | 'upgradable' | 'affix' | 'locked' | 'fx';
 const SORT: Record<SortKey, (a: GearInst, b: GearInst) => number> = { rarity: (a, b) => ITEMS[b.id].rarity - ITEMS[a.id].rarity || b.plus - a.plus, plus: (a, b) => b.plus - a.plus || ITEMS[b.id].rarity - ITEMS[a.id].rarity, name: (a, b) => ITEMS[a.id].name.localeCompare(ITEMS[b.id].name, 'zh-Hant') };

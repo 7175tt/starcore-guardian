@@ -1,10 +1,12 @@
-import { describe, expect, it, beforeEach, afterEach } from 'vitest';
-import { addItem, addXp, derive, equip, gearCost, mitigate, newProfile, refundPoints, spendPoint, upgradeGear, upgradeSkill, xpNeed } from '../../src/systems/profile';
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
+import { GEAR_STATS, compareGear, addItem, addXp, derive, equip, gearCost, mitigate, newProfile, refundPoints, spendPoint, upgradeGear, upgradeSkill, xpNeed } from '../../src/systems/profile';
 import { Save, decode, encode, setStore, type KV } from '../../src/systems/save';
 import { CHAR_IDS, CHARACTERS } from '../../src/data/characters';
 import { DEFAULT_KEYS, rebind, sanitize, settings } from '../../src/systems/settings';
 import { completion, fmtTime } from '../../src/systems/completion';
 import { ITEMS } from '../../src/data/items';
+import { HEAVY_TIP } from '../../src/data/deathtips';
+import { AudioManager } from '../../src/audio/AudioManager';
 import { Session } from '../../src/core/Session';
 import { noInput } from '../../src/core/types';
 import { InputManager } from '../../src/input/InputManager';
@@ -59,4 +61,48 @@ describe('技能直放', () => {
   });
   it('點擊技能圖示一律施放；選單開啟時無效', () => { const i = make(); settings.quickCast = false; i.tapSkill(3); const r = i.read(); expect([r.sel, r.skill]).toEqual([3, true]); i.read(); i.enabled = false; i.tapSkill(0); i.enabled = true; expect(i.read().skill).toBe(false); });
   it('實際施放對應技能', () => { const s = Session.start('rayne', 'story'), w = s.world, i = make(); for (let k = 0; k < 30; k++) { if (w.modal) w.closeModal(); w.update(noInput()); } w.modal = null; i.tap('s3'); w.update(i.read()); for (let k = 0; k < 3; k++) w.update(i.read()); expect(w.player.cds[2]).toBeGreaterThan(0); expect(s.profile.s.skillCasts).toEqual([0, 0, 1, 0]); });
+});
+describe('多存檔槽', () => {
+  let m: Map<string, string>; beforeEach(() => { m = new Map(); setStore({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) }); });
+  const mk = (c: any, lvl: number) => { const p = newProfile(c, 'adventure'); p.lvl = lvl; return p; }, lv = (s?: number) => { const r = Save.read(s); return r.ok ? r.profile.lvl : r.reason; };
+  it('三槽各自讀寫、備份與刪除；未指定時使用最後遊玩的槽', () => {
+    expect(Save.activeSlot).toBe(0); expect(Save.listSlots().map((q) => [q.slot, q.empty])).toEqual([[0, true], [1, true], [2, true]]); Save.write(mk('rayne', 3)); Save.write(mk('aria', 5), 1); Save.write(mk('aria', 6), 1); expect([lv(0), lv(1), lv(2)]).toEqual([3, 6, 'none']);
+    Save.activeSlot = 2; Save.write(mk('nova', 9)); expect([lv(), lv(0), lv(1), lv(2)]).toEqual([9, 3, 6, 9]); expect(Save.listSlots().map((q) => q.active)).toEqual([false, false, true]);
+    m.set('starcore.save2', 'x'); const r = Save.read(1); expect(r.ok && r.recovered && r.profile.lvl).toBe(5); expect([lv(0), lv(2)]).toEqual([3, 9]); Save.clear(1); expect([lv(0), lv(1), lv(2)]).toEqual([3, 'none', 9]); expect([...m.keys()].some((k) => k.startsWith('starcore.save2'))).toBe(false); Save.clear(); expect([lv(0), lv(2)]).toEqual([3, 'none']);
+  });
+  it('舊版單一存檔與備份自動成為槽 0，匯出代碼可匯入任一槽', () => {
+    m.set('starcore.save', encode(mk('kairo', 7))); m.set('starcore.save.bak', encode(mk('kairo', 6))); expect(Save.activeSlot).toBe(0); expect(Save.pick()).toBe(0); expect(lv()).toBe(7); expect(Save.listSlots().map((q) => q.empty)).toEqual([false, true, true]);
+    const r = Save.import(btoa(unescape(encodeURIComponent(m.get('starcore.save')!)))); expect(r.ok).toBe(true); if (r.ok) Save.write(r.profile, 2); expect([lv(0), lv(2)]).toEqual([7, 7]); m.set('starcore.save', '壞'); expect(lv(0)).toBe(6);
+  });
+  it('先前三槽版本的存檔與最後遊玩紀錄（1–3）維持對應', () => { m.set('starcore.save3', encode(mk('nova', 8))); m.set('starcore.slot', '3'); expect(Save.activeSlot).toBe(2); expect(lv()).toBe(8); Save.activeSlot = 1; expect(m.get('starcore.slot')).toBe('2'); m.set('starcore.slot', 'zz'); expect(Save.activeSlot).toBe(0); });
+});
+describe('裝備比較', () => {
+  it('與實際換裝後的能力差完全一致，且不修改原資料', () => { const p = newProfile('rayne', 'adventure'); addItem(p, 'w4'); addItem(p, 'a3'); const snap = JSON.stringify(p); for (const id of ['w4', 'a3']) { const c = compareGear(p, id), q = structuredClone(p), a = derive(p); equip(q, id); const b = derive(q); for (const k of GEAR_STATS) expect(c.stats[k].diff, id + k).toBeCloseTo(b[k] - a[k], 8); } expect(JSON.stringify(p)).toBe(snap); });
+  it('計入強化：強化後的舊裝可勝過未強化的新裝', () => { const p = newProfile('rayne', 'adventure'); addItem(p, 'w1'); const fresh = compareGear(p, 'w1').stats.atk.diff; expect(fresh).toBeGreaterThan(0); p.bag.find((g) => g.id === 'w0')!.plus = 5; const old = compareGear(p, 'w1').stats.atk.diff; expect(old).toBeLessThan(0); p.bag.find((g) => g.id === 'w1')!.plus = 5; expect(compareGear(p, 'w1').stats.atk.diff).toBeGreaterThan(old); });
+  it('列出特殊效果的得失；未持有的裝備以未強化計算；同一件無差異', () => {
+    const p = newProfile('nova', 'adventure'), F = Object.values(ITEMS).filter((i) => i.fx), a = F[0], b = F.find((i) => i.slot === a.slot && i.fx !== a.fx)!; expect(compareGear(p, a.id)).toMatchObject({ from: p.equip[a.slot], gain: [a.fx], lose: [] }); addItem(p, a.id); equip(p, a.id); expect(compareGear(p, b.id)).toMatchObject({ from: a.id, gain: [b.fx], lose: [a.fx] }); const same = compareGear(p, a.id); expect([...same.gain, ...same.lose]).toEqual([]); expect(GEAR_STATS.every((k) => same.stats[k].diff === 0)).toBe(true); expect(p.bag.some((g) => g.id === b.id)).toBe(false);
+  });
+});
+describe('手把', () => {
+  const g = globalThis as any; g.addEventListener ??= () => {}; let b: number[], ax: number[], on: boolean, map: string; const acts: string[] = [];
+  beforeEach(() => { b = []; ax = [0, 0, 0, 0]; on = true; map = 'standard'; acts.length = 0; vi.stubGlobal('navigator', { getGamepads: () => [null, on ? { connected: true, mapping: map, axes: ax, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: b.includes(i), value: b.includes(i) ? 1 : 0 })) } : null] }); }); afterEach(() => { vi.unstubAllGlobals(); settings.quickCast = true; });
+  const make = () => { const i = new InputManager(); i.enabled = true; i.onAction = (a) => { acts.push(a); return true; }; return i; };
+  it('搖桿死區、十字鍵與動作鍵；按住持續有效', () => { const i = make(); ax = [0.29, 0.29, 0, 0]; let r = i.read(); expect([r.left, r.right, r.down]).toEqual([false, false, false]); ax = [0.5, 0.4, 0, 0]; r = i.read(); expect([r.right, r.down]).toEqual([true, false]); ax = [0, 0.9, 0, 0]; expect(i.read().down).toBe(true); ax = [0, 0, 0, 0]; b = [0, 1, 2, 3, 4, 14]; for (let n = 0; n < 3; n++) { r = i.read(); expect([r.jump, r.dash, r.attack, r.heavy, r.guard, r.left]).toEqual([true, true, true, true, true, true]); } b = []; r = i.read(); expect([r.jump, r.heavy, r.guard]).toEqual([false, false, false]); });
+  it('單按動作只觸發一次：技能、互動、治療、暫停、地圖', () => { const i = make(), n = { skill: 0, interact: 0, heal: 0 }; b = [5, 11, 10]; for (let k = 0; k < 20; k++) { const r = i.read(); for (const q of ['skill', 'interact', 'heal'] as const) n[q] += +r[q]; } expect(n).toEqual({ skill: 1, interact: 1, heal: 1 }); b = []; i.read(); b = [9]; for (let k = 0; k < 9; k++) i.read(); b = [8]; for (let k = 0; k < 9; k++) i.read(); expect(acts).toEqual(['pause', 'map']); });
+  it('扳機依直放設定切換或施放技能，頭尾循環', () => { const i = make(); let sel = 3; i.current = () => sel; b = [6]; let r = i.read(); expect([r.sel, r.skill]).toEqual([0, false]); expect(i.read().skill).toBe(false); b = [7]; expect(i.read().skill).toBe(true); settings.quickCast = false; b = []; i.read(); sel = 0; b = [6]; expect(i.read().sel).toBe(3); i.read(); b = [7]; i.read(); b = []; i.read(); b = [7]; r = i.read(); expect([r.sel, r.skill]).toEqual([1, false]); });
+  it('換畫面前按住的鍵須放開才生效；中斷或不支援時安全', () => { const i = make(); b = [0]; expect(i.read().jump).toBe(true); i.clear(); expect(i.read().jump).toBe(false); b = []; i.read(); b = [0]; expect(i.read().jump).toBe(true); on = false; expect(i.read().jump).toBe(false); on = true; map = ''; expect(i.read().jump).toBe(false); vi.stubGlobal('navigator', {}); expect(i.read().jump).toBe(false); vi.stubGlobal('navigator', { getGamepads: () => { throw new Error('SecurityError'); } }); expect(i.read().jump).toBe(false); });
+});
+describe('連敗支援', () => {
+  const die = (s: Session) => { s.world.player.inv = 0; s.profile.secondWind = false; s.world.player.hit(99999, s.world.player.b.x + 40, { heavy: true, by: { who: '測試機甲', atk: '重錘', type: 'melee' } }); };
+  it('連敗次數與追加補給預告，與實際重試結果一致；換檢查點重新計算', () => {
+    const s = Session.start('rayne', 'adventure'), P = s.profile; expect(s.failStreak).toBe(0); const got: number[][] = []; for (let n = 1; n <= 5; n++) { P.heals = 0; P.shields = 0; die(s); expect(s.failStreak).toBe(n); const a = s.aid(); got.push([a.bonus.heals, a.bonus.shields]); s.retry(); expect([P.heals, P.shields]).toEqual([a.heals, a.shields]); expect(s.failStreak).toBe(n); } expect(got).toEqual([[0, 0], [0, 0], [1, 0], [2, 1], [3, 2]]);
+    P.heals = 99; die(s); expect(s.aid().bonus.heals).toBe(0); s.retry(); P.checkpoint = 'L1.cp1'; expect(s.failStreak).toBe(0);
+  });
+  it('記錄致命來源，重擊時附上對應提示', () => { const s = Session.start('aria', 'story'); die(s); const d = s.world.death!; expect([d.last.who, d.last.atk, d.last.heavy]).toEqual(['測試機甲', '重錘', true]); expect(d.tips).toContain(HEAVY_TIP); const q = Session.start('aria', 'story'); q.profile.hp = 1; q.world.player.fallOut(); expect(q.world.death!.last.who).toBe('墜落'); expect(q.world.death!.tips).not.toContain(HEAVY_TIP); });
+});
+describe('配樂濾波與壓低', () => {
+  const P = () => ({ value: 0, log: [] as [number, number, number][], setTargetAtTime(v: number, t: number, c: number) { this.log.push([v, t, c]); }, cancelScheduledValues() {} });
+  it('悶音降頻並降音量 20%，關閉後回復；壓低後回到當下應有的音量', () => {
+    const a: any = new AudioManager(); a.setMuffled(true); a.setMuffled(false); a.duck(); a.ctx = { currentTime: 1 }; a.mus = { gain: P() }; a.sfxBus = { gain: P() }; a.amb = { gain: P() }; a.lp = { frequency: P() }; a.setVol(1, 1); a.setMuffled(true); a.setMuffled(true); expect(a.lp.frequency.log.map((q: number[]) => q[0])).toEqual([680]); const v = a.mus.gain.log; expect(v[v.length - 1][0]).toBeCloseTo(0.55 * 0.8); a.duck(0.35); expect(v[v.length - 2][0]).toBeCloseTo(0.55 * 0.8 * 0.35); expect(v[v.length - 1][1]).toBeCloseTo(1.35); a.setMuffled(false); expect(a.lp.frequency.log[1][0]).toBe(18000); expect(v[v.length - 1][0]).toBeCloseTo(0.55); for (const q of [...v, ...a.lp.frequency.log]) expect(q[2]).toBeGreaterThan(0);
+  });
 });

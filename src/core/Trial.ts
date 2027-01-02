@@ -27,7 +27,7 @@ export class RushSession extends Session {
   advance() { const h = this.profile.heals; this.i++; this.profile = RushSession.setup(this.char, this.diff, this.order[this.i]); this.profile.heals = h; this.world = this.make(); }
   /** 重新開始：連戰由第一位重來 */
   restart() { return new RushSession(this.char, this.diff, this.order); }
-  aid() { return { fails: 1, heals: 4, shields: 0, extra: 0 }; }
+  aid() { return { fails: 1, heals: 4, shields: 0, extra: 0, bonus: { heals: 0, shields: 0 } }; }
 }
 export interface LabOpt { kind: EnemyKind; n: number; still: boolean; hp: boolean; ep: boolean; cd: boolean }
 /** 訓練場：獨立的角色資料，離開即丟棄 */
@@ -36,5 +36,5 @@ export class LabSession extends Session {
   constructor(public char: CharId, public diff: Difficulty, public tier: number, own?: Profile) { const p = own ? structuredClone(own) : presetProfile(char, diff, tier); p.checkpoint = null; p.level = tier; p.flags = []; p.marks = []; p.map = {}; super(p); this.spawn(); }
   protected make() { const w = new World(trainingDef(this.profile.level), this.profile, 1 + this.retries); w.trial = true; w.lab = this.opt; return w; }
   spawn() { const w = this.world; w.lab = this.opt; w.slots.clear(); w.enemies.length = 0; for (let i = 0; i < this.opt.n; i++) { const e = w.spawn({ kind: this.opt.kind, x: w.def.start.x + 420 + i * 130, y: w.def.start.y }); if (e.def.fly) e.b.y -= 110; e.alerted = !this.opt.still; e.passive = this.opt.still; } w.labStat = { dmg: 0, t: 0, best: 0 }; }
-  aid() { return { fails: 1, heals: 4, shields: 0, extra: 0 }; }
+  aid() { return { fails: 1, heals: 4, shields: 0, extra: 0, bonus: { heals: 0, shields: 0 } }; }
 }

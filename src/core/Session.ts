@@ -11,7 +11,9 @@ export class Session {
   static start(char: CharId, diff: Difficulty) { return new Session(newProfile(char, diff)); }
   protected make() { const w = new World(remix(getLevel(this.profile.level), this.profile.ng), this.profile, 1 + this.retries); w.onSave = (r) => this.onSave(this.profile, r); return w; }
   /** 重試時的補給：同一處連敗第 3 次起逐次增加治療裝置，第 4 次起加上緊急護盾 */
-  aid(diff: Difficulty = this.profile.difficulty) { const p = this.profile, n = p.level + ':' + p.checkpoint === this.failAt ? this.fails + 1 : 1; return { fails: n, heals: Math.max(p.heals, diffOf(p, diff).heals + Math.min(4, Math.max(0, n - 2))), shields: Math.max(p.shields, n > 3 ? Math.min(3, n - 3) : 0), extra: Math.min(4, Math.max(0, n - 2)) }; }
+  /** 目前檢查點的連敗次數；倒下後尚未重試的這一次也計入 */
+  get failStreak() { const p = this.profile, n = p.level + ':' + p.checkpoint === this.failAt ? this.fails : 0; return n + (this.world.player.dead ? 1 : 0); }
+  aid(diff: Difficulty = this.profile.difficulty) { const p = this.profile, n = p.level + ':' + p.checkpoint === this.failAt ? this.fails + 1 : 1; return { fails: n, heals: Math.max(p.heals, diffOf(p, diff).heals + Math.min(4, Math.max(0, n - 2))), shields: Math.max(p.shields, n > 3 ? Math.min(3, n - 3) : 0), extra: Math.min(4, Math.max(0, n - 2)), /** 因連敗而比平常重試多出的數量 */ bonus: { heals: Math.max(0, diffOf(p, diff).heals + Math.min(4, Math.max(0, n - 2)) - Math.max(p.heals, diffOf(p, diff).heals)), shields: Math.max(0, (n > 3 ? Math.min(3, n - 3) : 0) - p.shields) } }; }
   /** 調整難度；由下一個世界（重試、換關）開始生效。同時記下本輪用過的最低難度 */
   setDifficulty(d: Difficulty) { const p = this.profile, o: Difficulty[] = ['story', 'adventure', 'guardian']; p.difficulty = d; if (o.indexOf(d) < o.indexOf(p.lowDiff)) p.lowDiff = d; }
   /** 由最近檢查點重生；補給回到難度基準，避免資源死局 */

@@ -183,7 +183,7 @@ export class Player {
   }
   /** 受擊判定：回傳結果供攻擊方決定後續 */
   hit(raw: number, sx: number, o: { heavy?: boolean; kb?: number; unblockable?: boolean; src?: any; by?: HurtBy } = {}): 'miss' | 'dodge' | 'block' | 'parry' | 'hit' {
-    if (this.dead) return 'miss'; const w = this.w, by: HurtBy = o.by ?? { who: '未知來源', atk: '攻擊', type: 'melee' };
+    if (this.dead) return 'miss'; const w = this.w, by: HurtBy = { ...(o.by ?? { who: '未知來源', atk: '攻擊', type: 'melee' }), ...(o.heavy ? { heavy: true } : {}) };
     if (this.dodgeT > 0 || this.dodgeAge < 0.26) { if (this.dodgeAge < PERFECT_WINDOW && this.counterT <= 0) { this.counterT = 2.5; this.p.ep = Math.min(this.d.ep, this.p.ep + 12); this.p.s.dodges++; this.p.s.perfectDodges++; this.procs.perfect(); if (this.def.id === 'aria') { this.gainCore(3); for (let i = 0; i < 4; i++) this.cds[i] = Math.max(0, this.cds[i] - PASSIVE.ariaCd); } w.slowmo(0.35, 0.35); w.combo.bonus(COMBO.perfect); w.feel('perfect', this.b.x, this.cy); w.emit({ t: 'perfect', x: this.b.x, y: this.cy, text: '完美閃避' }); w.emit({ t: 'sfx', id: 'perfect' }); } return 'dodge'; }
     if (this.inv > 0) return 'miss';
     let dmg = mitigate(raw * w.diff.enemyDmg, this.d.def);

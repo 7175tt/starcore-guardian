@@ -47,6 +47,13 @@ export function derive(p: Profile): Derived {
   d.hp = Math.round(d.hp); d.ep = Math.round(d.ep); d.speed *= 1 + spd; d.dodgeCd *= Math.max(0.4, 1 - dg); d.crit = Math.min(0.6, d.crit);
   return d;
 }
+export const GEAR_STATS = ['hp', 'ep', 'atk', 'def', 'speed', 'crit', 'regen', 'skill', 'mech', 'bio', 'dodgeCd'] as const; export type GearStat = (typeof GEAR_STATS)[number];
+export interface GearDiff { slot: Slot; /** 目前裝備 */ from: string; stats: Record<GearStat, { from: number; to: number; diff: number }>; /** 換上後新增與失去的特殊效果；兩件相同時皆為空 */ gain: Fx[]; lose: Fx[] }
+/** 模擬換上 id 後的能力變化，含雙方強化等級與詞條；不修改 p。未持有的裝備以未強化計算 */
+export function compareGear(p: Profile, id: string): GearDiff {
+  const slot = ITEMS[id].slot, a = derive(p), b = derive({ ...p, bag: p.bag.some((g) => g.id === id) ? p.bag : [...p.bag, { id, plus: 0 }], equip: { ...p.equip, [slot]: id } }), stats = {} as GearDiff['stats'];
+  for (const k of GEAR_STATS) { const d = b[k] - a[k]; stats[k] = { from: a[k], to: b[k], diff: Math.abs(d) < 1e-9 ? 0 : d }; } return { slot, from: p.equip[slot], stats, gain: [...b.fx].filter((f) => !a.fx.has(f)), lose: [...a.fx].filter((f) => !b.fx.has(f)) };
+}
 export const xpNeed = (lvl: number) => Math.round(70 * Math.pow(lvl, 1.32));
 /** 加入經驗值，回傳升級次數 */
 export function addXp(p: Profile, n: number): number {

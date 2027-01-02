@@ -61,6 +61,9 @@ npm run art -- accept 'nova_.*'
 - **角色核心機制**：`src/data/characters/core.ts` 與 `Player.gainCore／onHit`。
 - **專屬被動**：數值在 `core.ts` 的 `PASSIVE`，名稱與說明在 `characters/index.ts`，判定在 `Player.passiveCrit／passiveHit`；改數值時說明文字要一起改（有測試比對）。
 - **技能直放**：`InputManager.read()` 只在數字鍵按下的那一步送出 `skill`；模擬層不知道這個設定，測試機器人仍使用 `sel`＋`skill`。
+- **手把**：按鍵編號與門檻在 `src/data/gamepad.ts`，`src/input/PadReader.ts` 負責輪詢與邊緣偵測；遊玩由 `InputManager.read()` 讀取，選單由 `App.padMenu()` 轉為鍵盤事件。換畫面時按著的鍵須先放開。
+- **裝備比較**：`profile.ts` 的 `compareGear()` 是唯一計算處，`gear.ts` 的 `compare()` 只做顯示格式。
+- **配樂悶音**：視窗設 `muffle: true` 即生效，由 `App.sync()` 統一開關。
 - **兩種連擊數**：`Combo.n` 供評級，受擊時依難度保留一部分；`Combo.hits` 供 `N HIT`，受擊或逾時歸零。
 - **試玩統計**：`profile.s.perLevel／skillCasts／perfect*`，報告文字在 `src/systems/report.ts`。
 - **美術切片**：`src/art/slice.ts`，由關卡資料推算，不需手列清單。
@@ -68,7 +71,7 @@ npm run art -- accept 'nova_.*'
 - **貼圖記憶體**：`src/art/budget.ts` 定上限、`src/art/need.ts` 決定每關需要哪些圖；奧米伽後續型態在戰鬥中才載入，`formOk` 到齊才切換。
 - **貼圖載入**：`GameScene` 每次載入或卸載都換一個工作；新增任何 `await` 後必須先以 `valid(j)` 確認才可碰場景狀態。建立或替換貼圖一律走 `commit()`。物件的縮放請以 `setDisplaySize` 或影格尺寸換算，不可假設貼圖解析度固定。改動後跑 `node tests/lab/loading.mjs`；說明見 `docs/LOADING_REVIEW.md`。
 - **半解析度圖檔**：由 `vite.config.ts` 於建置時產生，不進版本庫；Codex 只需放入原規格圖檔。
-- **存檔**：槽 1 沿用 `starcore.save`，槽 2、3 加數字；`starcore.meta` 存成就、挑戰成績與已讀。讀不出來的原檔在覆寫前會另存為 `.broken`。
+- **存檔**：程式中的槽為 0–2（畫面顯示 1–3）；槽 0 沿用舊單一存檔的 `starcore.save`，槽 1、2 為 `save2`、`save3`，`starcore.slot` 仍存 1–3。不可改鍵名，否則舊進度會消失。`starcore.meta` 存成就、挑戰成績與已讀。讀不出來的原檔在覆寫前會另存為 `.broken`。
 - **挑戰模式**：`src/core/Trial.ts`，使用獨立角色資料；`App.write()` 在挑戰中不寫檔。
 - **新周目**：`src/systems/ngplus.ts`；一周目時 `diffOf()` 與 `remix()` 原樣回傳，不影響平衡。
 - **切格**：`scripts/cut.ts` 自動辨識原始圖的實際排列，圖案相連時會拒絕。未通過檢查的圖無法 `accept`。`src/art/hold.json` 由 `manifest` 產生，列出暫時改播待機圖的動作。

@@ -4,8 +4,10 @@ import { ITEMS } from '../data/items';
 import { AFFIXES, type AffixId } from '../data/items/affixes';
 import { CHALLENGES } from '../data/ngplus';
 import { newPerLevel, newProfile, type Profile } from './profile';
-const SET = 'starcore.settings', ACTIVE = 'starcore.slot'; export const SLOTS = [1, 2, 3] as const; export type Slot3 = (typeof SLOTS)[number];
-/** 存檔槽 1 沿用舊版的鍵名，舊存檔不需搬移 */ const keyOf = (s: number) => 'starcore.save' + (s === 1 ? '' : s), bakOf = (s: number) => keyOf(s) + '.bak';
+const SET = 'starcore.settings', ACTIVE = 'starcore.slot'; export const SLOTS = [0, 1, 2] as const; export type SlotId = (typeof SLOTS)[number];
+/** 對外編號 0–2；實際鍵名沿用舊版（槽 0 就是舊單一存檔的 starcore.save，其餘為 save2、save3），
+ * 因此舊存檔、舊備份與先前版本的三槽存檔都直接可讀，不會有搬移中斷而遺失的風險 */
+const keyOf = (s: number) => 'starcore.save' + (s === 0 ? '' : s + 1), bakOf = (s: number) => keyOf(s) + '.bak';
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 const mem = new Map<string, string>();
 const memory: KV = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v), removeItem: (k) => void mem.delete(k) };
@@ -49,18 +51,21 @@ export function decode(raw: string): LoadResult {
     const p = migrate(JSON.parse(o.d)); return p ? { ok: true, profile: p } : { ok: false, reason: 'version' };
   } catch { return { ok: false, reason: 'corrupt' }; }
 }
-const curSlot = (): Slot3 => { const n = Number(store.getItem(ACTIVE)); return n === 2 || n === 3 ? n : 1; };
+/** 儲存值沿用先前版本的 1–3 */
+const curSlot = (): SlotId => { const n = Number(store.getItem(ACTIVE)); return n === 2 || n === 3 ? ((n - 1) as SlotId) : 0; };
+export interface SlotInfo { slot: SlotId; active: boolean; /** 完全沒有資料；損壞的存檔不算空 */ empty: boolean; result: LoadResult }
 export const Save = {
-  /** 目前使用的存檔槽 */
-  get slot(): Slot3 { return curSlot(); },
-  set slot(s: Slot3) { try { store.setItem(ACTIVE, String(s)); } catch { /* 容量不足時沿用原槽 */ } },
+  /** 最後遊玩的存檔槽 */
+  get activeSlot(): SlotId { return curSlot(); },
+  set activeSlot(s: SlotId) { try { store.setItem(ACTIVE, String(s + 1)); } catch { /* 容量不足時沿用原槽 */ } },
   write(p: Profile, s: number = curSlot()): boolean {
     // 原檔讀不出來（損壞或來自較新版本）時先另存一份，不直接蓋掉
     try { const k = keyOf(s), cur = store.getItem(k); if (cur) store.setItem(decode(cur).ok ? bakOf(s) : k + '.broken', cur); store.setItem(k, encode(p)); return true; } catch { return false; }
   },
   /** 目前的槽沒有可用存檔時，改用第一個可用的槽 */
-  pick(): Slot3 { const s = this.slot; if (this.read(s).ok) return s; return SLOTS.find((q) => this.read(q).ok) ?? s; },
-  /** 第一個空的槽 */ free(): Slot3 | null { return SLOTS.find((q) => { const r = this.read(q); return !r.ok && r.reason === 'none'; }) ?? null; },
+  pick(): SlotId { const s = this.activeSlot; if (this.read(s).ok) return s; return SLOTS.find((q) => this.read(q).ok) ?? s; },
+  /** 第一個空的槽 */ free(): SlotId | null { return this.listSlots().find((q) => q.empty)?.slot ?? null; },
+  listSlots(): SlotInfo[] { const a = curSlot(); return SLOTS.map((slot) => { const result = this.read(slot); return { slot, active: slot === a, empty: !result.ok && result.reason === 'none', result }; }); },
   read(s: number = curSlot()): LoadResult {
     const raw = store.getItem(keyOf(s)); if (!raw) return { ok: false, reason: 'none' }; const r = decode(raw); if (r.ok) return r;
     const b = store.getItem(bakOf(s)); if (b) { const rb = decode(b); if (rb.ok) return { ...rb, recovered: true }; } return r;

@@ -1,6 +1,8 @@
 import type { AtkType } from './enemies';
 /** 死因：敵人招式類型，或環境傷害 */
 export type HurtType = AtkType | 'laser' | 'pit';
+/** 被重擊（預警為「‼」）擊倒時追加 */
+export const HEAVY_TIP = '這是重擊：一般防禦仍會受傷並耗去兩倍能量。看到「‼」就在命中前一刻閃避或防禦，再用重攻擊打破對方架勢。';
 /** 依最後一擊類型給的具體應對方式（數值與遊戲規則一致，改規則時須同步） */
 export const TIP: Record<HurtType, string> = {
   melee: '近身斬擊可正面防禦；在命中前一刻才按防禦，會讓對方露出破綻。', combo: '連續斬擊每一下都能防禦，但會消耗能量。能量不足時改用閃避拉開距離。',

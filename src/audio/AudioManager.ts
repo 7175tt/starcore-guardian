@@ -6,20 +6,23 @@ type Bus = GainNode;
 const f = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
 interface Playing { id: string; tr: Track; g: Bus; step: number; next: number; stop: number }
 /** WebAudio 合成音樂與音效；需於使用者手勢後 unlock() */
+/** 悶音濾波頻率（Hz）、音量比例與過渡時間常數（秒）；DUCK 為壓低時的音量比例 */
+const MUFFLE = { off: 18000, on: 680, vol: 0.8, tc: 0.12 }, DUCK = 0.35;
 export class AudioManager {
+  private lp!: BiquadFilterNode; private muffled = false; private duckEnd = 0;
   ctx: AudioContext | null = null; private master!: Bus; private mus!: Bus; private sfxBus!: Bus; /** 環境音 */ private amb!: Bus; private bed: { id: string; g: Bus; src: AudioScheduledSourceNode[] } | null = null; private bedWant = ''; private bedT = 0; /** 各類音效近期的密集程度 */ private dense: Record<string, number> = {}; private lastAll: Record<string, number> = {}; private rev!: ConvolverNode; private noise!: AudioBuffer; private cur: Playing | null = null; private old: Playing[] = []; private want = ''; vol = { music: 0.7, sfx: 0.8 }; private last: Record<string, number> = {}; private timer = 0; private dst: AudioNode | null = null; /** 發聲中的音效結束時間，用於限制同時發聲數 */ private busy: number[] = []; private tense = 0; private goal = 0;
   unlock() {
     if (this.ctx) { if (this.ctx.state === 'suspended') void this.ctx.resume(); return; }
     const C = window.AudioContext ?? (window as any).webkitAudioContext; if (!C) return; try { this.ctx = new C(); } catch { return; }
     const x = this.ctx!; this.master = x.createGain(); const comp = x.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; this.master.connect(comp).connect(x.destination);
-    this.mus = x.createGain(); this.sfxBus = x.createGain(); this.mus.connect(this.master); const lim = x.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 4; lim.ratio.value = 14; lim.attack.value = 0.002; lim.release.value = 0.12; /* 收斂刺耳的高頻 */ const shelf = x.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 6200; shelf.gain.value = -5; this.sfxBus.connect(shelf).connect(lim).connect(this.master); this.amb = x.createGain(); this.amb.connect(this.master);
+    this.mus = x.createGain(); this.sfxBus = x.createGain(); this.lp = x.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.Q.value = 0.5; this.lp.frequency.value = this.muffled ? MUFFLE.on : MUFFLE.off; this.mus.connect(this.lp).connect(this.master); const lim = x.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 4; lim.ratio.value = 14; lim.attack.value = 0.002; lim.release.value = 0.12; /* 收斂刺耳的高頻 */ const shelf = x.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 6200; shelf.gain.value = -5; this.sfxBus.connect(shelf).connect(lim).connect(this.master); this.amb = x.createGain(); this.amb.connect(this.master);
     this.noise = x.createBuffer(1, x.sampleRate, x.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const ir = x.createBuffer(2, x.sampleRate * 1.8, x.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 2.6); }
     this.rev = x.createConvolver(); this.rev.buffer = ir; const rg = x.createGain(); rg.gain.value = 0.35; this.rev.connect(rg).connect(this.mus);
     this.setVol(this.vol.music, this.vol.sfx); this.timer = window.setInterval(() => this.pump(), 45); if (this.want) { const w = this.want; this.want = ''; this.music(w); } if (this.bedWant) { const q = this.bedWant; this.bedWant = ''; this.ambience(q); }
     document.addEventListener('visibilitychange', () => { if (document.hidden) void x.suspend(); else void x.resume(); });
   }
-  setVol(music: number, sfx: number) { this.vol = { music, sfx }; if (this.ctx) { this.mus.gain.setTargetAtTime(music * music * 0.55, this.ctx.currentTime, 0.05); this.sfxBus.gain.setTargetAtTime(sfx * sfx * 0.9, this.ctx.currentTime, 0.03); this.amb.gain.setTargetAtTime(sfx * sfx * 0.55, this.ctx.currentTime, 0.1); } }
+  setVol(music: number, sfx: number) { this.vol = { music, sfx }; if (this.ctx) { this.mus.gain.setTargetAtTime(this.musV(), this.ctx.currentTime, 0.05); this.sfxBus.gain.setTargetAtTime(sfx * sfx * 0.9, this.ctx.currentTime, 0.03); this.amb.gain.setTargetAtTime(sfx * sfx * 0.55, this.ctx.currentTime, 0.1); } }
   get playing() { return this.want; }
   /** 各關環境音：低音量的底噪與不定時的零星聲響，即時合成。空字串為停止 */
   ambience(id: string) {
@@ -52,7 +55,11 @@ export class AudioManager {
   /** 戰況強度 0–1：探索時節奏較輕，交戰加入鼓點與低音，守衛戰最滿 */
   mood(k: number) { this.goal = k; }
   /** 重大瞬間短暫壓低音樂，讓關鍵音效浮出 */
-  duck(d = 0.5) { const x = this.ctx; if (!x) return; const g = this.mus.gain, t = x.currentTime, v = this.vol.music * this.vol.music * 0.55; g.cancelScheduledValues(t); g.setTargetAtTime(v * 0.35, t, 0.02); g.setTargetAtTime(v, t + d, 0.25); }
+  duck(durationSec = 0.35) { const x = this.ctx; if (!x) return; const g = this.mus.gain, t = x.currentTime, v = this.musV(); /* 較長的壓低尚未結束時不縮短它 */ const end = Math.max(this.duckEnd, t + durationSec); this.duckEnd = end; g.cancelScheduledValues(t); g.setTargetAtTime(v * DUCK, t, 0.02); g.setTargetAtTime(v, end, 0.25); }
+  /** 選單開啟時讓音樂退到背景：低通並略降音量，以時間常數平滑過渡 */
+  setMuffled(on: boolean) { if (this.muffled === on) return; this.muffled = on; const x = this.ctx; if (!x) return; const t = x.currentTime, g = this.mus.gain; this.lp.frequency.cancelScheduledValues(t); this.lp.frequency.setTargetAtTime(on ? MUFFLE.on : MUFFLE.off, t, MUFFLE.tc); g.cancelScheduledValues(t); this.duckEnd = 0; g.setTargetAtTime(this.musV(), t, MUFFLE.tc); }
+  /** 依設定與悶音狀態計算的音樂增益 */
+  private musV() { return this.vol.music * this.vol.music * 0.55 * (this.muffled ? MUFFLE.vol : 1); }
   // ---------- 音效 ----------
   private tone(w: OscillatorType, f0: number, f1: number, d: number, v: number, at = 0) { const x = this.ctx!, t = x.currentTime + at, o = x.createOscillator(), g = x.createGain(); o.type = w; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t + d); o.connect(g).connect(this.dst ?? this.sfxBus); o.start(t); o.stop(t + d + 0.02); }
   private nz(type: BiquadFilterType, f0: number, f1: number, d: number, v: number, at = 0, q0 = 1) { const x = this.ctx!, t = x.currentTime + at, n = x.createBufferSource(), q = x.createBiquadFilter(), g = x.createGain(); n.buffer = this.noise; n.loop = true; q.type = type; q.Q.value = q0; q.frequency.setValueAtTime(f0, t); q.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + d); n.connect(q).connect(g).connect(this.dst ?? this.sfxBus); n.start(t, Math.random()); n.stop(t + d + 0.02); }
